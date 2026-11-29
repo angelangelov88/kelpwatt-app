@@ -3,10 +3,11 @@ import { OctopusError, obtainToken } from "../../../src/lib/octopusApi";
 import { sendError } from "../../_lib/http";
 import { loadOctopus } from "../../_lib/userConfig";
 
-// Octopus's own error messages are fine to show; timeouts and HTML error pages aren't.
+// An OctopusError's message is ours and fine to show; timeouts and HTML error
+// pages aren't.
 const octopusMessage = (err: unknown) =>
   err instanceof OctopusError
-    ? err.message.slice(0, 200)
+    ? err.message
     : "Octopus didn't respond, try again";
 
 // The user's account number and a fresh Kraken token. On failure, sends the
