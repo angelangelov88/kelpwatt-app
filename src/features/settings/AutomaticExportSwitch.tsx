@@ -42,8 +42,9 @@ const AutomaticExportSwitch = ({
           </span>
           {hasOctopus && (
             <span id="automatic-export-hint" className="text-sm text-gray-400">
-              It won&apos;t run while your car is plugged in. We see it as
-              plugged in when Intelligent Octopus has charging planned.
+              It won&apos;t run while your car is plugged in, and stops if you
+              plug it in. We see it as plugged in when Intelligent Octopus has
+              charging planned.
             </span>
           )}
         </div>

@@ -169,6 +169,9 @@ type AutomationStateRow = {
   one_off_restore_power: number | null;
   one_off_restore_stop: number | null;
   one_off_restore_slots: string | null;
+  // The one-off slot was started by Automatic export or the export before a
+  // happy hour, so it stops early if the car is plugged in.
+  one_off_auto: boolean;
 };
 
 // The user's Octopus calls for one automation check, each made at most once

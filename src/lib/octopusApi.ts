@@ -7,8 +7,13 @@ import type { Dispatch } from "../types/Octopus";
 
 const OCTOPUS_ENDPOINT = "https://api.octopus.energy/v1/graphql/";
 
-// An error Octopus itself returned, so its message is safe to show. Anything
-// else (a timeout, a network error, an HTML error page) is a plain Error.
+// Octopus's error codes look like KT-CT-1124. Anything else isn't shown.
+const ERROR_CODE = /^[A-Z]{2}-[A-Z]{2}-\d{4}$/;
+
+// Octopus answered and refused the request. Its message is always ours, safe to
+// show and log; Octopus's own text is never passed on, only its error code.
+// Anything else (a timeout, a network error, an HTML error page) is a plain
+// Error.
 class OctopusError extends Error {}
 
 const octopusRequest = async <T>(
@@ -29,7 +34,14 @@ const octopusRequest = async <T>(
     signal: AbortSignal.timeout(15_000),
   });
   const json = (await res.json()) as GraphQLResponse<T>;
-  if (json.errors?.length) throw new OctopusError(json.errors[0].message);
+  if (json.errors?.length) {
+    const code = json.errors[0].extensions?.errorCode;
+    throw new OctopusError(
+      code && ERROR_CODE.test(code)
+        ? `Octopus refused the request (error ${code})`
+        : "Octopus refused the request",
+    );
+  }
   if (!json.data) throw new OctopusError("No data returned from Octopus");
   return json.data;
 };

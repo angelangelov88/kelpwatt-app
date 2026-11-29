@@ -138,7 +138,7 @@ const HappyHoursForm = ({ saved, hasBattery }: HappyHoursFormProps) => {
     ? "Turn on charging during happy hours to use this."
     : !hasBattery
       ? "Add your battery details under Your battery below to use this."
-      : "Exports just enough before each one for it to charge back, ending the minute it starts. It won't run while your car is plugged in.";
+      : "Exports just enough before each one for it to charge back, ending the minute it starts. It won't run while your car is plugged in, and stops if you plug it in.";
 
   return (
     <form
@@ -223,9 +223,10 @@ const HappyHoursForm = ({ saved, hasBattery }: HappyHoursFormProps) => {
               Skipped if the battery is below your minimum, or if the export
               would last less than {MIN_EXPORT_MIN} minutes. Your own export
               times come back once it ends, apart from any during the happy
-              hour. If the happy hour is cancelled or moved, the export stops
-              within 5 minutes; if only part of it is, the export stops at a
-              higher level to match.
+              hour. If the happy hour is cancelled or moved, or your car is
+              plugged in, the export stops within 5 minutes; if only part of the
+              happy hour is cancelled, the export stops at a higher level to
+              match.
             </p>
           </>
         )}

@@ -80,6 +80,8 @@ The export doesn't run before a happy hour if:
 
 If Growatt or Octopus doesn't answer, it tries again at the next 5-minute check.
 
+If you plug the car in while it's exporting and Intelligent Octopus plans charging, the next check stops the export and puts your own export times back. In a cheap slot, the battery would otherwise just empty into the car.
+
 ## If you cancel or Octopus moves a happy hour
 
 Kelpwatt reloads your bookings at every check, so:
@@ -99,6 +101,7 @@ Everything shows on the **Activity** page:
 - **Happy hour export set**, with the export time, the battery level it started from and where it stops.
 - **Happy hour export skipped**, with the reason, for example _The battery was at 42%, below your 50% minimum_.
 - **Happy hour export stopped** or **shortened**, if the happy hour was cancelled or moved.
+- **Export stopped early**, if your car was plugged in while it ran.
 
 If you've [turned on notifications](https://kelpwatt.angelov.uk/blog/notifications), the export starting or being skipped comes under **Automatic export**, and anything that needs you comes under **Problems**.
 

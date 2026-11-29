@@ -65,12 +65,15 @@ Automatic export doesn't run that evening if:
 
 If Growatt or Octopus doesn't answer, it tries again at each 5-minute check for 30 minutes, then gives up for that evening.
 
+If you plug the car in while it's exporting and Intelligent Octopus plans charging, the next check stops the export early. Otherwise your battery would empty into the car during a cheap slot instead of going to the grid. An **Export until battery %** you start yourself on the dashboard isn't stopped.
+
 ### See what it did
 
 Every run and every skip appears on the **Activity** page:
 
 - **Automatic export started**, with the export time and the battery level it started from.
 - **Automatic export skipped**, with the reason. For example: _The battery was at 42%, below your 50% minimum_.
+- **Export stopped early**, if your car was plugged in while it ran.
 
 While it's on, the dashboard card also shows when it runs and with which settings.
 

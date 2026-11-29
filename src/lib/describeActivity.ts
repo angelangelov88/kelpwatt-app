@@ -545,35 +545,40 @@ const describeActivity = ({
       };
     }
     // The 5-minute check, after an Export until battery % slot ended.
-    case "one_off_ended":
-      return flag(details, "ok") === false
-        ? {
-            title: "Couldn't turn off Export until battery %",
-            detail: text(details, "message"),
-            failed: true,
-          }
-        : flag(details, "cancelled")
-          ? {
-              title: "Happy hour export stopped",
-              detail: join([
-                "The happy hour is no longer booked",
-                !flag(details, "removed")
-                  ? "The export times had already changed, so they were left alone"
-                  : text(details, "restored")
-                    ? `Your export times are back: ${formatSlots(text(details, "restored"))}`
-                    : "Export times turned off",
-              ]),
-              failed: false,
-            }
-          : {
-              title: "Export until battery % finished",
-              detail: !flag(details, "removed")
-                ? "The export times had already changed, so they were left alone"
-                : text(details, "restored")
-                  ? `Your export times are back: ${formatSlots(text(details, "restored"))}`
-                  : "Export times turned off",
-              failed: false,
-            };
+    case "one_off_ended": {
+      if (flag(details, "ok") === false)
+        return {
+          title: "Couldn't turn off Export until battery %",
+          detail: text(details, "message"),
+          failed: true,
+        };
+      const restored = text(details, "restored");
+      const times = !flag(details, "removed")
+        ? "The export times had already changed, so they were left alone"
+        : restored
+          ? `Your export times are back: ${formatSlots(restored)}`
+          : "Export times turned off";
+      if (flag(details, "cancelled"))
+        return {
+          title: "Happy hour export stopped",
+          detail: join(["The happy hour is no longer booked", times]),
+          failed: false,
+        };
+      if (flag(details, "carPluggedIn"))
+        return {
+          title: "Export stopped early",
+          detail: join([
+            "Your car was plugged in and Intelligent Octopus planned charging",
+            times,
+          ]),
+          failed: false,
+        };
+      return {
+        title: "Export until battery % finished",
+        detail: times,
+        failed: false,
+      };
+    }
     case "automatic_export_saved": {
       const at = text(details, "at");
       const min = number(details, "minSOC");
