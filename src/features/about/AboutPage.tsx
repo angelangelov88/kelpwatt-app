@@ -112,7 +112,7 @@ const AboutPage = () => (
           Kelpwatt talks to it the same way Growatt&apos;s own website does.
         </li>
         <li>
-          Kelpwatt is in beta, and open to up to 20 people while I test it.
+          Kelpwatt is in beta, and open to up to 50 people while I test it.
         </li>
         <li>
           The code is public on{" "}
