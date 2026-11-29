@@ -115,7 +115,7 @@ const takeLease = async (userId: string) => {
         summary_on::text as summary_on, failing_since, failure_notified,
         happy_export_for, happy_export_code, happy_export_target,
         happy_bookings, happy_charge_code, one_off_restore_power,
-        one_off_restore_stop, one_off_restore_slots`,
+        one_off_restore_stop, one_off_restore_slots, one_off_auto`,
   );
   return rows.at(0) ?? null;
 };
@@ -610,6 +610,19 @@ const currentHappyBlocks = async (
   }
 };
 
+// True when Intelligent Octopus has charging planned (isCarPluggedIn); false
+// without Octopus or when the slots can't be loaded (automatic charging's
+// check reports that).
+const isCarPluggedInNow = async (octopus: LoadOctopus) => {
+  const calls = await octopus();
+  if (!calls) return false;
+  try {
+    return isCarPluggedIn(await calls.dispatches());
+  } catch {
+    return false;
+  }
+};
+
 // True when the export running now is the one before a happy hour (it has
 // export times to put back) and that happy hour is no longer booked: cancelled
 // or moved. blocks: from currentHappyBlocks; if they couldn't be loaded, the
@@ -631,8 +644,10 @@ const isHappyHourGone = (
 // Growatt's nightly reset has passed, it has cleared them anyway. A failure is
 // tried again next check and logged once; a refused login isn't retried, so
 // the account can't get locked, and the reset clears the slot instead.
-// cancelled: stopped early because its happy hour is no longer booked; that
-// happy hour is forgotten too, so booking it again gets a new export.
+// stop: why it's stopping early, null once it has ended. cancelled: its happy
+// hour is no longer booked; that happy hour is forgotten too, so booking it
+// again gets a new export. car: the car was plugged in (one_off_auto only);
+// the happy hour stays done, so it isn't started again.
 // blocks: the happy hours booked now (currentHappyBlocks), null if unknown.
 // Export times during today's ones aren't put back either: the happy hour may
 // have moved, or another been booked, since the export started.
@@ -643,15 +658,16 @@ const endOneOff = async (
   blocks: HappyBlock[] | null,
   req: VercelRequest | null,
   deadline: number,
-  cancelled = false,
+  stop: "cancelled" | "car" | null = null,
 ): Promise<{ result: AutomationResult; paused: boolean }> => {
   const forget = async (tx: Tx) => {
     await tx`
       update private.automation_state
       set one_off_until = null, one_off_slot = null, one_off_failed = false,
         one_off_restore_power = null, one_off_restore_stop = null,
-        one_off_restore_slots = null, happy_export_target = null`;
-    if (cancelled)
+        one_off_restore_slots = null, happy_export_target = null,
+        one_off_auto = false`;
+    if (stop === "cancelled")
       await tx`update private.automation_state set happy_export_for = null`;
   };
   const until = state.one_off_until;
@@ -703,7 +719,8 @@ const endOneOff = async (
         ok: true,
         removed,
         ...(removed && restore && { restored: restore }),
-        ...(cancelled && { cancelled: true }),
+        ...(stop === "cancelled" && { cancelled: true }),
+        ...(stop === "car" && { carPluggedIn: true }),
       });
     });
     return { result: removed ? "applied" : "unchanged", paused: false };
@@ -809,8 +826,10 @@ const runAutomaticExport = async (
       ),
     );
     await withUser(userId, async (tx) => {
-      // The check turns the slot off once it ends, as for the dashboard's.
+      // The check turns the slot off once it ends, as for the dashboard's,
+      // or sooner if the car is plugged in.
       await startOneOff(tx, userId, slot);
+      await tx`update private.automation_state set one_off_auto = true`;
       await markDone(tx);
       await log(tx, "exported", {
         soc,
@@ -997,7 +1016,7 @@ const runHappyExport = async (
           one_off_restore_power = ${current.powerRate},
           one_off_restore_stop = ${current.stopSOC},
           one_off_restore_slots = ${restore},
-          happy_export_target = ${target}`;
+          happy_export_target = ${target}, one_off_auto = true`;
       await markDone(tx);
       await log(tx, "exported", {
         soc,
@@ -1285,14 +1304,24 @@ const check = async (
       !oneOffEnded &&
       state.one_off_until !== null &&
       isHappyHourGone(state, blocks);
-    if (oneOffEnded || cancelled) {
+    // An export Kelpwatt started stops once Intelligent Octopus plans
+    // charging: in a cheap slot the battery would only empty into the car.
+    // If the slots can't be loaded, it carries on.
+    const carStop =
+      scheduled &&
+      !oneOffEnded &&
+      !cancelled &&
+      state.one_off_until !== null &&
+      state.one_off_auto &&
+      (await isCarPluggedInNow(octopus));
+    if (oneOffEnded || cancelled || carStop) {
       const ended = await endOneOff(
         userId,
         state,
         blocks,
         req,
         deadline,
-        cancelled,
+        cancelled ? "cancelled" : carStop ? "car" : null,
       );
       outcome = { result: ended.result, plan: null };
       canWrite = ended.result !== "applied" && !ended.paused;

@@ -9,7 +9,7 @@ import useSettings from "./useSettings";
 // Automatic export: Export until battery % every evening at a chosen time.
 // Needs Growatt (the battery level and the export) and the battery details
 // (how long to export for). With Octopus, it also skips while the car is
-// plugged in.
+// plugged in, and stops if it's plugged in while exporting.
 const AutomaticExportCard = () => {
   const { me } = useAuth();
   const settings = useSettings();
@@ -68,7 +68,10 @@ const AutomaticExportCard = () => {
             It doesn&apos;t run
             {hasOctopus && " while your car is plugged in,"} when the battery is
             below your minimum, or when the export would last less than 5
-            minutes. Every run and skip shows in Activity.
+            minutes.
+            {hasOctopus &&
+              " If you plug the car in while it's exporting, it stops early."}{" "}
+            Every run and skip shows in Activity.
           </p>
         </InfoTip>
       </div>

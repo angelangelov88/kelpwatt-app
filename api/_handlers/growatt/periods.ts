@@ -63,6 +63,7 @@ const startOneOff = (tx: Tx, userId: string, { start, end }: Slot) => tx`
     one_off_slot = excluded.one_off_slot, one_off_failed = false,
     one_off_restore_power = null, one_off_restore_stop = null,
     one_off_restore_slots = null, happy_export_target = null,
+    one_off_auto = false,
     export_restored_on =
       coalesce(s.export_restored_on, excluded.export_restored_on)`;
 
@@ -71,7 +72,8 @@ const forgetOneOff = (tx: Tx) =>
   tx`update private.automation_state
     set one_off_until = null, one_off_slot = null, one_off_failed = false,
       one_off_restore_power = null, one_off_restore_stop = null,
-      one_off_restore_slots = null, happy_export_target = null`;
+      one_off_restore_slots = null, happy_export_target = null,
+      one_off_auto = false`;
 
 const toSlotParam = ({ start, end }: Slot) => ({
   startHour: start.slice(0, 2),
