@@ -1,4 +1,4 @@
--- 0008_user_limit: the beta takes at most 20 accounts.
+-- 0008_user_limit: the beta takes at most 50 accounts.
 --
 -- Checked in the database, so it covers every way an account is made: email
 -- sign-up, Google sign-in and anything else. The API also asks first, to show
@@ -17,7 +17,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select count(*) < 20
+  select count(*) < 50
   from auth.users
   where email_confirmed_at is not null
     or created_at > now() - interval '1 day'
