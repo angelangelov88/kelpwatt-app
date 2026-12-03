@@ -153,6 +153,12 @@ const notificationsSchema = z.object({
   summary: z.boolean(),
 });
 
+// PUT /api/settings?part=dashboard: which parts of the status strip are shown.
+const dashboardSchema = z.object({
+  powerNow: z.boolean(),
+  statusTiles: z.boolean(),
+});
+
 // Until the user saves their own.
 const defaultSettings: z.infer<typeof settingsSchema> = {
   windowEnabled: true,
@@ -209,6 +215,7 @@ export {
   batterySchema,
   themeSchema,
   notificationsSchema,
+  dashboardSchema,
   defaultSettings,
   defaultExportPresets,
   defaultAutomaticExport,

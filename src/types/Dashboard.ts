@@ -49,6 +49,26 @@ type FlowLineProps = {
   isReversed?: boolean;
 };
 
+// onHide: hides Power now (its Hide button). focusHide: focus that button
+// when it appears, after Show was pressed.
+type PowerNowProps = { onHide: () => void; focusHide: boolean };
+
+// A Hide button in a status strip part's header. name: the part, for screen
+// readers. autoFocus: after the part was shown again.
+type HideSectionButtonProps = {
+  name: string;
+  onHide: () => void;
+  autoFocus: boolean;
+};
+
+// Shows a hidden part again. autoFocus: after the part was hidden, so focus
+// isn't lost with its Hide button.
+type ShowSectionButtonProps = {
+  name: string;
+  onShow: () => void;
+  autoFocus: boolean;
+};
+
 export type {
   SetupNoticeProps,
   StatusStripProps,
@@ -58,4 +78,7 @@ export type {
   PowerFlowDiagramProps,
   FlowNodeProps,
   FlowLineProps,
+  PowerNowProps,
+  HideSectionButtonProps,
+  ShowSectionButtonProps,
 };

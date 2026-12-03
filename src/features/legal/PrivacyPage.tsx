@@ -51,7 +51,8 @@ const PrivacyPage = () => (
           minimum battery level), your happy hour settings (whether to charge
           during and export before the happy hours you book, with their rates
           and battery levels), the theme you chose (light, dark or your
-          device&apos;s setting), and which kinds of notification you want.
+          device&apos;s setting), which kinds of notification you want, and
+          which parts of the dashboard you&apos;ve hidden.
         </li>
         <li>
           <strong className="text-gray-100">Notifications:</strong> if you turn

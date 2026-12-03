@@ -156,9 +156,8 @@
   flex: 0 0 230px;
 }
 
-.status-layout > .status-tiles {
+.status-layout > .status-tiles-group {
   flex: 1 1 320px;
-  align-content: start;
 }
 
 @container (max-width: 600px) {

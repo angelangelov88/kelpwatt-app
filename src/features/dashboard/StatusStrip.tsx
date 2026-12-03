@@ -5,6 +5,9 @@ import StatusTile from "./StatusTile";
 import BatteryTile from "./BatteryTile";
 import AutomationTile from "./AutomationTile";
 import PowerNow from "./PowerNow";
+import HideSectionButton from "./HideSectionButton";
+import ShowSectionButton from "./ShowSectionButton";
+import useDashboardSections from "./useDashboardSections";
 import useSettings from "../settings/useSettings";
 import {
   chargePeriodsQueryOptions,
@@ -14,6 +17,7 @@ import { slotsQueryOptions } from "../octopus/useOctopus";
 import { happyHoursQueryOptions } from "../octopus/useHappyHours";
 import { nextCharge, nextDispatch, nextExport } from "../../lib/statusStrip";
 import type { Planned } from "../../types/Status";
+import type { DashboardSection } from "../../types/Api";
 import type { StatusStripProps } from "../../types/Dashboard";
 
 // "Tomorrow · Your window · stops at 95%". Today is left out.
@@ -30,9 +34,13 @@ const describe = (item: Planned) =>
 // opening a card. It only uses data the dashboard loads anyway (and the
 // inverter cards' cache), so it adds no Growatt or Octopus calls besides the
 // battery and power read. Tiles for a provider that isn't connected are left
-// out.
+// out. Power now and the tiles each have a Hide button; a hidden part becomes
+// a Show button at the bottom, and the choice is saved in the settings.
 const StatusStrip = ({ hasGrowatt, hasOctopus, forms }: StatusStripProps) => {
   const { data: settings } = useSettings();
+  const { sections, setShown } = useDashboardSections();
+  // The part last hidden or shown, so focus moves to its new button.
+  const [lastToggled, setLastToggled] = useState<DashboardSection | null>(null);
   const { data: slots } = useQuery({
     ...slotsQueryOptions,
     enabled: hasOctopus,
@@ -68,7 +76,14 @@ const StatusStrip = ({ hasGrowatt, hasOctopus, forms }: StatusStripProps) => {
   const showGrowatt = hasGrowatt && settings !== undefined;
   const tileCount =
     (hasGrowatt ? 1 : 0) + (showGrowatt ? 3 : 0) + (showCar ? 1 : 0);
-  if (tileCount === 0) return null;
+  if (tileCount === 0 || !sections) return null;
+
+  const handleToggle = (section: DashboardSection, isShown: boolean) => {
+    setLastToggled(section);
+    setShown(section, isShown);
+  };
+  const isPowerNowShown = hasGrowatt && sections.powerNow;
+  const isPowerNowHidden = hasGrowatt && !sections.powerNow;
 
   const charge = showGrowatt
     ? nextCharge(
@@ -89,103 +104,159 @@ const StatusStrip = ({ hasGrowatt, hasOctopus, forms }: StatusStripProps) => {
       <h2 id="status-heading" className="sr-only">
         Now and next
       </h2>
-      <div className="status-layout">
-        {hasGrowatt && <PowerNow />}
+      {(isPowerNowShown || sections.statusTiles) && (
+        <div className="status-layout">
+          {isPowerNowShown && (
+            <PowerNow
+              onHide={() => {
+                handleToggle("powerNow", false);
+              }}
+              focusHide={lastToggled === "powerNow"}
+            />
+          )}
+          {sections.statusTiles && (
+            <div className="status-tiles-group flex flex-col gap-1">
+              <div className="flex items-center justify-between gap-2 min-h-7">
+                <h3 className="text-sm font-semibold text-gray-400">Status</h3>
+                <HideSectionButton
+                  name="status tiles"
+                  onHide={() => {
+                    handleToggle("statusTiles", false);
+                  }}
+                  autoFocus={lastToggled === "statusTiles"}
+                />
+              </div>
+              <div
+                className="status-tiles"
+                style={{ "--tiles": Math.min(tileCount, 5) } as CSSProperties}
+              >
+                {hasGrowatt && <BatteryTile enabled={hasGrowatt} />}
+
+                {showGrowatt && (
+                  <AutomationTile isOn={settings.automationEnabled} />
+                )}
+
+                {showGrowatt &&
+                  (exporting ? (
+                    <StatusTile
+                      label={exporting.isNow ? "Exporting now" : "Next export"}
+                      value={
+                        exporting.isNow
+                          ? exporting.stopSOC === null
+                            ? `until ${exporting.end ?? "…"}`
+                            : `until ${String(exporting.stopSOC)}%`
+                          : exporting.time
+                      }
+                      detail={
+                        exporting.isNow
+                          ? [
+                              exporting.source,
+                              exporting.end && `ends ${exporting.end}`,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")
+                          : describe(exporting)
+                      }
+                    />
+                  ) : (
+                    <StatusTile
+                      label="Next export"
+                      value={
+                        !dischargePeriods && forms.dischargeReader.isReading
+                          ? "…"
+                          : "None planned"
+                      }
+                      valueClassName="text-gray-300"
+                      detail={
+                        dischargePeriods
+                          ? "No export times set"
+                          : forms.dischargeReader.isReading
+                            ? "Reading your inverter…"
+                            : "Export times not read yet"
+                      }
+                    />
+                  ))}
+
+                {showGrowatt &&
+                  (charge ? (
+                    <StatusTile
+                      label={charge.isNow ? "Charging now" : "Next charge"}
+                      value={
+                        charge.isNow
+                          ? `until ${charge.end ?? "…"}`
+                          : charge.time
+                      }
+                      detail={describe(charge)}
+                    />
+                  ) : (
+                    <StatusTile
+                      label="Next charge"
+                      value={
+                        !chargePeriods && forms.chargeReader.isReading
+                          ? "…"
+                          : "None planned"
+                      }
+                      valueClassName="text-gray-300"
+                      detail={
+                        chargePeriods
+                          ? "No charge times set"
+                          : forms.chargeReader.isReading
+                            ? "Reading your inverter…"
+                            : "Charge times not read yet"
+                      }
+                    />
+                  ))}
+
+                {showCar && (
+                  <StatusTile
+                    label="Car"
+                    value={
+                      car
+                        ? car.isNow
+                          ? "Charging"
+                          : "Plugged in"
+                        : "Not plugged in"
+                    }
+                    valueClassName={car ? "text-strong" : "text-gray-300"}
+                    detail={
+                      car
+                        ? car.isNow
+                          ? `Until ${car.end ?? "…"}`
+                          : `Charging planned ${car.day === "Today" ? "" : `${car.day} `}${car.time}`
+                        : "No charging planned"
+                    }
+                  />
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {(isPowerNowHidden || !sections.statusTiles) && (
         <div
-          className="status-tiles"
-          style={{ "--tiles": Math.min(tileCount, 5) } as CSSProperties}
+          className={`flex flex-wrap gap-2 ${isPowerNowShown || sections.statusTiles ? "mt-3" : ""}`}
         >
-          {hasGrowatt && <BatteryTile enabled={hasGrowatt} />}
-
-          {showGrowatt && <AutomationTile isOn={settings.automationEnabled} />}
-
-          {showGrowatt &&
-            (exporting ? (
-              <StatusTile
-                label={exporting.isNow ? "Exporting now" : "Next export"}
-                value={
-                  exporting.isNow
-                    ? exporting.stopSOC === null
-                      ? `until ${exporting.end ?? "…"}`
-                      : `until ${String(exporting.stopSOC)}%`
-                    : exporting.time
-                }
-                detail={
-                  exporting.isNow
-                    ? [
-                        exporting.source,
-                        exporting.end && `ends ${exporting.end}`,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")
-                    : describe(exporting)
-                }
-              />
-            ) : (
-              <StatusTile
-                label="Next export"
-                value={
-                  !dischargePeriods && forms.dischargeReader.isReading
-                    ? "…"
-                    : "None planned"
-                }
-                valueClassName="text-gray-300"
-                detail={
-                  dischargePeriods
-                    ? "No export times set"
-                    : forms.dischargeReader.isReading
-                      ? "Reading your inverter…"
-                      : "Export times not read yet"
-                }
-              />
-            ))}
-
-          {showGrowatt &&
-            (charge ? (
-              <StatusTile
-                label={charge.isNow ? "Charging now" : "Next charge"}
-                value={
-                  charge.isNow ? `until ${charge.end ?? "…"}` : charge.time
-                }
-                detail={describe(charge)}
-              />
-            ) : (
-              <StatusTile
-                label="Next charge"
-                value={
-                  !chargePeriods && forms.chargeReader.isReading
-                    ? "…"
-                    : "None planned"
-                }
-                valueClassName="text-gray-300"
-                detail={
-                  chargePeriods
-                    ? "No charge times set"
-                    : forms.chargeReader.isReading
-                      ? "Reading your inverter…"
-                      : "Charge times not read yet"
-                }
-              />
-            ))}
-
-          {showCar && (
-            <StatusTile
-              label="Car"
-              value={
-                car ? (car.isNow ? "Charging" : "Plugged in") : "Not plugged in"
-              }
-              valueClassName={car ? "text-strong" : "text-gray-300"}
-              detail={
-                car
-                  ? car.isNow
-                    ? `Until ${car.end ?? "…"}`
-                    : `Charging planned ${car.day === "Today" ? "" : `${car.day} `}${car.time}`
-                  : "No charging planned"
-              }
+          {isPowerNowHidden && (
+            <ShowSectionButton
+              name="Power now"
+              onShow={() => {
+                handleToggle("powerNow", true);
+              }}
+              autoFocus={lastToggled === "powerNow"}
+            />
+          )}
+          {!sections.statusTiles && (
+            <ShowSectionButton
+              name="status tiles"
+              onShow={() => {
+                handleToggle("statusTiles", true);
+              }}
+              autoFocus={lastToggled === "statusTiles"}
             />
           )}
         </div>
-      </div>
+      )}
     </section>
   );
 };

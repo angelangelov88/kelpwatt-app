@@ -21,6 +21,7 @@ import type {
 import type {
   batterySchema,
   dailyExportSchema,
+  dashboardSchema,
   automaticExportSchema,
   exportPresetsSchema,
   happyHoursSchema,
@@ -157,6 +158,11 @@ type BatteryInfo = z.infer<typeof batterySchema>;
 type ThemeSetting = z.infer<typeof themeSchema>;
 type Theme = ThemeSetting["theme"];
 
+// PUT /api/settings?part=dashboard: which parts of the dashboard's status
+// strip are shown.
+type DashboardSections = z.infer<typeof dashboardSchema>;
+type DashboardSection = keyof DashboardSections;
+
 // Which kinds of push notification the user wants.
 type NotificationPrefs = z.infer<typeof notificationsSchema>;
 type NotificationCategory = keyof NotificationPrefs;
@@ -171,6 +177,7 @@ type Settings = ChargeSettings & {
   happyHours: HappyHourSettings;
   theme: Theme;
   notifications: NotificationPrefs;
+  dashboard: DashboardSections;
 } & { [K in keyof BatteryInfo]: BatteryInfo[K] | null };
 
 // GET /api/automation: what automatic charging last did. Times are ISO
@@ -290,6 +297,8 @@ export type {
   Theme,
   NotificationPrefs,
   NotificationCategory,
+  DashboardSections,
+  DashboardSection,
   Settings,
   AutomationStatus,
   CheckNowResult,
