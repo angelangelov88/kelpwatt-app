@@ -10,7 +10,12 @@ type Slots = [SlotParam, SlotParam, SlotParam, SlotParam, SlotParam, SlotParam];
 // The saved settings the charge plan is built from.
 type ChargeSettings = Pick<
   Settings,
-  "windowEnabled" | "chargeStart" | "chargeEnd" | "powerRate" | "stopSOC"
+  | "windowEnabled"
+  | "chargeStart"
+  | "chargeEnd"
+  | "powerRate"
+  | "slotPowerRate"
+  | "stopSOC"
 >;
 
 type ChargePlan = {

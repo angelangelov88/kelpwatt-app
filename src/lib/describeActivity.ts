@@ -427,6 +427,8 @@ const describeActivity = ({
       const start = text(details, "chargeStart");
       const end = text(details, "chargeEnd");
       const automation = flag(details, "automationEnabled");
+      // null or missing: the slots use the window's power.
+      const slotPower = number(details, "slotPowerRate");
       return {
         title: "Battery charging settings saved",
         detail: join([
@@ -434,6 +436,9 @@ const describeActivity = ({
             ? start && end && `Window ${start}–${end}`
             : "No charge window",
           ...powerAndStop(details),
+          windowOn &&
+            slotPower !== undefined &&
+            `Octopus slots outside it at ${String(slotPower)}%`,
           automation !== undefined &&
             `automatic charging ${automation ? "on" : "off"}`,
         ]),

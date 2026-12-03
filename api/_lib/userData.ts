@@ -24,6 +24,7 @@ type SettingsRow = {
   theme: Theme;
   charge_end: string | null;
   power_rate: number | null;
+  slot_power: number | null;
   stop_soc: number | null;
   automation_enabled: boolean;
   keep_export: boolean;
@@ -65,7 +66,8 @@ type AutomationRow = {
 const readSettings = async (tx: Tx): Promise<Settings> => {
   const rows = await tx<SettingsRow[]>`
     select window_enabled, charge_start::text as charge_start,
-      charge_end::text as charge_end, power_rate, stop_soc, automation_enabled,
+      charge_end::text as charge_end, power_rate, slot_power, stop_soc,
+      automation_enabled,
       high_export_name, high_export_start::text as high_export_start,
       high_export_end::text as high_export_end, high_export_power,
       high_export_stop,
@@ -100,6 +102,7 @@ const readSettings = async (tx: Tx): Promise<Settings> => {
     chargeStart: row?.charge_start?.slice(0, 5) ?? defaultSettings.chargeStart,
     chargeEnd: row?.charge_end?.slice(0, 5) ?? defaultSettings.chargeEnd,
     powerRate: row?.power_rate ?? defaultSettings.powerRate,
+    slotPowerRate: row?.slot_power ?? defaultSettings.slotPowerRate,
     stopSOC: row?.stop_soc ?? defaultSettings.stopSOC,
     automationEnabled: row?.automation_enabled ?? false,
     exportPresets: { high: preset("high"), low: preset("low") },

@@ -22,7 +22,7 @@ const ChargingRules = ({ saved, hasGrowatt, hasOctopus }: RuleGroupProps) => {
       </h2>
       <RuleCard
         id="octopus-slots"
-        when={`Every 5 minutes, sets your inverter's charge times to your Octopus slots${saved.windowEnabled ? ` and your own window (${saved.chargeStart}–${saved.chargeEnd})` : ""}, at ${String(saved.powerRate)}% power up to ${String(saved.stopSOC)}%.`}
+        when={`Every 5 minutes, sets your inverter's charge times to your Octopus slots${saved.windowEnabled ? ` and your own window (${saved.chargeStart}–${saved.chargeEnd})` : ""}, at ${String(saved.powerRate)}% power${saved.windowEnabled && saved.slotPowerRate !== null ? ` (${String(saved.slotPowerRate)}% in Octopus slots outside the window)` : ""} up to ${String(saved.stopSOC)}%.`}
         blocker={hasBoth ? null : NEEDS_BOTH}
         isOn={saved.automationEnabled}
         request={(isOn) => ({
@@ -32,6 +32,7 @@ const ChargingRules = ({ saved, hasGrowatt, hasOctopus }: RuleGroupProps) => {
             chargeStart: saved.chargeStart,
             chargeEnd: saved.chargeEnd,
             powerRate: saved.powerRate,
+            slotPowerRate: saved.slotPowerRate,
             stopSOC: saved.stopSOC,
             automationEnabled: isOn,
           } satisfies ChargeSettings,

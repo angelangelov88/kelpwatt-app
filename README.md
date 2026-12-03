@@ -192,6 +192,7 @@ This is how production is set up, and what you'd repeat for a fresh copy.
    | `0018_happy_hours_fixes`  | Export levels only checked with it on; happy hour bookings kept     |
    | `0019_export_car_stop`    | Stops an automatic export once the car is plugged in                |
    | `0020_dashboard_sections` | Which parts of the dashboard's status strip are hidden              |
+   | `0021_slot_power`         | A charge power for Octopus slots outside the user's own window      |
 
    There's no migration tool. Each migration is applied by hand, once. Before `0007`, store `CRON_SECRET` in Vault (see [Automatic charging](#automatic-charging)).
 
