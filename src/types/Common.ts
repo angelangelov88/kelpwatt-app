@@ -3,6 +3,7 @@ import type {
   ReactNode,
   TextareaHTMLAttributes,
 } from "react";
+import type { RuleId } from "./Api";
 
 type SpinnerProps = { className?: string };
 
@@ -90,6 +91,9 @@ type HoverTipProps = {
   children: (describedBy: string | undefined) => ReactNode;
 };
 
+// The rules a dashboard card's footer shows; its link opens the first.
+type RuleFooterProps = { rules: RuleId[] };
+
 export type {
   SpinnerProps,
   AppLogoProps,
@@ -106,4 +110,5 @@ export type {
   TimeAgoProps,
   HoverTipProps,
   AccountMenuProps,
+  RuleFooterProps,
 };

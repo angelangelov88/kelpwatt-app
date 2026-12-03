@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import RuleFooter from "../../components/RuleFooter";
 import type { BatteryFirstProps } from "../../types/GrowattForm";
 import useToast from "../../contexts/useToast";
 import HoverTip from "../../components/HoverTip";
@@ -203,10 +204,13 @@ const BatteryFirstCard = ({
 
       {isAutomatic && (
         <p className="-mt-2 mb-4 text-xs text-amber-400">
-          Automatic charging sets these for you, so you can only view them here.
-          To change them yourself,{" "}
-          <Link to="/settings" className="text-violet-400 hover:underline">
-            turn automatic charging off
+          Charge in Octopus slots sets these for you, so you can only view them
+          here. To change them yourself,{" "}
+          <Link
+            to="/automations#octopus-slots"
+            className="text-violet-400 hover:underline"
+          >
+            turn it off
           </Link>
           .
         </p>
@@ -283,6 +287,7 @@ const BatteryFirstCard = ({
           )}
         </>
       )}
+      <RuleFooter rules={["octopus-slots"]} />
     </div>
   );
 };

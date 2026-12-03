@@ -20,9 +20,9 @@ import type {
   ExportPresetDraft,
   ExportPresetDrafts,
   ExportPresetsFormProps,
-} from "../../types/Settings";
+} from "../../types/Automations";
 import ExportPresetFields from "./ExportPresetFields";
-import { SETTINGS_KEY } from "./useSettings";
+import { SETTINGS_KEY } from "../settings/useSettings";
 
 const PRESET_KEYS: Preset[] = ["high", "low"];
 

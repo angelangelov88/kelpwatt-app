@@ -304,6 +304,7 @@ const sync = async (
       ? {
           ...settings,
           powerRate: happy.chargePowerRate,
+          slotPowerRate: null,
           stopSOC: happy.chargeStopSOC,
         }
       : settings,

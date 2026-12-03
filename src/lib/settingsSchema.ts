@@ -23,6 +23,8 @@ const settingsSchema = z
     chargeEnd: timeSchema,
     // Percent of the inverter's maximum power used for AC charging.
     powerRate: percentSchema,
+    // The power for Octopus slots outside that window; null: powerRate.
+    slotPowerRate: percentSchema.nullable(),
     // Stop charging from the grid at this battery level, in percent.
     stopSOC: percentSchema,
     // Let the scheduled job apply Octopus slots to the inverter.
@@ -166,6 +168,7 @@ const defaultSettings: z.infer<typeof settingsSchema> = {
   chargeStart: "23:30",
   chargeEnd: "05:30",
   powerRate: 35,
+  slotPowerRate: null,
   stopSOC: 95,
   automationEnabled: false,
 };

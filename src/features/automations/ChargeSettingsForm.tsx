@@ -10,14 +10,14 @@ import { fieldErrors } from "../../lib/fieldErrors";
 import { settingsSchema } from "../../lib/settingsSchema";
 import type { ChargeSettings, Settings } from "../../types/Api";
 import type { FieldErrors } from "../../types/Common";
-import type { ChargeSettingsFormProps } from "../../types/Settings";
+import type { ChargeSettingsFormProps } from "../../types/Automations";
 import {
   RATE_OPTIONS,
   SOC_OPTIONS,
   selectClass,
   withCurrent,
 } from "../growatt/slotOptions";
-import { SETTINGS_KEY } from "./useSettings";
+import { SETTINGS_KEY } from "../settings/useSettings";
 
 const SELECT = `${selectClass} disabled:opacity-50 disabled:cursor-not-allowed`;
 
@@ -30,6 +30,10 @@ const ChargeSettingsForm = ({ saved, hasOctopus }: ChargeSettingsFormProps) => {
   const [chargeStart, setChargeStart] = useState(saved.chargeStart);
   const [chargeEnd, setChargeEnd] = useState(saved.chargeEnd);
   const [powerRate, setPowerRate] = useState(String(saved.powerRate));
+  // "": the same power as the window.
+  const savedSlotPower =
+    saved.slotPowerRate === null ? "" : String(saved.slotPowerRate);
+  const [slotPowerRate, setSlotPowerRate] = useState(savedSlotPower);
   const [stopSOC, setStopSOC] = useState(String(saved.stopSOC));
   const [errors, setErrors] = useState<FieldErrors>({});
 
@@ -47,6 +51,7 @@ const ChargeSettingsForm = ({ saved, hasOctopus }: ChargeSettingsFormProps) => {
     chargeStart !== saved.chargeStart ||
     chargeEnd !== saved.chargeEnd ||
     powerRate !== String(saved.powerRate) ||
+    slotPowerRate !== savedSlotPower ||
     stopSOC !== String(saved.stopSOC);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -56,6 +61,7 @@ const ChargeSettingsForm = ({ saved, hasOctopus }: ChargeSettingsFormProps) => {
       chargeStart,
       chargeEnd,
       powerRate: Number(powerRate),
+      slotPowerRate: slotPowerRate === "" ? null : Number(slotPowerRate),
       stopSOC: Number(stopSOC),
       // Changed only by the switch.
       automationEnabled: saved.automationEnabled,
@@ -195,8 +201,47 @@ const ChargeSettingsForm = ({ saved, hasOctopus }: ChargeSettingsFormProps) => {
       <p className="-mt-2 text-xs text-gray-500">
         How much of the inverter&apos;s power to charge from the grid with, and
         the battery level to stop at.
-        {hasOctopus && " Used for the Octopus slots too."}
+        {hasOctopus &&
+          (windowEnabled
+            ? " Used for Octopus slots too, unless you set their own power below."
+            : " Used for the Octopus slots too.")}
       </p>
+      {hasOctopus && windowEnabled && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="slot-power-rate" className="text-sm text-gray-300">
+            Charge power in Octopus slots outside the window
+          </label>
+          <select
+            id="slot-power-rate"
+            value={slotPowerRate}
+            onChange={(e) => {
+              setSlotPowerRate(e.target.value);
+            }}
+            disabled={save.isPending}
+            aria-invalid={errors.slotPowerRate ? true : undefined}
+            aria-describedby={`slot-power-rate-hint${errors.slotPowerRate ? " slot-power-rate-error" : ""}`}
+            className={`${SELECT} max-w-[calc(50%-0.5rem)]`}
+          >
+            <option value="">Same as the window</option>
+            {withCurrent(RATE_OPTIONS, slotPowerRate).map((v) => (
+              <option key={v} value={v}>
+                {v}%
+              </option>
+            ))}
+          </select>
+          {errors.slotPowerRate && (
+            <p id="slot-power-rate-error" className="text-xs text-red-400">
+              {errors.slotPowerRate}
+            </p>
+          )}
+          <p id="slot-power-rate-hint" className="text-xs text-gray-500">
+            Your inverter has one charge power for all its charge times, so the
+            5-minute check switches to this one while such a slot runs or is the
+            next to start. Next to your window, the switch can come up to 5
+            minutes late.
+          </p>
+        </div>
+      )}
       {isChanged && (
         <SubmitButton
           label="Save battery charging settings"

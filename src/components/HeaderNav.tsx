@@ -56,6 +56,9 @@ const HeaderNav = () => {
         <Link to="/" className={LINK}>
           Dashboard
         </Link>
+        <Link to="/automations" className={LINK}>
+          Automations
+        </Link>
         <Link to="/activity" className={LINK}>
           Activity
         </Link>

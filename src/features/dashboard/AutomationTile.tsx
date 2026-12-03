@@ -29,7 +29,7 @@ const AutomationTile = ({ isOn }: AutomationTileProps) => {
         label={label}
         value="Off"
         valueClassName="text-gray-300"
-        detail="Turn it on in Settings"
+        detail="Turn it on in Automations"
       />
     );
 

@@ -261,6 +261,15 @@ type ActivityPage = {
   nextBefore: string | null;
 };
 
+// The rules on the Automations page that run by themselves, named as their
+// #anchors there.
+type RuleId =
+  | "octopus-slots"
+  | "happy-charge"
+  | "export-evening"
+  | "export-daily"
+  | "happy-export";
+
 // How a signed_in entry in the activity log logged in.
 type SignInMethod = "password" | "google" | "email_link";
 
@@ -318,6 +327,7 @@ export type {
   PushEndpointBody,
   ActivityEntry,
   ActivityPage,
+  RuleId,
   SignInMethod,
   DeleteAccountBody,
 };

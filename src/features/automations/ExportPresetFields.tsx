@@ -1,5 +1,5 @@
 import TextField from "../../components/TextField";
-import type { ExportPresetFieldsProps } from "../../types/Settings";
+import type { ExportPresetFieldsProps } from "../../types/Automations";
 import TimePicker from "../growatt/TimePicker";
 import {
   RATE_OPTIONS,

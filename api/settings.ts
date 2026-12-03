@@ -388,7 +388,7 @@ const handler = async (req: VercelRequest, res: VercelResponse) => {
         res,
         409,
         "automation_off",
-        "Turn on automatic charging before charging during happy hours",
+        "Turn on Charge in Octopus slots before charging during happy hours",
       );
       return;
     }
@@ -425,14 +425,15 @@ const handler = async (req: VercelRequest, res: VercelResponse) => {
     await tx`
       insert into private.user_settings
         (user_id, window_enabled, charge_start, charge_end, power_rate,
-          stop_soc, automation_enabled)
+          slot_power, stop_soc, automation_enabled)
       values (${userId}, ${settings.windowEnabled}, ${settings.chargeStart},
-        ${settings.chargeEnd}, ${settings.powerRate}, ${settings.stopSOC},
-        ${settings.automationEnabled})
+        ${settings.chargeEnd}, ${settings.powerRate}, ${settings.slotPowerRate},
+        ${settings.stopSOC}, ${settings.automationEnabled})
       on conflict (user_id) do update set
         window_enabled = excluded.window_enabled,
         charge_start = excluded.charge_start, charge_end = excluded.charge_end,
-        power_rate = excluded.power_rate, stop_soc = excluded.stop_soc,
+        power_rate = excluded.power_rate, slot_power = excluded.slot_power,
+        stop_soc = excluded.stop_soc,
         automation_enabled = excluded.automation_enabled`;
     // The inverter may have changed while automation was off.
     await recheckInverter(tx);
