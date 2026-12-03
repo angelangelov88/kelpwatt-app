@@ -1,16 +1,16 @@
 import PowerFlowDiagram from "./PowerFlowDiagram";
 import HideSectionButton from "./HideSectionButton";
-import usePowerNow from "../growatt/usePowerNow";
+import useBatterySoc from "../growatt/useBatterySoc";
 import { toUkClock } from "../../lib/chargePlan";
 import type { PowerNowProps } from "../../types/Dashboard";
 
-// Where power is flowing now, at the start of the status strip. It reads
-// shortly after Growatt should have new figures, only while the tab is shown
-// (usePowerNow), and never stores them. When Growatt has lost touch with the
+// Where power is flowing now, at the start of the status strip. The strip
+// reads shortly after Growatt should have new figures, only while the tab is
+// shown (usePowerNow), and never stores them. When Growatt has lost touch with the
 // inverter, or the read failed, it says so instead of showing old figures.
-// Hidden, it isn't mounted, so it doesn't read at all.
-const PowerNow = ({ onHide, focusHide }: PowerNowProps) => {
-  const query = usePowerNow(true);
+// Hidden (and the chart too), the strip doesn't keep reading.
+const PowerNow = ({ onHide, focusHide, withDay }: PowerNowProps) => {
+  const query = useBatterySoc(true, withDay);
   const { data, isFetching } = query;
   const isOffline =
     query.isError && query.error.message.toLowerCase().includes("offline");

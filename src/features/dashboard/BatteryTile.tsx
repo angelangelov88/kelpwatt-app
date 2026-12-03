@@ -5,8 +5,8 @@ import type { BatteryTileProps } from "../../types/Dashboard";
 
 // The battery %, read when the dashboard opens. When Growatt has lost touch
 // with the inverter it says so, rather than showing an old number.
-const BatteryTile = ({ enabled }: BatteryTileProps) => {
-  const query = useBatterySoc(enabled);
+const BatteryTile = ({ enabled, withDay }: BatteryTileProps) => {
+  const query = useBatterySoc(enabled, withDay);
   const soc = query.isError ? undefined : query.data?.soc;
   const isOffline =
     query.isError && query.error.message.toLowerCase().includes("offline");

@@ -1,6 +1,7 @@
 import type {
   ChargePeriod,
   ChargePeriods,
+  DayChart,
   DischargePeriods,
   GrowattConfig,
   GrowattResponse,
@@ -52,6 +53,14 @@ const ukParts = new Intl.DateTimeFormat("en-GB", {
   second: "2-digit",
   hourCycle: "h23",
 });
+
+// Today in the UK, as YYYY-MM-DD.
+const ukToday = () => {
+  const p = Object.fromEntries(
+    ukParts.formatToParts(Date.now()).map(({ type, value }) => [type, value]),
+  );
+  return `${p.year}-${p.month}-${p.day}`;
+};
 
 // Growatt's "YYYY-MM-DD HH:MM:SS" in UK time, as an ISO string. null if it
 // isn't in that form, or is in the future.
@@ -364,16 +373,68 @@ const createGrowattClient = ({
     return null;
   };
 
+  // Today's 5-minute power readings and battery % for a plant's inverter,
+  // from midnight to the latest upload. Its lists run to midnight with null
+  // for times still to come; they're cut after the latest solar reading. A
+  // missing or odd power figure counts as 0 kW. The fields match
+  // getMIXStatusData's: pcharge is chargePower, pacToUser pactouser. null if
+  // Growatt gave no readings.
+  const fetchDay = async (
+    plantId: string,
+    serial: string,
+  ): Promise<DayChart | null> => {
+    const date = ukToday();
+    const form = { date, plantId, mixSn: serial };
+    const day = (await request(
+      "/panel/mix/getMIXEnergyDayChart",
+      form,
+    )) as GrowattResponse & { obj?: { charts?: Record<string, unknown> } };
+    const charts = day.obj?.charts;
+    if (day.result !== 1 || !charts) return null;
+    const battery = (await request(
+      "/panel/mix/getMIXBatChart",
+      form,
+    )) as GrowattResponse & { obj?: { socChart?: { soc?: unknown } } };
+
+    const list = (value: unknown): unknown[] =>
+      Array.isArray(value) ? value : [];
+    const solar = list(charts.ppv);
+    let length = solar.length;
+    while (length > 0 && solar[length - 1] === null) length--;
+    const read = (value: unknown, max: number) => {
+      const n = value === null ? NaN : Number(value);
+      return Number.isFinite(n) && n >= 0 && n <= max ? n : null;
+    };
+    const kw = (field: string) => {
+      const values = list(charts[field]);
+      return Array.from({ length }, (_, i) => read(values[i], 1000) ?? 0);
+    };
+    const soc = list(battery.obj?.socChart?.soc);
+    return {
+      date,
+      power: {
+        solar: kw("ppv"),
+        batteryCharge: kw("pcharge"),
+        batteryDischarge: kw("pdischarge"),
+        gridImport: kw("pacToUser"),
+        gridExport: kw("pacToGrid"),
+        home: kw("elocalLoad"),
+      },
+      soc: Array.from({ length }, (_, i) => read(soc[i], 100)),
+    };
+  };
+
   // The battery % and power now. It's Growatt's copy, updated about every
   // 5 minutes, so it doesn't use the inverter queue. The status needs the
   // plant the inverter is in, so each of the account's plants is tried until
   // one knows the serial. power: null if any figure is missing or not a
   // number, so a part-filled picture is never shown. withTime: also ask when
-  // the datalogger last uploaded (one more request); without it, or if that
-  // fails, updatedAt is null.
+  // the datalogger last uploaded (one more request). withDay: also today's
+  // readings (two more), on the same login and plant. Either is null when
+  // not asked for or if that part fails, so the figures are still shown.
   const fetchMixStatus = async (
     serial: string,
-    withTime = false,
+    { withTime = false, withDay = false } = {},
   ): Promise<MixStatus> => {
     await ensureLoggedIn();
     for (const id of await fetchPlantIds()) {
@@ -412,10 +473,18 @@ const createGrowattClient = ({
         } catch {
           // The figures are still worth showing without the time.
         }
+      let day: DayChart | null = null;
+      if (withDay)
+        try {
+          day = await fetchDay(id, serial);
+        } catch {
+          // Power now is still worth showing without the chart.
+        }
       return {
         soc,
         power: isComplete(figures) ? figures : null,
         updatedAt,
+        day,
       };
     }
     throw new Error("Growatt didn't give your battery level, try again");

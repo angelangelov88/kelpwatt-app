@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { InverterForms } from "./GrowattForm";
-import type { PowerFlow } from "./Growatt";
+import type { DayChart, PowerFlow } from "./Growatt";
 
 type SetupNoticeProps = { hasOctopus: boolean };
 
@@ -21,7 +21,8 @@ type StatusTileProps = {
   children?: ReactNode;
 };
 
-type BatteryTileProps = { enabled: boolean };
+// withDay: today's chart is shown (which battery read to follow).
+type BatteryTileProps = { enabled: boolean; withDay: boolean };
 
 // isOn: automatic charging is turned on in Settings.
 type AutomationTileProps = { isOn: boolean };
@@ -51,7 +52,43 @@ type FlowLineProps = {
 
 // onHide: hides Power now (its Hide button). focusHide: focus that button
 // when it appears, after Show was pressed.
-type PowerNowProps = { onHide: () => void; focusHide: boolean };
+// withDay: as for BatteryTileProps.
+type PowerNowProps = {
+  onHide: () => void;
+  focusHide: boolean;
+  withDay: boolean;
+};
+
+// One of today's chart lines: a power figure, or the battery %.
+type ChartSeries = keyof PowerFlow | "soc";
+
+// A chart line's name and colour (a CSS colour, such as a var()).
+type SeriesInfo<K extends ChartSeries = ChartSeries> = {
+  key: K;
+  label: string;
+  color: string;
+};
+
+// onHide: hides today's chart. focusHide: focus its Hide button when it
+// appears, after Show was pressed.
+type TodayChartProps = { onHide: () => void; focusHide: boolean };
+
+// The chart itself, at least two readings. shown: which lines are drawn.
+type DayChartPlotProps = {
+  chart: DayChart;
+  shown: Record<ChartSeries, boolean>;
+};
+
+// A button under the chart that hides or shows a line. total: today's kWh,
+// or the battery % now.
+type SeriesButtonProps = {
+  label: string;
+  color: string;
+  total: string;
+  isShown: boolean;
+  isDashed: boolean;
+  onToggle: () => void;
+};
 
 // A Hide button in a status strip part's header. name: the part, for screen
 // readers. autoFocus: after the part was shown again.
@@ -79,6 +116,11 @@ export type {
   FlowNodeProps,
   FlowLineProps,
   PowerNowProps,
+  ChartSeries,
+  SeriesInfo,
+  TodayChartProps,
+  DayChartPlotProps,
+  SeriesButtonProps,
   HideSectionButtonProps,
   ShowSectionButtonProps,
 };

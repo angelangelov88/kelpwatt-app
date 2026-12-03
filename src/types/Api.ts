@@ -83,7 +83,7 @@ type MfaEnrollment = {
 type PeriodsBody = z.infer<typeof periodsSchema>;
 
 // GET /api/growatt/battery: how full the battery is now, in percent, and the
-// power flowing now.
+// power flowing now. With ?day=1, also today's readings for the chart.
 type BatteryStatus = MixStatus;
 
 // GET /api/octopus/slots

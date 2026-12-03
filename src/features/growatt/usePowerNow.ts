@@ -5,11 +5,14 @@ import { DEFAULT_UPLOAD_MS, addUpload, nextReadAt } from "../../lib/powerNow";
 import type { QueryState } from "@tanstack/react-query";
 import type { BatteryStatus } from "../../types/Api";
 
-// Power now's reads: the same query as the Home battery tile, read again
-// shortly after Growatt should have new figures (src/lib/powerNow.ts). Only
-// while the tab is shown: TanStack skips the timer while it's hidden, and
-// showing it again reads once if a read is due by then.
-const usePowerNow = (enabled: boolean) => {
+// The timer for Power now and today's chart: the Home battery tile's query,
+// read again shortly after Growatt should have new figures
+// (src/lib/powerNow.ts). Only while the tab is shown: TanStack skips the
+// timer while it's hidden, and showing it again reads once if a read is due
+// by then. Used once, by the status strip, so two timers never race; the
+// parts show the query with useBatterySoc. withDay: today's chart is shown,
+// so its readings come with each read.
+const usePowerNow = (enabled: boolean, withDay: boolean) => {
   // When the datalogger uploaded, as seen by the reads so far.
   const uploads = useRef<number[]>([]);
 
@@ -25,7 +28,7 @@ const usePowerNow = (enabled: boolean) => {
   };
 
   return useQuery({
-    ...batteryStatusQueryOptions,
+    ...batteryStatusQueryOptions(withDay),
     enabled,
     refetchInterval: (query) => {
       const at = dueAt(query.state);

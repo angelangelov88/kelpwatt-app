@@ -8,9 +8,9 @@ import { loadGrowatt } from "../../_lib/userConfig";
 import { growattMessage } from "./periods";
 
 // GET → BatteryStatus: how full the battery is now (for Export until battery %
-// and the status strip) and the power flowing now. Growatt's copy, which it
-// updates about every 5 minutes. The figures are passed on, never stored or
-// logged.
+// and the status strip) and the power flowing now; with ?day=1, also today's
+// readings for the dashboard's chart. Growatt's copy, which it updates about
+// every 5 minutes. The figures are passed on, never stored or logged.
 const handler: Handler = async (req, res) => {
   if (!allowMethods(req, res, ["GET"]) || !checkOrigin(req, res)) return;
   const user = await requireUser(req, res);
@@ -39,7 +39,10 @@ const handler: Handler = async (req, res) => {
     return;
   }
   try {
-    const body: BatteryStatus = await client.fetchMixStatus(serial, true);
+    const body: BatteryStatus = await client.fetchMixStatus(serial, {
+      withTime: true,
+      withDay: req.query.day === "1",
+    });
     res.json(body);
   } catch (err) {
     console.error("growatt battery read failed:", growattMessage(err));

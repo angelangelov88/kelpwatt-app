@@ -102,11 +102,23 @@ type PowerFlow = {
 
 // Growatt's status for the inverter: the battery % and power now. power: null
 // if Growatt left a figure out. updatedAt: when the datalogger last uploaded
-// (ISO), or null if it wasn't asked for or Growatt didn't say.
+// (ISO), or null if it wasn't asked for or Growatt didn't say. day: today's
+// readings so far, or null if they weren't asked for or the read failed.
 type MixStatus = {
   soc: number;
   power: PowerFlow | null;
   updatedAt: string | null;
+  day: DayChart | null;
+};
+
+// Today's 5-minute readings, from midnight (UK time) to the latest one: point
+// i is at i × 5 minutes past midnight. power: one kW list per figure, all the
+// same length. soc: the battery % at each point, null where Growatt left it
+// out. date: today, YYYY-MM-DD.
+type DayChart = {
+  date: string;
+  power: Record<keyof PowerFlow, number[]>;
+  soc: (number | null)[];
 };
 
 export type {
@@ -124,4 +136,5 @@ export type {
   AutomaticExportStatus,
   PowerFlow,
   MixStatus,
+  DayChart,
 };

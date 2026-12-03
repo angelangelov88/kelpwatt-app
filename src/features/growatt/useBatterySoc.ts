@@ -8,19 +8,23 @@ const CACHE_MS = 5 * 60_000;
 
 // The battery % and power now. It's Growatt's copy, updated about every 5
 // minutes, so it sends the inverter no command. Shared by the Home battery
-// tile and Power now, so one read serves both.
-const batteryStatusQueryOptions = queryOptions({
-  queryKey: ["growatt", "battery"],
-  queryFn: () => apiRequest<BatteryStatus>("growatt/battery"),
-  staleTime: CACHE_MS,
-  refetchOnWindowFocus: false,
-  retry: false,
-});
+// tile, Power now and today's chart, so one read serves all three. withDay:
+// also today's readings, while the chart is shown. Each has its own cache,
+// so the chart never waits for a read that left them out.
+const batteryStatusQueryOptions = (withDay: boolean) =>
+  queryOptions({
+    queryKey: ["growatt", "battery", { withDay }],
+    queryFn: () =>
+      apiRequest<BatteryStatus>(`growatt/battery${withDay ? "?day=1" : ""}`),
+    staleTime: CACHE_MS,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
 
 // The battery % for the status strip, read when the dashboard opens.
-// enabled: only with a Growatt login.
-const useBatterySoc = (enabled: boolean) =>
-  useQuery({ ...batteryStatusQueryOptions, enabled });
+// enabled: only with a Growatt login. withDay: today's chart is shown.
+const useBatterySoc = (enabled: boolean, withDay: boolean) =>
+  useQuery({ ...batteryStatusQueryOptions(withDay), enabled });
 
 export { batteryStatusQueryOptions };
 export default useBatterySoc;
