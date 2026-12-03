@@ -60,13 +60,25 @@ const fromUkTime = (text: unknown) => {
     String(text),
   );
   if (!match) return null;
-  const [y, mo, d, h, mi, s = 0] = match.slice(1).map((n) => Number(n ?? 0));
+  const [y, mo, d, h, mi, s] = match
+    .slice(1)
+    // The seconds may be left out.
+    .map((n) => (n ? Number(n) : 0));
   const asUtc = Date.UTC(y, mo - 1, d, h, mi, s);
   // The UK clock at that moment, read as UTC: the gap is the UK's offset.
   const p = Object.fromEntries(
-    ukParts.formatToParts(asUtc).map(({ type, value }) => [type, Number(value)]),
+    ukParts
+      .formatToParts(asUtc)
+      .map(({ type, value }) => [type, Number(value)]),
   );
-  const ukAsUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  const ukAsUtc = Date.UTC(
+    p.year,
+    p.month - 1,
+    p.day,
+    p.hour,
+    p.minute,
+    p.second,
+  );
   const at = asUtc - (ukAsUtc - asUtc);
   return Number.isFinite(at) && at <= Date.now() + 60_000
     ? new Date(at).toISOString()
