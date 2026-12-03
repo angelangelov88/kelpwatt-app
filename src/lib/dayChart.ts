@@ -46,16 +46,20 @@ const pointTime = (i: number) => {
   return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 };
 
-// The kW axis: its top and the gap between labels, a round number such as
-// 0.5, 1 or 2 kW, so four gaps cover the highest shown reading.
+// The kW axis. top: the highest shown reading, so it reaches the top of the
+// chart, level with 100% on the battery axis. ticks: round numbers (such as
+// every 0.5, 1 or 2 kW) up to top, at most five.
 const kwScale = (series: number[][]) => {
-  const highest = Math.max(0.4, ...series.flat());
-  const rough = highest / 4;
+  const top = Math.max(0.4, ...series.flat());
+  const rough = top / 4;
   const magnitude = 10 ** Math.floor(Math.log10(rough));
   const step =
     [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((s) => s >= rough) ??
     rough;
-  return { top: step * 4, step };
+  const ticks = [0, 1, 2, 3, 4]
+    .map((n) => n * step)
+    .filter((kw) => kw <= top + 1e-9);
+  return { top, ticks };
 };
 
 // Hours between time labels, so they are at least minGap pixels apart.

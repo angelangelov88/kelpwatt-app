@@ -34,7 +34,7 @@ const TodayChart = ({ onHide, focusHide }: TodayChartProps) => {
   };
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="today-chart flex flex-col gap-1">
       <div className="flex items-center justify-between gap-2 min-h-7">
         <h3 className="text-sm font-semibold text-gray-400">Today</h3>
         <span className="flex items-center gap-2 text-xs text-gray-400">

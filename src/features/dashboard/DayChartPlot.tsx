@@ -48,12 +48,10 @@ const DayChartPlot = ({ chart, shown }: DayChartPlotProps) => {
   const x = (i: number) => PAD.left + (i / last) * plotWidth;
 
   const shownPower = POWER_SERIES.filter(({ key }) => shown[key]);
-  const { top, step } = kwScale(shownPower.map(({ key }) => chart.power[key]));
+  const { top, ticks } = kwScale(shownPower.map(({ key }) => chart.power[key]));
   const yKw = (kw: number) => bottom - (Math.min(kw, top) / top) * plotHeight;
   const ySoc = (soc: number) => bottom - (soc / 100) * plotHeight;
-  const kwTicks = [0, 1, 2, 3, 4]
-    .filter((n) => !isNarrow || n % 2 === 0)
-    .map((n) => n * step);
+  const kwTicks = ticks.filter((_, n) => !isNarrow || n % 2 === 0);
 
   const hours = hourStep(
     (plotWidth / last) * POINTS_PER_HOUR,

@@ -147,7 +147,8 @@
 }
 
 /* Status strip: Power now on the left, and beside it the tiles with today's
-   chart under them; on a phone, Power now after both, no wider than 230px. */
+   chart under them. On a phone, one column: the tiles, Power now (no wider
+   than 230px), then the chart. */
 .status-layout {
   display: flex;
   flex-wrap: wrap;
@@ -164,9 +165,23 @@
 }
 
 @container (max-width: 600px) {
+  /* Its parts join the strip's column, so Power now can go between them. */
+  .status-main {
+    display: contents;
+  }
+
+  .status-main > * {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
   .power-now {
     flex-basis: 100%;
     order: 1;
+  }
+
+  .today-chart {
+    order: 2;
   }
 
   .power-now-figure {
