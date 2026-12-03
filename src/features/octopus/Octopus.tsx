@@ -62,10 +62,10 @@ const Octopus = ({ canApply }: OctopusProps) => {
     <div className="rounded-2xl bg-gray-900 border border-gray-800 p-6">
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2">
-          <h2 className="text-base font-semibold text-strong">
-            Octopus Dispatch Slots
-          </h2>
-          <InfoTip label="Octopus Dispatch Slots">
+          <h3 className="text-base font-semibold text-strong">
+            Dispatch slots
+          </h3>
+          <InfoTip label="Dispatch slots">
             {isAutomated ? (
               <>
                 <p>

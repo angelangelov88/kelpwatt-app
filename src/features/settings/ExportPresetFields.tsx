@@ -8,7 +8,7 @@ import {
   timeToSlot,
 } from "../growatt/slotOptions";
 
-// The same dropdowns as the dashboard's Export to grid card.
+// The same dropdowns as the dashboard's Export times card.
 const SELECT = `${selectClass} disabled:opacity-50 disabled:cursor-not-allowed`;
 
 // One Export to grid preset: its name, times, discharge power and stop level.

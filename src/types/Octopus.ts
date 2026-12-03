@@ -183,12 +183,21 @@ type HistoryControlsProps = {
 };
 
 type PowerDownSessionsProps = {
-  // Adds the session window to Grid First with High Export settings.
-  onExportDuringSession: (session: PowerDownSession) => void;
+  // Adds the session window to Export times with the first preset's settings.
+  // Left out when there's no Growatt login, which hides the button.
+  onExportDuringSession?: (session: PowerDownSession) => void;
   exportDisabled: boolean;
 };
 
 type OctopusProps = { canApply: boolean };
+
+// The dashboard's Octopus column. onExportDuringSession is left out without a
+// Growatt login.
+type OctopusColumnProps = {
+  canApply: boolean;
+  onExportDuringSession?: (session: PowerDownSession) => void;
+  exportDisabled: boolean;
+};
 
 // onChecked runs after each check, e.g. to refresh the slots shown.
 type CheckNowProps = { onChecked: () => void };
@@ -228,6 +237,7 @@ export type {
   HistoryControlsProps,
   PowerDownSessionsProps,
   OctopusProps,
+  OctopusColumnProps,
   CheckNowProps,
   AutomationStatusLineProps,
   SectionHeadingProps,

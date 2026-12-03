@@ -1,6 +1,7 @@
 import type useGrowatt from "../features/growatt/useGrowatt";
 import type { useSlotForm } from "../features/growatt/useSlotForm";
 import type useInverterRead from "../features/growatt/useInverterRead";
+import type useInverterForms from "../features/growatt/useInverterForms";
 import type { SlotState } from "./Growatt";
 
 type SlotForm = ReturnType<typeof useSlotForm>;
@@ -21,14 +22,17 @@ type GridFirstProps = {
   setDischargeMutation: ReturnType<typeof useGrowatt>["setDischargeMutation"];
 };
 
-// Export until battery %: writes through the Export to grid card's mutation,
+// Export until battery %: writes through the Export times card's mutation,
 // and refreshes that card afterwards.
 type ExportUntilProps = {
   reader: InverterRead;
   setDischargeMutation: ReturnType<typeof useGrowatt>["setDischargeMutation"];
 };
 
-type GrowattProps = { showSessions: boolean };
+// The dashboard's Charge times and Export times forms, from useInverterForms.
+type InverterForms = ReturnType<typeof useInverterForms>;
+
+type GrowattProps = { forms: InverterForms };
 
 // readOnly: shows the slots without letting them change.
 type SlotListProps = { form: SlotForm; readOnly?: boolean };
@@ -51,6 +55,7 @@ export type {
   BatteryFirstProps,
   GridFirstProps,
   ExportUntilProps,
+  InverterForms,
   GrowattProps,
   SlotListProps,
   TimePickerProps,

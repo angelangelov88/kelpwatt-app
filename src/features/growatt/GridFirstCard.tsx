@@ -60,10 +60,10 @@ const GridFirstCard = ({
       <div className="relative flex flex-wrap items-center justify-between gap-x-2 gap-y-3 mb-4">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-semibold text-strong">
-              Export to grid
-            </h2>
-            <InfoTip label="Export to grid">
+            <h3 className="text-base font-semibold text-strong">
+              Export times
+            </h3>
+            <InfoTip label="Export times">
               <p>
                 Your battery powers your home and sends what&apos;s left to the
                 grid during these times. Use it when exporting pays well.
@@ -90,6 +90,7 @@ const GridFirstCard = ({
                   <b>Stop at battery</b> is the level where it stops.
                 </li>
               </ul>
+              <p>The Growatt app calls these times Grid First.</p>
               <p>
                 Nothing changes on your inverter until you press Apply export
                 times.
