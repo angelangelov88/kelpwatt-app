@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import RuleFooter from "../../components/RuleFooter";
 import InfoTip from "../../components/InfoTip";
 import Spinner from "../../components/Spinner";
 import NotReadYet from "../../components/NotReadYet";
@@ -346,6 +347,7 @@ const HappyHours = () => {
           </div>
         </>
       )}
+      <RuleFooter rules={["happy-charge", "happy-export"]} />
     </div>
   );
 };

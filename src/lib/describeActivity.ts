@@ -467,7 +467,7 @@ const describeActivity = ({
         failed: !ok,
       };
     }
-    // Daily export, after a save in Settings or Growatt's nightly reset.
+    // Daily export, after it's turned on or Growatt's nightly reset.
     case "export_restored":
       return flag(details, "ok") === false
         ? {

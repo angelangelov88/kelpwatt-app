@@ -11,7 +11,7 @@ import { fieldErrors } from "../../lib/fieldErrors";
 import { automaticExportSchema } from "../../lib/settingsSchema";
 import type { AutomaticExport, Settings } from "../../types/Api";
 import type { FieldErrors } from "../../types/Common";
-import type { AutomaticExportFormProps } from "../../types/Settings";
+import type { AutomaticExportFormProps } from "../../types/Automations";
 import {
   HOURS,
   RATE_OPTIONS,
@@ -20,7 +20,7 @@ import {
   selectClass,
   withCurrent,
 } from "../growatt/slotOptions";
-import { SETTINGS_KEY } from "./useSettings";
+import { SETTINGS_KEY } from "../settings/useSettings";
 
 const SELECT = `${selectClass} disabled:opacity-50 disabled:cursor-not-allowed`;
 

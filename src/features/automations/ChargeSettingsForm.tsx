@@ -10,14 +10,14 @@ import { fieldErrors } from "../../lib/fieldErrors";
 import { settingsSchema } from "../../lib/settingsSchema";
 import type { ChargeSettings, Settings } from "../../types/Api";
 import type { FieldErrors } from "../../types/Common";
-import type { ChargeSettingsFormProps } from "../../types/Settings";
+import type { ChargeSettingsFormProps } from "../../types/Automations";
 import {
   RATE_OPTIONS,
   SOC_OPTIONS,
   selectClass,
   withCurrent,
 } from "../growatt/slotOptions";
-import { SETTINGS_KEY } from "./useSettings";
+import { SETTINGS_KEY } from "../settings/useSettings";
 
 const SELECT = `${selectClass} disabled:opacity-50 disabled:cursor-not-allowed`;
 

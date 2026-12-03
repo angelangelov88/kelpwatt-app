@@ -3,6 +3,7 @@ import AppLayout from "./components/AppLayout";
 import AboutPage from "./features/about/AboutPage";
 import ContactPage from "./features/about/ContactPage";
 import ActivityPage from "./features/activity/ActivityPage";
+import AutomationsPage from "./features/automations/AutomationsPage";
 import AuthRoute from "./features/auth/AuthRoute";
 import ForgotPasswordPage from "./features/auth/ForgotPasswordPage";
 import LoginPage from "./features/auth/LoginPage";
@@ -36,6 +37,7 @@ const router = createBrowserRouter([
         children: [
           { path: "/reset-password", element: <ResetPasswordPage /> },
           { path: "/", element: <DashboardPage /> },
+          { path: "/automations", element: <AutomationsPage /> },
           { path: "/settings", element: <SettingsPage /> },
           { path: "/activity", element: <ActivityPage /> },
         ],

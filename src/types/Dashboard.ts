@@ -24,7 +24,7 @@ type StatusTileProps = {
 // withDay: today's chart is shown (which battery read to follow).
 type BatteryTileProps = { enabled: boolean; withDay: boolean };
 
-// isOn: automatic charging is turned on in Settings.
+// isOn: Charge in Octopus slots is turned on in Automations.
 type AutomationTileProps = { isOn: boolean };
 
 // Power now's picture. soc: the battery %, shown under its figure.

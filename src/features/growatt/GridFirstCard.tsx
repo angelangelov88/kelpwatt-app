@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import RuleFooter from "../../components/RuleFooter";
 import type { Preset } from "../../types/Api";
 import type { GridFirstProps } from "../../types/GrowattForm";
 import useToast from "../../contexts/useToast";
@@ -75,8 +76,8 @@ const GridFirstCard = ({
                 </li>
                 <li>
                   Growatt clears these times every night at {GROWATT_RESET}.
-                  With Export every day on in Settings, the times you apply here
-                  are put back a few minutes later.
+                  With Export every day on in Automations, the times you apply
+                  here are put back a few minutes later.
                 </li>
                 <li>
                   <b>Disable All</b> removes all the times, so the battery
@@ -84,7 +85,7 @@ const GridFirstCard = ({
                 </li>
                 <li>
                   <b>The preset buttons</b> fill in your saved times, power and
-                  stop level. You can change them in Settings.
+                  stop level. You can change them in Automations.
                 </li>
                 <li>
                   <b>Discharge rate</b> is how fast the battery sends power out.{" "}
@@ -175,37 +176,40 @@ const GridFirstCard = ({
         />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3">
-            {PRESET_KEYS.map((key) => {
-              const p = presets[key];
-              return (
-                <button
-                  key={key}
-                  onClick={() => {
-                    form.setDefaults(
-                      String(p.powerRate),
-                      String(p.stopSOC),
-                      timeToSlot(p.start, p.end),
-                    );
-                  }}
-                  className="min-w-0 rounded-xl px-4 py-3 text-left border border-gray-700 bg-gray-800 hover:border-gray-600 transition-colors"
-                >
-                  <p className="text-sm font-medium text-strong truncate">
-                    {p.name}
-                  </p>
-                  <p className="text-xs text-gray-400 mt-0.5">
-                    {p.start}–{p.end} · {p.powerRate}% · stop at {p.stopSOC}%
-                  </p>
-                </button>
-              );
-            })}
+          <div className="mb-4 flex flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              {PRESET_KEYS.map((key) => {
+                const p = presets[key];
+                return (
+                  <button
+                    key={key}
+                    onClick={() => {
+                      form.setDefaults(
+                        String(p.powerRate),
+                        String(p.stopSOC),
+                        timeToSlot(p.start, p.end),
+                      );
+                    }}
+                    className="max-w-full truncate rounded-full border border-gray-700 bg-gray-800 px-3 py-1 text-xs text-gray-200 hover:border-violet-400 transition-colors"
+                  >
+                    <span className="font-medium">{p.name}</span>{" "}
+                    <span className="text-gray-400">
+                      {p.start}–{p.end} · {p.powerRate}% · stop {p.stopSOC}%
+                    </span>
+                  </button>
+                );
+              })}
+              <Link
+                to="/automations#export-presets"
+                className="text-xs text-violet-400 hover:underline"
+              >
+                Edit presets
+              </Link>
+            </div>
+            <p className="text-xs text-gray-500">
+              A preset replaces the slots, rate and stop level below.
+            </p>
           </div>
-          <p className="mt-2 mb-4 text-xs text-gray-500">
-            Replaces the slots below.{" "}
-            <Link to="/settings" className="text-violet-400 hover:underline">
-              Change presets
-            </Link>
-          </p>
 
           <div className="grid grid-cols-2 gap-3 mb-5">
             <div>
@@ -250,12 +254,8 @@ const GridFirstCard = ({
 
           <p className="-mt-1 mb-4 text-xs text-gray-500">
             {isEveryDay
-              ? `Export every day is on: the times you apply here are put back after Growatt clears them at ${GROWATT_RESET}. `
-              : `Growatt clears export times every night at ${GROWATT_RESET}. To keep them every day, turn on Export every day in `}
-            <Link to="/settings" className="text-violet-400 hover:underline">
-              Settings
-            </Link>
-            .
+              ? `Export every day puts the times you apply here back after Growatt clears them at ${GROWATT_RESET}.`
+              : `Growatt clears export times every night at ${GROWATT_RESET}. Export every day keeps them.`}
           </p>
 
           <button
@@ -267,6 +267,7 @@ const GridFirstCard = ({
           </button>
         </>
       )}
+      <RuleFooter rules={["export-daily"]} />
     </div>
   );
 };

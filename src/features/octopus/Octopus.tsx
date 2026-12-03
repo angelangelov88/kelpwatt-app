@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import RuleFooter from "../../components/RuleFooter";
 import { Link } from "react-router";
 import useOctopus from "./useOctopus";
 import useApplySlots from "./useApplySlots";
@@ -96,7 +97,7 @@ const Octopus = ({ canApply }: OctopusProps) => {
                   <li>
                     <b>The green button</b> sets your battery to charge at these
                     times, plus your own night window if you have one. It uses
-                    your battery charging settings from Settings.
+                    your battery charging settings from Automations.
                   </li>
                 </ul>
               </>
@@ -159,8 +160,11 @@ const Octopus = ({ canApply }: OctopusProps) => {
               {settings.chargeEnd}) aren&apos;t added to your inverter as
               separate slots, because the window already charges your battery
               then. Only the rest of each slot is added.{" "}
-              <Link to="/settings" className="underline hover:text-gray-200">
-                Change the window in Settings
+              <Link
+                to="/automations#octopus-slots"
+                className="underline hover:text-gray-200"
+              >
+                Change the window in Automations
               </Link>
             </p>
           )}
@@ -200,6 +204,7 @@ const Octopus = ({ canApply }: OctopusProps) => {
           </button>
         </>
       )}
+      <RuleFooter rules={["octopus-slots"]} />
     </div>
   );
 };

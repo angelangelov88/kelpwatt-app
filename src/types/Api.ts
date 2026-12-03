@@ -261,6 +261,19 @@ type ActivityPage = {
   nextBefore: string | null;
 };
 
+// The rules on the Automations page that run by themselves, named as their
+// #anchors there.
+type RuleId =
+  | "octopus-slots"
+  | "happy-charge"
+  | "export-evening"
+  | "export-daily"
+  | "happy-export";
+
+// GET /api/automation?view=runs: each rule's latest activity log entry, or
+// null if it hasn't run.
+type LastRuns = Record<RuleId, ActivityEntry | null>;
+
 // How a signed_in entry in the activity log logged in.
 type SignInMethod = "password" | "google" | "email_link";
 
@@ -318,6 +331,8 @@ export type {
   PushEndpointBody,
   ActivityEntry,
   ActivityPage,
+  RuleId,
+  LastRuns,
   SignInMethod,
   DeleteAccountBody,
 };

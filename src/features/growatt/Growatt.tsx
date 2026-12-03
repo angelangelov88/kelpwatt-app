@@ -17,7 +17,7 @@ const Growatt = ({ forms }: GrowattProps) => {
     setDischargeMutation,
     exportTimesRef,
   } = forms;
-  // The size saved in Settings; Growatt doesn't give it.
+  // The size saved in Automations; Growatt doesn't give it.
   const { data: settings } = useSettings();
   const batteryKwh = settings?.batteryKwh ?? null;
 

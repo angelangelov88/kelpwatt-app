@@ -60,7 +60,7 @@ type SlotState = {
 type Snapshot = { powerRate: string; stopSOC: string; slots: SlotState[] };
 
 // What Export until battery % works from: the battery % now, the chosen rate
-// and stop level, and the battery details from Settings.
+// and stop level, and the battery details from Automations.
 type ExportUntilInput = {
   soc: number;
   powerRate: number;

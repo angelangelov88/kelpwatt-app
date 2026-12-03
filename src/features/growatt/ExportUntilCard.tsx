@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import RuleFooter from "../../components/RuleFooter";
 import { Link } from "react-router";
 import type { ExportUntilInput, ExportUntilPlan } from "../../types/Growatt";
 import type { ExportUntilProps } from "../../types/GrowattForm";
@@ -31,7 +32,7 @@ const formatDuration = (minutes: number) => {
 const splitTime = (time: string) => [time.slice(0, 2), time.slice(3, 5)];
 
 // One export slot that ends when the battery reaches the chosen level, worked
-// out from the battery % now and the battery details in Settings. The 5-minute
+// out from the battery % now and the battery details in Automations. The 5-minute
 // check turns it off afterwards.
 const ExportUntilCard = ({
   reader,
@@ -120,7 +121,7 @@ const ExportUntilCard = ({
   };
 
   const workOutTip = !hasBattery
-    ? "Add your battery size and max power in Settings first."
+    ? "Add your battery size and max power in Automations first."
     : isExportBusy
       ? "Wait for the Export times card to finish."
       : null;
@@ -223,8 +224,8 @@ const ExportUntilCard = ({
             <ul>
               <li>
                 <b>Work out times</b> reads your battery % and works out the end
-                time from your battery size and max power in Settings. Nothing
-                changes yet.
+                time from your battery size and max power in Automations.
+                Nothing changes yet.
               </li>
               <li>
                 It aims {MARGIN}% above your stop level, so it ends a few
@@ -252,12 +253,15 @@ const ExportUntilCard = ({
           running at that time just makes tonight's skip. */}
       {automatic?.enabled && (
         <p className="-mt-2 mb-4 text-xs text-amber-400">
-          Automatic export runs this every evening at {automatic.at}:{" "}
+          Export every evening runs this at {automatic.at}:{" "}
           {automatic.powerRate}% discharge rate, stop at {automatic.stopSOC}%,
           if the battery is at least {automatic.minSOC}%. If an export you start
           here is still running then, that evening&apos;s is skipped.{" "}
-          <Link to="/settings" className="text-violet-400 hover:underline">
-            Change it in Settings
+          <Link
+            to="/automations#export-evening"
+            className="text-violet-400 hover:underline"
+          >
+            Change it in Automations
           </Link>
           .
         </p>
@@ -317,8 +321,11 @@ const ExportUntilCard = ({
       {!hasBattery && settings && (
         <p className="mb-4 text-xs text-gray-500">
           Add your battery size and max power in{" "}
-          <Link to="/settings" className="text-violet-400 hover:underline">
-            Settings
+          <Link
+            to="/automations#battery"
+            className="text-violet-400 hover:underline"
+          >
+            Automations
           </Link>{" "}
           to use this.
         </p>
@@ -347,6 +354,7 @@ const ExportUntilCard = ({
           </HoverTip>
         </div>
       )}
+      <RuleFooter rules={["export-evening"]} />
     </div>
   );
 };

@@ -388,7 +388,7 @@ const handler = async (req: VercelRequest, res: VercelResponse) => {
         res,
         409,
         "automation_off",
-        "Turn on automatic charging before charging during happy hours",
+        "Turn on Charge in Octopus slots before charging during happy hours",
       );
       return;
     }
