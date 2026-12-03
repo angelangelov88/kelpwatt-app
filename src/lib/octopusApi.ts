@@ -104,6 +104,41 @@ const hasSmartDevice = async (token: string, account: string) => {
   }
 };
 
+// The name of the account's electricity import tariff, e.g. "Intelligent
+// Octopus Go", for the dashboard. Export tariffs (Outgoing Octopus) are skipped.
+// null if Octopus won't say: the dashboard then shows a general label.
+const fetchTariffName = async (token: string, account: string) => {
+  try {
+    const data = await octopusRequest<{
+      account: {
+        electricityAgreements: { tariff: { displayName?: string } | null }[];
+      } | null;
+    }>(
+      `query Tariff($account: String!) {
+        account(accountNumber: $account) {
+          electricityAgreements(active: true) {
+            tariff {
+              ... on StandardTariff { displayName }
+              ... on DayNightTariff { displayName }
+              ... on ThreeRateTariff { displayName }
+              ... on HalfHourlyTariff { displayName }
+              ... on PrepayTariff { displayName }
+            }
+          }
+        }
+      }`,
+      { account },
+      { token },
+    );
+    const names = (data.account?.electricityAgreements ?? []).map(
+      (a) => a.tariff?.displayName ?? "",
+    );
+    return names.find((n) => n && !/outgoing|export/i.test(n)) ?? null;
+  } catch {
+    return null;
+  }
+};
+
 export {
   OctopusError,
   octopusRequest,
@@ -111,4 +146,5 @@ export {
   checkAccount,
   fetchPlannedDispatches,
   hasSmartDevice,
+  fetchTariffName,
 };

@@ -109,13 +109,15 @@ const PrivacyPage = () => (
       </ul>
       <p>
         To show your dashboard and plan charging, the app also fetches your
-        inverter&apos;s charge settings from Growatt and your planned charging
-        times, saving sessions, happy hours (including the electricity you used
-        and any credit for ones you booked) and token balance from Octopus. With
-        automatic charging on, it fetches your planned charging times every 5
-        minutes, and with charging during happy hours on, the happy hours you
-        booked too. These are fetched when needed and not stored, apart from
-        what the activity log and the automatic charging status record.
+        inverter&apos;s charge settings from Growatt and your tariff&apos;s
+        name, whether you have a car or charger on Intelligent Octopus, your
+        planned charging times, saving sessions, happy hours (including the
+        electricity you used and any credit for ones you booked) and token
+        balance from Octopus. With automatic charging on, it fetches your
+        planned charging times every 5 minutes, and with charging during happy
+        hours on, the happy hours you booked too. These are fetched when needed
+        and not stored, apart from what the activity log and the automatic
+        charging status record.
       </p>
     </LegalSection>
 
@@ -189,9 +191,10 @@ const PrivacyPage = () => (
         </li>
         <li>
           <strong className="text-gray-100">Octopus Energy</strong>: we use your
-          API key to read your planned charging times, saving sessions, happy
-          hours and token balance, and to join a session or book or cancel a
-          happy hour when you ask.
+          API key to read your tariff&apos;s name, whether you have a car or
+          charger on Intelligent Octopus, your planned charging times, saving
+          sessions, happy hours and token balance, and to join a session or book
+          or cancel a happy hour when you ask.
         </li>
         <li>
           <strong className="text-gray-100">
