@@ -1,4 +1,4 @@
-import type { BatterySoc } from "../../../src/types/Api";
+import type { BatteryStatus } from "../../../src/types/Api";
 import type { Handler } from "../../../src/types/Server";
 import { checkOrigin } from "../../_lib/csrf";
 import { allowMethods, sendError } from "../../_lib/http";
@@ -7,8 +7,10 @@ import { requireUser } from "../../_lib/session";
 import { loadGrowatt } from "../../_lib/userConfig";
 import { growattMessage } from "./periods";
 
-// GET → BatterySoc: how full the battery is now, for Export until battery %.
-// Growatt's copy, which it updates about every 5 minutes.
+// GET → BatteryStatus: how full the battery is now (for Export until battery %
+// and the status strip) and the power flowing now. Growatt's copy, which it
+// updates about every 5 minutes. The figures are passed on, never stored or
+// logged.
 const handler: Handler = async (req, res) => {
   if (!allowMethods(req, res, ["GET"]) || !checkOrigin(req, res)) return;
   const user = await requireUser(req, res);
@@ -37,7 +39,7 @@ const handler: Handler = async (req, res) => {
     return;
   }
   try {
-    const body: BatterySoc = { soc: await client.fetchBatterySoc(serial) };
+    const body: BatteryStatus = await client.fetchMixStatus(serial, true);
     res.json(body);
   } catch (err) {
     console.error("growatt battery read failed:", growattMessage(err));

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "../../lib/apiClient";
-import type { BatterySoc } from "../../types/Api";
+import type { BatteryStatus } from "../../types/Api";
 
 // Opening the dashboard reads the battery % again once its last read is older
 // than this, the same as the inverter cards.
@@ -12,7 +12,7 @@ const CACHE_MS = 5 * 60_000;
 const useBatterySoc = (enabled: boolean) =>
   useQuery({
     queryKey: ["growatt", "battery"],
-    queryFn: () => apiRequest<BatterySoc>("growatt/battery"),
+    queryFn: () => apiRequest<BatteryStatus>("growatt/battery"),
     enabled,
     staleTime: CACHE_MS,
     refetchOnWindowFocus: false,

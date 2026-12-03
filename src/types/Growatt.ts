@@ -89,6 +89,26 @@ type ExportUntilPlan =
 // late: too late to start it, but a failure is still logged. wait: neither.
 type AutomaticExportStatus = "due" | "late" | "wait";
 
+// Power now, in kW, from Growatt's copy (updated about every 5 minutes).
+// Every figure is 0 or more: which way power flows is in the name.
+type PowerFlow = {
+  solar: number;
+  batteryCharge: number;
+  batteryDischarge: number;
+  gridImport: number;
+  gridExport: number;
+  home: number;
+};
+
+// Growatt's status for the inverter: the battery % and power now. power: null
+// if Growatt left a figure out. updatedAt: when the datalogger last uploaded
+// (ISO), or null if it wasn't asked for or Growatt didn't say.
+type MixStatus = {
+  soc: number;
+  power: PowerFlow | null;
+  updatedAt: string | null;
+};
+
 export type {
   SlotParam,
   PeriodsInput,
@@ -102,4 +122,6 @@ export type {
   ExportUntilInput,
   ExportUntilPlan,
   AutomaticExportStatus,
+  PowerFlow,
+  MixStatus,
 };
