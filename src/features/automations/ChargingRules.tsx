@@ -44,8 +44,9 @@ const ChargingRules = ({ saved, hasGrowatt, hasOctopus }: RuleGroupProps) => {
               slots, otherwise 6.
             </p>
             <p>
-              <b>Edit</b> sets how your battery charges from the grid. Apply my
-              settings on the dashboard&apos;s Charge times card uses it too
+              The settings below are how your battery charges from the grid.
+              Apply my settings on the dashboard&apos;s Charge times card uses
+              them too
               {hasOctopus && ", as does the green button on the Octopus card"}.
             </p>
           </>

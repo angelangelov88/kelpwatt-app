@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useLocation } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import FormAlert from "../../components/FormAlert";
@@ -11,7 +10,8 @@ import type { RuleCardProps } from "../../types/Automations";
 import { SETTINGS_KEY } from "../settings/useSettings";
 import RuleSwitch from "./RuleSwitch";
 
-// A rule that runs by itself: its switch, when it runs and its Edit form. The switch saves straight away, keeping the saved times and
+// A rule that runs by itself: its switch, when it runs and its form, always
+// shown. The switch saves straight away, keeping the saved times and
 // levels, so unsaved edits in the form stay unsaved. Outlined when a link
 // opened the page at it (#id).
 const RuleCard = ({
@@ -27,7 +27,6 @@ const RuleCard = ({
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const { hash } = useLocation();
-  const [isEditing, setIsEditing] = useState(false);
 
   const toggle = useMutation({
     mutationFn: (turnOn: boolean) => {
@@ -44,15 +43,11 @@ const RuleCard = ({
     toggle.mutate(!isOn);
   };
 
-  const handleEdit = () => {
-    setIsEditing(!isEditing);
-  };
-
   return (
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`scroll-mt-20 rounded-2xl bg-gray-900 border p-5 flex flex-col gap-3 ${hash === `#${id}` ? "border-violet-400" : "border-gray-800"}`}
+      className={`scroll-mt-20 rounded-2xl bg-gray-900 border p-5 flex flex-col gap-4 ${hash === `#${id}` ? "border-violet-400" : "border-gray-800"}`}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
@@ -80,23 +75,7 @@ const RuleCard = ({
       </div>
       {toggle.error && <FormAlert message={toggle.error.message} />}
       {children && (
-        <>
-          <button
-            type="button"
-            onClick={handleEdit}
-            aria-expanded={isEditing}
-            aria-controls={`${id}-edit`}
-            className="self-start text-sm text-violet-400 hover:underline"
-          >
-            {isEditing ? "Close" : "Edit"}{" "}
-            <span className="sr-only">{title}</span>
-          </button>
-          {isEditing && (
-            <div id={`${id}-edit`} className="border-t border-gray-800 pt-4">
-              {children}
-            </div>
-          )}
-        </>
+        <div className="border-t border-gray-800 pt-4">{children}</div>
       )}
     </section>
   );

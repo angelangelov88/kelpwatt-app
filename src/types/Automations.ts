@@ -9,7 +9,7 @@ type RuleRequest = { path: string; body: unknown };
 // One rule that runs by itself. when: one line on when it runs, with the
 // saved times and levels. blocker: why it can't be turned on yet, shown in
 // place of when (it can still be turned off). request: the save that turns it
-// on or off. children: its Edit form, if it has one.
+// on or off. children: its form, if it has one.
 type RuleCardProps = {
   id: RuleId;
   when: string;
