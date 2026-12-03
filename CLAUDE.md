@@ -30,7 +30,7 @@ React 18 + TypeScript app built with Vite, styled with Tailwind CSS. It controls
 ### Types
 
 - **All `type` and `interface` declarations live in `src/types/`**, grouped by feature (`Growatt.ts`, `GrowattForm.ts`, `Octopus.ts`, `Toast.ts`, `GraphQL.ts`, `Common.ts`). This includes component props (named `<Component>Props`) and types used by only one file. Import them with `import type`.
-- Types imported by the server (`Growatt.ts`, `Octopus.ts`, `GraphQL.ts`) must stay free of React.
+- Types imported by the server or `src/lib/` (`Growatt.ts`, `Octopus.ts`, `GraphQL.ts`, `Status.ts`) must stay free of React.
 - Exception: `src/vite-env.d.ts` stays where it is, because Vite needs it there.
 
 ### Hooks

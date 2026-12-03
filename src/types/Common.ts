@@ -68,6 +68,10 @@ type AccountMenuProps = {
 // An ⓘ button that explains a card. label names the card, e.g. "Battery First".
 type InfoTipProps = { label: string; children: ReactNode };
 
+// How long ago something happened, e.g. "read 2 min ago". at: the time, in
+// ms. prefix: the word in front, such as "read" or "Checked".
+type TimeAgoProps = { at: number; prefix: string };
+
 // The heading above a dashboard column: the provider, what it covers, an ⓘ
 // tip and one button that reloads that provider's cards.
 type ColumnHeaderProps = {
@@ -99,6 +103,7 @@ export type {
   FormAlertProps,
   InfoTipProps,
   ColumnHeaderProps,
+  TimeAgoProps,
   HoverTipProps,
   AccountMenuProps,
 };

@@ -5,7 +5,7 @@ import HoverTip from "../../components/HoverTip";
 import InfoTip from "../../components/InfoTip";
 import Spinner from "../../components/Spinner";
 import NotReadYet from "../../components/NotReadYet";
-import ReadAgo from "./ReadAgo";
+import TimeAgo from "../../components/TimeAgo";
 import SlotList from "./SlotList";
 import {
   RATE_OPTIONS,
@@ -160,7 +160,10 @@ const BatteryFirstCard = ({
             {form.isLoaded && reader.readAt > 0 && (
               <>
                 {" · "}
-                <ReadAgo at={reader.readAt} isSaved={reader.isSaved} />
+                <TimeAgo
+                  at={reader.readAt}
+                  prefix={reader.isSaved ? "saved" : "read"}
+                />
               </>
             )}
           </p>

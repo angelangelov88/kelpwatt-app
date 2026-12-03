@@ -1,17 +1,20 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "../../lib/apiClient";
 import type { OctopusSlots } from "../../types/Api";
 
+// Loaded when the dashboard opens, then again with Refresh. Not on window
+// focus, so the plan doesn't change under the Apply button. Shared with the
+// status strip.
+const slotsQueryOptions = queryOptions({
+  queryKey: ["octopus", "slots"],
+  queryFn: () => apiRequest<OctopusSlots>("octopus/slots"),
+  staleTime: 60_000,
+  refetchOnWindowFocus: false,
+  retry: false,
+});
+
 const useOctopus = () => {
-  // Loaded when the dashboard opens, then again with Refresh. Not on window
-  // focus, so the plan doesn't change under the Apply button.
-  const slotsQuery = useQuery({
-    queryKey: ["octopus", "slots"],
-    queryFn: () => apiRequest<OctopusSlots>("octopus/slots"),
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
-    retry: false,
-  });
+  const slotsQuery = useQuery(slotsQueryOptions);
 
   // refetch never rejects; errors come through slotsError.
   const fetchSlots = () => {
@@ -58,4 +61,5 @@ const formatDay = (iso: string, now = new Date()) => {
   });
 };
 
+export { slotsQueryOptions };
 export default useOctopus;
