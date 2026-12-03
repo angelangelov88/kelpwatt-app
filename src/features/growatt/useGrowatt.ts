@@ -43,6 +43,14 @@ const chargePeriodsQueryOptions = queryOptions({
   staleTime: Infinity,
 });
 
+// Read by the Export times card; the status strip only reads the cache.
+const dischargePeriodsQueryOptions = queryOptions({
+  queryKey: DISCHARGE_KEY,
+  queryFn: () => growattRequest<ChargePeriods>("discharge"),
+  retry: false,
+  staleTime: Infinity,
+});
+
 // The enabled slots in order; the server turns the rest off.
 const enabledSlots = (slots: SlotParam[]) =>
   slots.filter((s): s is NonNullable<SlotParam> => s !== null);
@@ -117,10 +125,7 @@ const useGrowatt = () => {
   });
 
   const dischargePeriodsQuery = useQuery({
-    queryKey: DISCHARGE_KEY,
-    queryFn: () => growattRequest<ChargePeriods>("discharge"),
-    retry: false,
-    staleTime: Infinity,
+    ...dischargePeriodsQueryOptions,
     enabled: false,
   });
 
@@ -143,6 +148,7 @@ export {
   CHARGE_KEY,
   DISCHARGE_KEY,
   chargePeriodsQueryOptions,
+  dischargePeriodsQueryOptions,
   isSavedData,
   putPeriods,
   toPeriods,

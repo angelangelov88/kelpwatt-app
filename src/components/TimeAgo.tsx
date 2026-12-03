@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { ReadAgoProps } from "../../types/GrowattForm";
+import type { TimeAgoProps } from "../types/Common";
 
 const UK_TIME: Intl.DateTimeFormatOptions = {
   hour: "2-digit",
@@ -7,10 +7,9 @@ const UK_TIME: Intl.DateTimeFormatOptions = {
   timeZone: "Europe/London",
 };
 
-// When the card's settings were last read from the inverter, or saved to it.
-// Ticks every 30 seconds, so "just now" turns into "1 min ago" on its own.
-// Past an hour it shows the time instead.
-const ReadAgo = ({ at, isSaved }: ReadAgoProps) => {
+// "read just now", "read 2 min ago", or past an hour "read at 14:05", with
+// the prefix in front. Ticks every 30 seconds, so it moves on by itself.
+const TimeAgo = ({ at, prefix }: TimeAgoProps) => {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -22,7 +21,7 @@ const ReadAgo = ({ at, isSaved }: ReadAgoProps) => {
     };
   }, []);
 
-  // now can trail a newer read by up to 30 seconds, hence the max.
+  // now can trail a newer time by up to 30 seconds, hence the max.
   const minutes = Math.max(0, Math.floor((now - at) / 60_000));
   const when =
     minutes < 1
@@ -33,9 +32,9 @@ const ReadAgo = ({ at, isSaved }: ReadAgoProps) => {
 
   return (
     <time dateTime={new Date(at).toISOString()}>
-      {isSaved ? "saved" : "read"} {when}
+      {prefix} {when}
     </time>
   );
 };
 
-export default ReadAgo;
+export default TimeAgo;

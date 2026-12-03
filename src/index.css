@@ -133,3 +133,31 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Status strip tiles: up to five in a row (--tiles, set by StatusStrip), three
+   below about 1000px, and two on a phone with the Battery tile across both. */
+.status-strip {
+  container-type: inline-size;
+}
+
+.status-tiles {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(var(--tiles, 5), minmax(0, 1fr));
+}
+
+@container (max-width: 1000px) {
+  .status-tiles {
+    grid-template-columns: repeat(min(var(--tiles, 5), 3), minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 600px) {
+  .status-tiles {
+    grid-template-columns: repeat(min(var(--tiles, 5), 2), minmax(0, 1fr));
+  }
+
+  .status-tile-wide {
+    grid-column: 1 / -1;
+  }
+}

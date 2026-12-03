@@ -37,10 +37,6 @@ type GrowattProps = { forms: InverterForms };
 // readOnly: shows the slots without letting them change.
 type SlotListProps = { form: SlotForm; readOnly?: boolean };
 
-// at: when the settings were read (or saved), in ms. isSaved: they were just
-// written, not read back yet.
-type ReadAgoProps = { at: number; isSaved: boolean };
-
 // label names the dropdowns for screen readers, e.g. "Peak" → "Peak start
 // hour". invalid marks it as having an error; describedBy points at the
 // error or hint under the picker.
@@ -62,6 +58,5 @@ export type {
   InverterForms,
   GrowattProps,
   SlotListProps,
-  ReadAgoProps,
   TimePickerProps,
 };

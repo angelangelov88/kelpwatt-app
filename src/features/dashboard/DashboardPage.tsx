@@ -4,6 +4,7 @@ import useInverterForms from "../growatt/useInverterForms";
 import OctopusColumn from "../octopus/OctopusColumn";
 import OctopusHint from "./OctopusHint";
 import SetupNotice from "./SetupNotice";
+import StatusStrip from "./StatusStrip";
 
 // Two columns: Octopus (when power is cheap or pays) on the left, Growatt (what
 // the battery does) on the right. They sit side by side from about 900px wide
@@ -22,6 +23,11 @@ const DashboardPage = () => {
     <main className="w-full max-w-[1180px] mx-auto px-4 py-8 flex flex-col gap-6">
       <h1 className="sr-only">Dashboard</h1>
       {!hasGrowatt && <SetupNotice hasOctopus={hasOctopus} />}
+      <StatusStrip
+        hasGrowatt={hasGrowatt}
+        hasOctopus={hasOctopus}
+        forms={forms}
+      />
       {hasGrowatt && !hasOctopus && <OctopusHint />}
       {(hasOctopus || hasGrowatt) && (
         <div className="dashboard-columns">
