@@ -6,6 +6,7 @@ import HoverTip from "../../components/HoverTip";
 import InfoTip from "../../components/InfoTip";
 import Spinner from "../../components/Spinner";
 import NotReadYet from "../../components/NotReadYet";
+import ReadAgo from "./ReadAgo";
 import SlotList from "./SlotList";
 import {
   RATE_OPTIONS,
@@ -115,7 +116,15 @@ const GridFirstCard = ({
               </span>
             )}
           </div>
-          <p className="text-xs text-gray-500">Grid First on your inverter</p>
+          <p className="text-xs text-gray-500">
+            Grid First on your inverter
+            {form.isLoaded && reader.readAt > 0 && (
+              <>
+                {" · "}
+                <ReadAgo at={reader.readAt} isSaved={reader.isSaved} />
+              </>
+            )}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <button

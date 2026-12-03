@@ -108,6 +108,9 @@ const useInverterRead = (
     isReading,
     // The last read failed, so the card says so instead of "not loaded yet".
     loadFailed: query.isError,
+    // When the data was read, or written after a save; 0 if never.
+    readAt: query.dataUpdatedAt,
+    isSaved: query.data !== undefined && isSavedData(query.data),
     isVerifying: query.isFetching && !isReading,
   };
 };
