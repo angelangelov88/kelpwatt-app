@@ -86,10 +86,29 @@ const fetchPlannedDispatches = async (token: string, account: string) => {
   return data.plannedDispatches ?? [];
 };
 
+// Whether the account has a device Intelligent Octopus controls (a car or
+// charger). Without one there are no dispatch slots to show. If Octopus won't
+// say, assume there is one, so the slots card shows as before.
+const hasSmartDevice = async (token: string, account: string) => {
+  try {
+    const data = await octopusRequest<{ devices: { id: string }[] | null }>(
+      `query Devices($account: String!) {
+        devices(accountNumber: $account) { id }
+      }`,
+      { account },
+      { token },
+    );
+    return data.devices === null || data.devices.length > 0;
+  } catch {
+    return true;
+  }
+};
+
 export {
   OctopusError,
   octopusRequest,
   obtainToken,
   checkAccount,
   fetchPlannedDispatches,
+  hasSmartDevice,
 };
