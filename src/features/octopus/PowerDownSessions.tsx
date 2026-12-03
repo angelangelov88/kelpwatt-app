@@ -95,10 +95,10 @@ const PowerDownSessions = ({
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <h2 className="text-base font-semibold text-strong">
-            Power Down Sessions
-          </h2>
-          <InfoTip label="Power Down Sessions">
+          <h3 className="text-base font-semibold text-strong">
+            Power Down sessions
+          </h3>
+          <InfoTip label="Power Down sessions">
             <p>
               Octopus pays you points for using less grid power during these
               sessions.
@@ -111,12 +111,14 @@ const PowerDownSessions = ({
                 <b>Join</b> signs you up. You must join before the session
                 starts.
               </li>
-              <li>
-                <b>Export during session</b> adds the session&apos;s times to
-                Export to grid, using your &ldquo;{high.name}&rdquo;
-                preset&apos;s power and stop level. Check it and press Apply
-                export times.
-              </li>
+              {onExportDuringSession && (
+                <li>
+                  <b>Export during session</b> adds the session&apos;s times to
+                  Export times, using your &ldquo;{high.name}&rdquo;
+                  preset&apos;s power and stop level. Check it and press Apply
+                  export times.
+                </li>
+              )}
               <li>
                 <b>History</b> shows the sessions you joined and your points.
                 Points can take a few days to appear.
@@ -143,8 +145,8 @@ const PowerDownSessions = ({
         <NotReadYet
           isReading={query.isFetching}
           loadingMessage="Loading sessions from Octopus…"
-          emptyMessage="Sessions not loaded yet"
-          hint="Press Load to get your Power Down sessions from Octopus."
+          emptyMessage="Couldn't load the sessions"
+          hint="Press Load to try again."
         />
       ) : (
         <>
@@ -160,7 +162,8 @@ const PowerDownSessions = ({
             <div className="flex flex-col gap-2">
               {today.map((s) => {
                 const status = sessionStatus(s, now);
-                const canExport = s.joined && status !== "ended";
+                const canExport =
+                  !!onExportDuringSession && s.joined && status !== "ended";
                 const canJoin = !s.joined && status === "upcoming" && !!s.code;
                 const isJoining = join.isPending && join.variables === s.code;
                 return (

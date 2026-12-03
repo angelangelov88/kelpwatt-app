@@ -84,7 +84,14 @@ type PeriodsBody = z.infer<typeof periodsSchema>;
 type BatterySoc = { soc: number };
 
 // GET /api/octopus/slots
-type OctopusSlots = { plannedDispatches: Dispatch[] };
+// hasSmartDevice: false when the account has no car or charger on Intelligent
+// Octopus, so there are no slots to show. tariffName: the import tariff's name,
+// or null if Octopus didn't say.
+type OctopusSlots = {
+  plannedDispatches: Dispatch[];
+  hasSmartDevice: boolean;
+  tariffName: string | null;
+};
 
 // GET /api/octopus/sessions. SavingSessionsData, with the dates as ISO strings.
 type SessionJson = Omit<PowerDownSession, "startAt" | "endAt"> & {

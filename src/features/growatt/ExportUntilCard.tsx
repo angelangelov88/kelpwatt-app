@@ -122,7 +122,7 @@ const ExportUntilCard = ({
   const workOutTip = !hasBattery
     ? "Add your battery size and max power in Settings first."
     : isExportBusy
-      ? "Wait for the Export to grid card to finish."
+      ? "Wait for the Export times card to finish."
       : null;
 
   const closeButton = (
@@ -211,9 +211,9 @@ const ExportUntilCard = ({
     <div className="rounded-2xl bg-gray-900 border border-gray-800 p-4 sm:p-6">
       <div className="relative mb-4">
         <div className="flex items-center gap-2">
-          <h2 className="text-base font-semibold text-strong">
-            Export to grid until battery %
-          </h2>
+          <h3 className="text-base font-semibold text-strong">
+            Export until battery %
+          </h3>
           <InfoTip label="Export until battery %">
             <p>
               A one-off export that starts now and ends when your battery

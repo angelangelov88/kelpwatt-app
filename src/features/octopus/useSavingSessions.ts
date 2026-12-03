@@ -19,17 +19,18 @@ const fetchSessions = async (): Promise<SavingSessionsData> => {
   };
 };
 
-// Loaded on demand with refetch(), like the inverter cards.
+// Loaded when the dashboard opens (it's only shown with an Octopus login),
+// then again with Load or Refresh. Not on window focus, like the slots.
 const useSavingSessions = () =>
   useQuery({
     queryKey: ["octopus", "savingSessions"],
     queryFn: fetchSessions,
-    enabled: false,
     retry: false,
-    staleTime: Infinity,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
   });
 
-// The caller reloads the sessions on success (refetchQueries skips disabled queries).
+// The caller reloads the sessions on success.
 const useJoinSession = () =>
   useMutation({
     mutationFn: (eventCode: string) =>

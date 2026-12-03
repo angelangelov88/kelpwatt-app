@@ -68,7 +68,7 @@ const ChargeSettingsForm = ({ saved, hasOctopus }: ChargeSettingsFormProps) => {
     save.mutate(parsed.data);
   };
 
-  // The same 5% dropdowns as the dashboard's Charge battery card.
+  // The same 5% dropdowns as the dashboard's Charge times card.
   const renderSelect = (
     id: string,
     label: string,

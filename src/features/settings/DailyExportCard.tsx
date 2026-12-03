@@ -46,7 +46,7 @@ const DailyExportCard = () => {
             Growatt clears your inverter&apos;s export times every night at{" "}
             {GROWATT_RESET}. With <b>Export every day</b> on, we check a few
             minutes later and put back the ones you last applied on the
-            dashboard&apos;s Export to grid card.
+            dashboard&apos;s Export times card.
           </p>
           <p>
             When you turn it on, we keep the export times already on your

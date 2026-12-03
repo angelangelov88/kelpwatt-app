@@ -112,3 +112,24 @@
   --blue-900: 219 234 254;
   --blue-950: 239 246 255;
 }
+
+/* Dashboard columns: Octopus and Growatt side by side once the page is about
+   900px wide, stacked below that. A container query, so it follows the space
+   the dashboard has, not the window. minmax(0, 1fr) lets a column shrink
+   below its widest card instead of scrolling sideways. */
+.dashboard-columns {
+  container-type: inline-size;
+}
+
+.dashboard-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@container (min-width: 900px) {
+  .dashboard-grid-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

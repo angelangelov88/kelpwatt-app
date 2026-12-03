@@ -140,7 +140,7 @@ const HappyHours = () => {
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <h2 className="text-base font-semibold text-strong">Happy Hours</h2>
+          <h3 className="text-base font-semibold text-strong">Happy hours</h3>
           <InfoTip label="Happy Hours">
             <p>
               Octopus&apos;s weekend happy hours give you free or cheap
@@ -190,8 +190,8 @@ const HappyHours = () => {
         <NotReadYet
           isReading={query.isFetching}
           loadingMessage="Loading happy hours from Octopus…"
-          emptyMessage="Happy hours not loaded yet"
-          hint="Press Load to get the happy hours and your tokens from Octopus."
+          emptyMessage="Couldn't load the happy hours"
+          hint="Press Load to try again."
         />
       ) : (
         <>

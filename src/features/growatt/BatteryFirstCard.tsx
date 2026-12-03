@@ -5,6 +5,7 @@ import HoverTip from "../../components/HoverTip";
 import InfoTip from "../../components/InfoTip";
 import Spinner from "../../components/Spinner";
 import NotReadYet from "../../components/NotReadYet";
+import ReadAgo from "./ReadAgo";
 import SlotList from "./SlotList";
 import {
   RATE_OPTIONS,
@@ -25,7 +26,7 @@ const BatteryFirstCard = ({
   const { read, verify, isReading: isLoading, isVerifying } = reader;
   const isApplying = setChargePeriodsMutation.isPending;
   const isDisabled = isLoading || isApplying;
-  // Automatic charging sets Battery First itself, so it can only be viewed.
+  // Automatic charging sets the charge times itself, so it can only be viewed.
   const isAutomatic = settings.automationEnabled;
   const selectDisabledClass = `${selectClass} disabled:opacity-50 disabled:cursor-not-allowed`;
 
@@ -87,15 +88,16 @@ const BatteryFirstCard = ({
       <div className="relative flex flex-wrap items-center justify-between gap-x-2 gap-y-3 mb-4">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-semibold text-strong">
-              Charge battery
-            </h2>
-            <InfoTip label="Charge battery">
+            <h3 className="text-base font-semibold text-strong">
+              Charge times
+            </h3>
+            <InfoTip label="Charge times">
               {isAutomatic ? (
                 <p>
                   Your battery charges from the grid during these times.
                   Automatic charging sets them for you, so you can only view
                   them here. <b>Load</b> shows what&apos;s on your inverter now.
+                  The Growatt app calls these times Battery First.
                 </p>
               ) : (
                 <>
@@ -128,7 +130,8 @@ const BatteryFirstCard = ({
                   </ul>
                   <p>
                     Nothing changes on your inverter until you press Apply
-                    charge times.
+                    charge times. The Growatt app calls these times Battery
+                    First.
                   </p>
                 </>
               )}
@@ -154,6 +157,12 @@ const BatteryFirstCard = ({
           </div>
           <p className="text-xs text-gray-500">
             Battery First on your inverter
+            {form.isLoaded && reader.readAt > 0 && (
+              <>
+                {" · "}
+                <ReadAgo at={reader.readAt} isSaved={reader.isSaved} />
+              </>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -203,8 +212,12 @@ const BatteryFirstCard = ({
       {!form.isLoaded ? (
         <NotReadYet
           isReading={isLoading}
-          loadingMessage="Loading settings from your inverter…"
-          emptyMessage="Settings not loaded yet"
+          loadingMessage="Loading charge times from your inverter…"
+          emptyMessage={
+            reader.loadFailed
+              ? "Couldn't read your inverter"
+              : "Settings not loaded yet"
+          }
           hint={
             isAutomatic
               ? "Press Load to see what automatic charging has set on your inverter."

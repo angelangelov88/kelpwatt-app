@@ -30,18 +30,17 @@ const fetchHappyHours = async (): Promise<HappyHoursData> => {
   };
 };
 
-// Loaded on demand with refetch(), like the Power Down card.
+// Loaded when the dashboard opens, like the Power Down card.
 const useHappyHours = () =>
   useQuery({
     queryKey: ["octopus", "happyHours"],
     queryFn: fetchHappyHours,
-    enabled: false,
     retry: false,
-    staleTime: Infinity,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
   });
 
-// The caller reloads the happy hours on success (refetchQueries skips disabled
-// queries).
+// The caller reloads the happy hours on success.
 const useBookHappyHour = () =>
   useMutation({
     mutationFn: (eventCode: string) =>

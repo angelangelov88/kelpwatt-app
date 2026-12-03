@@ -5,7 +5,7 @@ import useAuth from "../auth/useAuth";
 import ChargeSettingsForm from "./ChargeSettingsForm";
 import useSettings from "./useSettings";
 
-// How the inverter charges from the grid. Used by the Charge battery card's
+// How the inverter charges from the grid. Used by the Charge times card's
 // Apply my settings (Growatt), and by automatic charging and the green button
 // on the dashboard's Octopus card (Octopus), so with either.
 const ChargeSettingsCard = () => {
@@ -45,7 +45,7 @@ const ChargeSettingsCard = () => {
         <InfoTip label="Battery charging settings">
           <p>
             How the inverter charges your battery from the grid. Used by{" "}
-            <b>Apply my settings</b> on the dashboard&apos;s Charge battery card
+            <b>Apply my settings</b> on the dashboard&apos;s Charge times card
             {hasOctopus &&
               ", automatic charging and the green button on the Octopus card"}
             .

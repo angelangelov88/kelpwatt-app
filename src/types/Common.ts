@@ -68,6 +68,19 @@ type AccountMenuProps = {
 // An ⓘ button that explains a card. label names the card, e.g. "Battery First".
 type InfoTipProps = { label: string; children: ReactNode };
 
+// The heading above a dashboard column: the provider, what it covers, an ⓘ
+// tip and one button that reloads that provider's cards.
+type ColumnHeaderProps = {
+  id: string;
+  provider: string;
+  covers: string;
+  tip: ReactNode;
+  buttonLabel: string;
+  busyLabel: string;
+  isBusy: boolean;
+  onClick: () => void;
+};
+
 type HoverTipProps = {
   tip: string | null;
   children: (describedBy: string | undefined) => ReactNode;
@@ -85,6 +98,7 @@ export type {
   SubmitButtonProps,
   FormAlertProps,
   InfoTipProps,
+  ColumnHeaderProps,
   HoverTipProps,
   AccountMenuProps,
 };

@@ -6,6 +6,7 @@ import HoverTip from "../../components/HoverTip";
 import InfoTip from "../../components/InfoTip";
 import Spinner from "../../components/Spinner";
 import NotReadYet from "../../components/NotReadYet";
+import ReadAgo from "./ReadAgo";
 import SlotList from "./SlotList";
 import {
   RATE_OPTIONS,
@@ -60,10 +61,10 @@ const GridFirstCard = ({
       <div className="relative flex flex-wrap items-center justify-between gap-x-2 gap-y-3 mb-4">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-semibold text-strong">
-              Export to grid
-            </h2>
-            <InfoTip label="Export to grid">
+            <h3 className="text-base font-semibold text-strong">
+              Export times
+            </h3>
+            <InfoTip label="Export times">
               <p>
                 Your battery powers your home and sends what&apos;s left to the
                 grid during these times. Use it when exporting pays well.
@@ -90,6 +91,7 @@ const GridFirstCard = ({
                   <b>Stop at battery</b> is the level where it stops.
                 </li>
               </ul>
+              <p>The Growatt app calls these times Grid First.</p>
               <p>
                 Nothing changes on your inverter until you press Apply export
                 times.
@@ -114,7 +116,15 @@ const GridFirstCard = ({
               </span>
             )}
           </div>
-          <p className="text-xs text-gray-500">Grid First on your inverter</p>
+          <p className="text-xs text-gray-500">
+            Grid First on your inverter
+            {form.isLoaded && reader.readAt > 0 && (
+              <>
+                {" · "}
+                <ReadAgo at={reader.readAt} isSaved={reader.isSaved} />
+              </>
+            )}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -152,8 +162,12 @@ const GridFirstCard = ({
       {!form.isLoaded ? (
         <NotReadYet
           isReading={isLoading}
-          loadingMessage="Loading settings from your inverter…"
-          emptyMessage="Settings not loaded yet"
+          loadingMessage="Loading export times from your inverter…"
+          emptyMessage={
+            reader.loadFailed
+              ? "Couldn't read your inverter"
+              : "Settings not loaded yet"
+          }
           hint="Press Load to get the current settings from your inverter."
         />
       ) : (

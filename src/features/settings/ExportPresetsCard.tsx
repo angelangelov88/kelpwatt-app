@@ -30,8 +30,8 @@ const ExportPresetsCard = () => {
         Export to grid presets
       </h2>
       <p className="text-sm text-gray-400 mb-5">
-        The two preset buttons on the dashboard&apos;s Export to grid card fill
-        it in with these. Nothing changes on your inverter until you press Apply
+        The two preset buttons on the dashboard&apos;s Export times card fill it
+        in with these. Nothing changes on your inverter until you press Apply
         there.
       </p>
       {renderBody()}
