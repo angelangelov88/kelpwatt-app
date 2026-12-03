@@ -9,8 +9,8 @@ import { toUkClock, toUkMinutes } from "./chargePlan";
 import { ukDay } from "./dailyExport";
 import { exportMinutes } from "./exportUntil";
 
-// Settings → Happy hours, run by the 5-minute check. Shared, so it stays free
-// of browser-only and React code.
+// The happy hour rules on the Automations page, run by the 5-minute check.
+// Shared, so it stays free of browser-only and React code.
 //
 // Charging: each booked happy hour's times are added to the charge plan, with
 // its own power and stop level. Growatt's charge times repeat every day, so

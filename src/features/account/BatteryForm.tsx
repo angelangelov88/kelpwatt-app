@@ -9,7 +9,7 @@ import { apiRequest } from "../../lib/apiClient";
 import { batterySchema } from "../../lib/settingsSchema";
 import type { BatteryInfo, Settings } from "../../types/Api";
 import type { FieldErrors } from "../../types/Common";
-import type { BatteryDraft, BatteryFormProps } from "../../types/Automations";
+import type { BatteryDraft, BatteryFormProps } from "../../types/Account";
 import { SETTINGS_KEY } from "../settings/useSettings";
 
 const toDraft = (s: Settings): BatteryDraft => ({

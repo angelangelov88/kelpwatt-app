@@ -1,19 +1,22 @@
 import type { Provider } from "../../types/Api";
 
-// How the settings page talks about each provider. neededFor: what the app
-// can't do without it.
+// How the app talks about each provider. role: what it is to the user, the
+// heading of its row under Connections. neededFor: what the app can't do
+// without it.
 const PROVIDERS: Record<
   Provider,
-  { name: string; secret: string; neededFor: string }
+  { role: string; name: string; secret: string; neededFor: string }
 > = {
   growatt: {
+    role: "Battery",
     name: "Growatt",
     secret: "Growatt login",
     neededFor:
       "The app can't read or change your inverter's settings without it",
   },
   octopus: {
-    name: "Octopus",
+    role: "Supplier",
+    name: "Octopus Energy",
     secret: "Octopus API key",
     neededFor:
       "The app can't see your Octopus slots or saving sessions without it",

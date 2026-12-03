@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { CHARGE_LEAD_MIN } from "../../lib/happyHourAutomation";
 import type { ChargeSettings, HappyHourSettings } from "../../types/Api";
 import type { RuleGroupProps } from "../../types/Automations";
@@ -5,7 +6,15 @@ import ChargeSettingsForm from "./ChargeSettingsForm";
 import HappyChargeForm from "./HappyChargeForm";
 import RuleCard from "./RuleCard";
 
-const NEEDS_BOTH = "Add your Growatt and Octopus details in Settings first.";
+const NEEDS_BOTH = (
+  <>
+    Add your Growatt and Octopus details on the{" "}
+    <Link to="/account#connections" className="text-violet-400 hover:underline">
+      Account page
+    </Link>{" "}
+    first.
+  </>
+);
 
 // The rules that charge the battery from the grid.
 const ChargingRules = ({ saved, hasGrowatt, hasOctopus }: RuleGroupProps) => {

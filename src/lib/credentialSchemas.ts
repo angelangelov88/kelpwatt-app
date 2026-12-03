@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { currentPassword } from "./authSchemas";
 
-// Shared by /api/credentials and the settings form. currentPassword is only
-// for the step-up check, and is never saved.
+// Shared by /api/credentials and the Account page's connection form.
+// currentPassword is only for the step-up check, and is never saved.
 
 const providerSchema = z.enum(["growatt", "octopus"]);
 

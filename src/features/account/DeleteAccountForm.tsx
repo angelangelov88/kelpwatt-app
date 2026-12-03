@@ -12,7 +12,7 @@ import { deleteAccountSchema, mfaSchema } from "../../lib/authSchemas";
 import { fieldErrors } from "../../lib/fieldErrors";
 import type { DeleteAccountBody, MfaBody } from "../../types/Api";
 import type { FieldErrors } from "../../types/Common";
-import type { DeleteAccountFormProps } from "../../types/Settings";
+import type { DeleteAccountFormProps } from "../../types/Account";
 import GoogleButton from "../auth/GoogleButton";
 import useAuth, { ME_KEY, clearSessionData } from "../auth/useAuth";
 
@@ -85,7 +85,7 @@ const DeleteAccountForm = ({ onCancel }: DeleteAccountFormProps) => {
       {needsGoogle ? (
         <div className="flex flex-col gap-3">
           <FormAlert message="For your security, log in with Google again first. You'll come back here." />
-          <GoogleButton next="settings" label="Log in with Google again" />
+          <GoogleButton next="account" label="Log in with Google again" />
         </div>
       ) : (
         remove.error && <FormAlert message={remove.error.message} />

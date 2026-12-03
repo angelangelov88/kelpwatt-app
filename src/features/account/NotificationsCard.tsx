@@ -5,7 +5,7 @@ import { isAppleMobile, isPhoneBrowserTab } from "../../lib/pushDevice";
 import NotificationKinds from "./NotificationKinds";
 import NotificationsSwitch from "./NotificationsSwitch";
 import useNotifications from "./useNotifications";
-import useSettings from "./useSettings";
+import useSettings from "../settings/useSettings";
 
 // Push notifications for some activity: turned on per device, with the kinds
 // to send saved to the account.

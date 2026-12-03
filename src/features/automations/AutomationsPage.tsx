@@ -4,14 +4,12 @@ import FormAlert from "../../components/FormAlert";
 import Spinner from "../../components/Spinner";
 import useAuth from "../auth/useAuth";
 import useSettings from "../settings/useSettings";
-import BatteryForm from "./BatteryForm";
 import CarRuleBanner from "./CarRuleBanner";
 import ChargingRules from "./ChargingRules";
 import ExportingRules from "./ExportingRules";
-import SettingCard from "./SettingCard";
 
-// Every rule that runs by itself, grouped by what it does, with the battery
-// details the exports work from.
+// Every rule that runs by itself, grouped by what it does. The battery details
+// the exports work from are on the Account page.
 const AutomationsPage = () => {
   const { me } = useAuth();
   const settings = useSettings();
@@ -46,38 +44,6 @@ const AutomationsPage = () => {
       <>
         <ChargingRules {...groupProps} />
         <ExportingRules {...groupProps} />
-        <section
-          aria-labelledby="battery-group-heading"
-          className="flex flex-col gap-4"
-        >
-          <h2
-            id="battery-group-heading"
-            className="text-sm font-semibold uppercase tracking-wide text-gray-400"
-          >
-            Your battery
-          </h2>
-          <SettingCard
-            id="battery"
-            title="Battery size and power"
-            description="The exports, and the dashboard's Export until battery % card, use these to work out when your battery reaches a level. Growatt doesn't give them."
-            tip={
-              <>
-                <p>
-                  <b>Battery size</b> is on your battery&apos;s spec sheet, as
-                  usable capacity. If you have more than one battery, add them
-                  up.
-                </p>
-                <p>
-                  <b>Max discharge power:</b> export at 100% and look at the
-                  battery discharge power in the Growatt app. At 95%, divide
-                  what it shows by 0.95.
-                </p>
-              </>
-            }
-          >
-            <BatteryForm saved={settings.data} />
-          </SettingCard>
-        </section>
       </>
     );
   };

@@ -4,7 +4,7 @@ import FormAlert from "../../components/FormAlert";
 import SubmitButton from "../../components/SubmitButton";
 import { apiRequest } from "../../lib/apiClient";
 import type { MfaBody } from "../../types/Api";
-import type { MfaSetupProps } from "../../types/Settings";
+import type { MfaSetupProps } from "../../types/Account";
 import { ME_KEY } from "../auth/useAuth";
 import useCodeForm from "./useCodeForm";
 

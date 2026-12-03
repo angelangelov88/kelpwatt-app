@@ -67,7 +67,7 @@ const TermsPage = () => (
         <li>
           Keep your login safe, and tell us straight away if you think someone
           else has used your account. We recommend turning on two-step
-          verification in Settings.
+          verification on your Account page.
         </li>
         <li>
           You&apos;re responsible for following Growatt&apos;s and Octopus
@@ -88,8 +88,8 @@ const TermsPage = () => (
         for you and to read and change your inverter&apos;s settings. Changes
         are made when you press a button, or on a schedule if you turn on
         automatic charging, in which case they happen without asking you each
-        time. You can turn automatic charging off, or remove your details, at
-        any time in Settings.
+        time. You can turn automatic charging off on the Automations page, or
+        remove your details on your Account page, at any time.
       </p>
       <p>
         You stay responsible for your equipment, your settings and your energy
@@ -129,9 +129,9 @@ const TermsPage = () => (
 
     <LegalSection title="Ending your use">
       <p>
-        You can stop using the app at any time and delete your account in
-        Settings. We may suspend or close an account that breaks these terms or
-        puts the app or other users at risk. We may also change or close the
+        You can stop using the app at any time and delete your account on your
+        Account page. We may suspend or close an account that breaks these terms
+        or puts the app or other users at risk. We may also change or close the
         app; if we close it, we&apos;ll try to give you notice by email first.
       </p>
     </LegalSection>

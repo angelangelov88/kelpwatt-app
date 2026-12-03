@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import type { SetupNoticeProps } from "../../types/Dashboard";
-import { OCTOPUS_BENEFITS, PROVIDERS } from "../settings/providers";
+import { OCTOPUS_BENEFITS, PROVIDERS } from "../account/providers";
 
 // Shown until the user has saved their Growatt login, which the app needs.
 // Octopus is optional, so it's only suggested.
@@ -27,10 +27,10 @@ const SetupNotice = ({ hasOctopus }: SetupNoticeProps) => (
       )}
     </ul>
     <Link
-      to="/settings"
+      to="/account#connections"
       className="self-start px-4 py-2 rounded-xl text-sm font-medium text-white bg-violet-600 hover:bg-violet-500 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
     >
-      Go to Settings
+      Go to Account
     </Link>
   </section>
 );

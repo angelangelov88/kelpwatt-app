@@ -125,7 +125,7 @@ const periodsHandler =
         res,
         409,
         "growatt_not_set_up",
-        "Add your Growatt details in Settings first",
+        "Add your Growatt details on the Account page first",
       );
       return;
     }
@@ -137,7 +137,7 @@ const periodsHandler =
         res,
         502,
         "growatt_login_failed",
-        "Couldn't log in to Growatt. If you changed your Growatt password, update it in Settings",
+        "Couldn't log in to Growatt. If you changed your Growatt password, update it on the Account page",
       );
       return;
     }

@@ -13,7 +13,7 @@ import { credentialsSchema } from "../../lib/credentialSchemas";
 import { fieldErrors } from "../../lib/fieldErrors";
 import type { Credentials, CredentialsBody, MfaBody } from "../../types/Api";
 import type { FieldErrors } from "../../types/Common";
-import type { CredentialsFormProps } from "../../types/Settings";
+import type { CredentialsFormProps } from "../../types/Account";
 import GoogleButton from "../auth/GoogleButton";
 import useAuth, { ME_KEY } from "../auth/useAuth";
 import { PROVIDERS } from "./providers";
@@ -129,7 +129,7 @@ const CredentialsForm = ({
           <FormAlert
             message={`For your security, log in with Google again first. You'll come back here, and enter your ${name} details again.`}
           />
-          <GoogleButton next="settings" label="Log in with Google again" />
+          <GoogleButton next="account" label="Log in with Google again" />
         </div>
       ) : (
         save.error && <FormAlert message={save.error.message} />

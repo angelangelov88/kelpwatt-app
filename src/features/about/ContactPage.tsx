@@ -47,7 +47,7 @@ const ContactPage = () => (
         </li>
         <li>
           <strong className="text-gray-100">Your data:</strong> you can download
-          or delete it yourself in Settings. For anything else, see the{" "}
+          or delete it yourself on the Account page. For anything else, see the{" "}
           <Link to="/privacy" className="text-violet-400 hover:underline">
             privacy notice
           </Link>

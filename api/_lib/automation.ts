@@ -143,7 +143,7 @@ const octopusCalls = (apiKey: string, account: string): OctopusCalls => {
       throw err instanceof OctopusError
         ? new AutomationError(
             "octopus_key_failed",
-            "Octopus didn't accept your saved API key. If you replaced it, update it in Settings",
+            "Octopus didn't accept your saved API key. If you replaced it, update it on the Account page",
             true,
           )
         : new AutomationError("octopus_failed", octopusMessage(err));
@@ -193,7 +193,7 @@ const logIn = async (client: Growatt["client"]) => {
       ? new AutomationError("growatt_unavailable", "Growatt didn't respond")
       : new AutomationError(
           "growatt_login_failed",
-          "Couldn't log in to Growatt. If you changed your Growatt password, update it in Settings",
+          "Couldn't log in to Growatt. If you changed your Growatt password, update it on the Account page",
           true,
         );
   }
@@ -262,7 +262,7 @@ const applyToInverter = async (
 // six slots, the plan changing doesn't (3s faster). reached: it did.
 // replaced: the times the inverter had, if it wrote; null if it didn't.
 // verified: the inverter was seen with the plan (false if not reached).
-// With Settings → Happy hours charging on, booked happy hours starting within
+// With Charge during happy hours on, booked happy hours starting within
 // 30 minutes are charged in too, at their own power and stop level (Growatt
 // has one of each for every charge time). happyHours: their times, or "".
 // blocks: the booked happy hours that haven't ended. If they can't be loaded,
@@ -890,7 +890,7 @@ const giveUpAutomaticExport = (
     });
   });
 
-// Settings → Happy hours export: before the next booked happy hour (on its
+// Export before happy hours: before the next booked happy hour (on its
 // day, once it's close enough), exports the battery down to what the happy
 // hour can charge back, ending the minute before it starts. Skipped like
 // Automatic export: a one-off export is still running, the car is plugged in,

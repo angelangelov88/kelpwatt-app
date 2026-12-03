@@ -19,7 +19,7 @@ const connectOctopus = async (userId: string, res: VercelResponse) => {
       res,
       409,
       "octopus_not_set_up",
-      "Add your Octopus details in Settings first",
+      "Add your Octopus details on the Account page first",
     );
     return null;
   }
@@ -34,7 +34,7 @@ const connectOctopus = async (userId: string, res: VercelResponse) => {
         res,
         502,
         "octopus_key_failed",
-        "Octopus didn't accept your saved API key. If you replaced it, update it in Settings",
+        "Octopus didn't accept your saved API key. If you replaced it, update it on the Account page",
       );
     else sendError(res, 502, "octopus_failed", octopusMessage(err));
     return null;

@@ -1,4 +1,4 @@
-import type { MfaEnrollment, Provider } from "./Api";
+import type { MfaEnrollment, Provider, Settings } from "./Api";
 
 type MfaSetupProps = {
   enrollment: MfaEnrollment;
@@ -33,6 +33,11 @@ type CredentialsRowProps = {
 
 type DeleteAccountFormProps = { onCancel: () => void };
 
+// The battery fields as typed: text, so a half-typed "5." stays as it is.
+type BatteryDraft = { batteryKwh: string; maxDischargeKw: string };
+
+type BatteryFormProps = { saved: Settings };
+
 export type {
   MfaSetupProps,
   MfaTurnOffProps,
@@ -40,4 +45,6 @@ export type {
   CredentialsFormProps,
   CredentialsRowProps,
   DeleteAccountFormProps,
+  BatteryDraft,
+  BatteryFormProps,
 };

@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { GROWATT_RESET } from "../../lib/dailyExport";
 import type {
   AutomaticExport,
@@ -11,9 +12,33 @@ import HappyExportForm from "./HappyExportForm";
 import RuleCard from "./RuleCard";
 import SettingCard from "./SettingCard";
 
-const NEEDS_GROWATT = "Add your Growatt details in Settings first.";
-const NEEDS_BATTERY =
-  "Add your battery details under Your battery below first.";
+const NEEDS_GROWATT = (
+  <>
+    Add your Growatt details on the{" "}
+    <Link to="/account#connections" className="text-violet-400 hover:underline">
+      Account page
+    </Link>{" "}
+    first.
+  </>
+);
+const NEEDS_BOTH = (
+  <>
+    Add your Growatt and Octopus details on the{" "}
+    <Link to="/account#connections" className="text-violet-400 hover:underline">
+      Account page
+    </Link>{" "}
+    first.
+  </>
+);
+const NEEDS_BATTERY = (
+  <>
+    Add your battery size and max power on the{" "}
+    <Link to="/account#battery" className="text-violet-400 hover:underline">
+      Account page
+    </Link>{" "}
+    first.
+  </>
+);
 
 // The rules that export to the grid, and the presets for the dashboard's
 // Export times card.
@@ -23,7 +48,7 @@ const ExportingRules = ({ saved, hasGrowatt, hasOctopus }: RuleGroupProps) => {
   const happy = saved.happyHours;
 
   const happyBlocker = !(hasGrowatt && hasOctopus)
-    ? "Add your Growatt and Octopus details in Settings first."
+    ? NEEDS_BOTH
     : !saved.automationEnabled
       ? "Turn on Charge in Octopus slots first: its 5-minute check runs this."
       : !happy.chargeEnabled

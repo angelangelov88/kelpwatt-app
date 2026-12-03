@@ -8,12 +8,12 @@ type RuleRequest = { path: string; body: unknown };
 
 // One rule that runs by itself. when: one line on when it runs, with the
 // saved times and levels. blocker: why it can't be turned on yet, shown in
-// place of when (it can still be turned off). request: the save that turns it
+// place of when, with a link to what's missing (it can still be turned off). request: the save that turns it
 // on or off. children: its form, if it has one.
 type RuleCardProps = {
   id: RuleId;
   when: string;
-  blocker: string | null;
+  blocker: ReactNode;
   isOn: boolean;
   request: (isOn: boolean) => RuleRequest;
   tip?: ReactNode;
@@ -88,11 +88,6 @@ type ExportPresetFieldsProps = {
 
 type AutomaticExportFormProps = { saved: Settings };
 
-// The battery fields as typed: text, so a half-typed "5." stays as it is.
-type BatteryDraft = { batteryKwh: string; maxDischargeKw: string };
-
-type BatteryFormProps = { saved: Settings };
-
 export type {
   RuleRequest,
   RuleCardProps,
@@ -108,6 +103,4 @@ export type {
   ExportPresetsFormProps,
   ExportPresetFieldsProps,
   AutomaticExportFormProps,
-  BatteryDraft,
-  BatteryFormProps,
 };

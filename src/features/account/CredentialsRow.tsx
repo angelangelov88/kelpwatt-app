@@ -3,12 +3,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import FormAlert from "../../components/FormAlert";
 import { apiRequest } from "../../lib/apiClient";
 import type { Credentials } from "../../types/Api";
-import type { CredentialsRowProps } from "../../types/Settings";
+import type { CredentialsRowProps } from "../../types/Account";
 import { ME_KEY } from "../auth/useAuth";
 import CredentialsForm from "./CredentialsForm";
 import { PROVIDERS } from "./providers";
 import { CREDENTIALS_KEY } from "./useCredentials";
-import { SETTINGS_KEY } from "./useSettings";
+import { SETTINGS_KEY } from "../settings/useSettings";
 
 const verifiedDate = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -16,8 +16,8 @@ const verifiedDate = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
 });
 
-// One provider in the credentials card: saved or not, with Add, Replace and
-// Remove. The secrets are write-only: once saved, only the serial or account
+// One provider under Connections, headed by its role: saved or not, with Add,
+// Replace and Remove. The secrets are write-only: once saved, only the serial or account
 // number is shown.
 const CredentialsRow = ({
   provider,
@@ -29,7 +29,7 @@ const CredentialsRow = ({
 }: CredentialsRowProps) => {
   const queryClient = useQueryClient();
   const [isRemoving, setIsRemoving] = useState(false);
-  const { name, secret, neededFor } = PROVIDERS[provider];
+  const { role, name, secret, neededFor } = PROVIDERS[provider];
   const headingId = `${provider}-heading`;
 
   const remove = useMutation({
@@ -129,7 +129,7 @@ const CredentialsRow = ({
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
         <h3 id={headingId} className="text-sm font-semibold text-strong">
-          {name}
+          {role} <span className="font-normal text-gray-400">· {name}</span>
         </h3>
         <span
           className={`rounded-full px-2 py-0.5 text-xs font-medium ${

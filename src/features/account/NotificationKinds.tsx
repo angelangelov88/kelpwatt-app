@@ -6,7 +6,7 @@ import type {
   NotificationKind,
   NotificationKindsProps,
 } from "../../types/Notifications";
-import { SETTINGS_KEY } from "./useSettings";
+import { SETTINGS_KEY } from "../settings/useSettings";
 
 const KINDS: NotificationKind[] = [
   {

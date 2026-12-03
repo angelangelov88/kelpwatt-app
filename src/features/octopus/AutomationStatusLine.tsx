@@ -14,8 +14,11 @@ const AutomationStatusLine = ({
     return (
       <p role="status" className="text-xs text-amber-400">
         Paused: {status.error?.message ?? "a saved login was refused"}.{" "}
-        <Link to="/settings" className="underline hover:text-amber-300">
-          Open Settings
+        <Link
+          to="/account#connections"
+          className="underline hover:text-amber-300"
+        >
+          Update it on the Account page
         </Link>
       </p>
     );
