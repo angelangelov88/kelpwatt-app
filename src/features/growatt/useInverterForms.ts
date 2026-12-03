@@ -5,7 +5,8 @@ import useInverterRead from "./useInverterRead";
 import useExportPresets from "./useExportPresets";
 import useToast from "../../contexts/useToast";
 import { sessionToSlot } from "../../lib/savingSessions";
-import type { SlotState } from "../../types/Growatt";
+import type { UseQueryResult } from "@tanstack/react-query";
+import type { ChargePeriods, SlotState } from "../../types/Growatt";
 import type { PowerDownSession } from "../../types/Octopus";
 
 // A slot as [start, end) minutes, with end past midnight (above 1440) if it wraps.
@@ -28,11 +29,18 @@ const slotsOverlap = (a: SlotState, b: SlotState) => {
 const formatSlot = (s: SlotState) =>
   `${s.startHour}:${s.startMin}–${s.endHour}:${s.endMin}`;
 
+// Opening the dashboard reads the inverter again once its last read is older
+// than this. Sooner, the cards show what's cached.
+const CACHE_MS = 5 * 60_000;
+
+const isFresh = (query: UseQueryResult<ChargePeriods>) =>
+  query.data !== undefined && Date.now() - query.dataUpdatedAt < CACHE_MS;
+
 // The Charge times and Export times forms. They live on the dashboard, not in
 // the Growatt column, because "Export during this session" in the Octopus
-// column fills the Export times form. The reads are on demand, so this is safe
-// to call before the user has saved a Growatt login.
-const useInverterForms = () => {
+// column fills the Export times form. hasGrowatt: the inverter is read when
+// the dashboard opens only once there's a Growatt login.
+const useInverterForms = (hasGrowatt: boolean) => {
   const {
     setChargePeriodsMutation,
     chargePeriodsQuery,
@@ -51,6 +59,20 @@ const useInverterForms = () => {
   // A session slot to add once Export times finishes loading. A ref, not state:
   // it doesn't affect rendering, it's just a pending action.
   const pendingSessionSlot = useRef<SlotState | null>(null);
+  const hasAutoLoaded = useRef(false);
+
+  // Read both cards once when the dashboard opens, unless the cache is fresh.
+  // The reads queue in useGrowatt, so Charge times comes first. There are no
+  // edits yet, so nothing needs confirming. No dependency list: the readers
+  // change on every render, and the ref makes it run once.
+  useEffect(() => {
+    if (!hasGrowatt || hasAutoLoaded.current) return;
+    hasAutoLoaded.current = true;
+    if (!isFresh(chargePeriodsQuery))
+      chargeReader.read({ confirmed: true, quiet: true });
+    if (!isFresh(dischargePeriodsQuery))
+      dischargeReader.read({ confirmed: true, quiet: true });
+  });
 
   // Fills the Export times form only; the user reviews it and presses Apply.
   // Memoised because the pending-slot effect below depends on it.

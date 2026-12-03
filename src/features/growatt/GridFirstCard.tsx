@@ -153,8 +153,12 @@ const GridFirstCard = ({
       {!form.isLoaded ? (
         <NotReadYet
           isReading={isLoading}
-          loadingMessage="Loading settings from your inverter…"
-          emptyMessage="Settings not loaded yet"
+          loadingMessage="Loading export times from your inverter…"
+          emptyMessage={
+            reader.loadFailed
+              ? "Couldn't read your inverter"
+              : "Settings not loaded yet"
+          }
           hint="Press Load to get the current settings from your inverter."
         />
       ) : (

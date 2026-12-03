@@ -16,7 +16,7 @@ const DashboardPage = () => {
   const hasOctopus = me?.hasOctopus ?? false;
   // Here, not in the Growatt column, so the Octopus column's "Export during
   // this session" can fill the Export times form.
-  const forms = useInverterForms();
+  const forms = useInverterForms(hasGrowatt);
 
   return (
     <main className="w-full max-w-[1180px] mx-auto px-4 py-8 flex flex-col gap-6">

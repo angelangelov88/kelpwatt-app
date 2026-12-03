@@ -36,10 +36,11 @@ const OctopusColumn = ({
       <ColumnHeader
         id="octopus-heading"
         provider="Octopus"
-        covers="your tariff"
+        covers={slotsData?.tariffName ?? "your tariff"}
         tip={
           <p>
-            <b>Refresh</b> gets the latest
+            The cards load when you open the dashboard. <b>Refresh</b> gets the
+            latest
             {showSlots ? " dispatch slots, " : " "}
             Power Down sessions and happy hours from Octopus. It doesn&apos;t
             change your inverter.

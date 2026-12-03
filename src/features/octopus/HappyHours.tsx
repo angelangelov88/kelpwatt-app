@@ -190,8 +190,8 @@ const HappyHours = () => {
         <NotReadYet
           isReading={query.isFetching}
           loadingMessage="Loading happy hours from Octopus…"
-          emptyMessage="Happy hours not loaded yet"
-          hint="Press Load to get the happy hours and your tokens from Octopus."
+          emptyMessage="Couldn't load the happy hours"
+          hint="Press Load to try again."
         />
       ) : (
         <>

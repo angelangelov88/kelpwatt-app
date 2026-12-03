@@ -145,8 +145,8 @@ const PowerDownSessions = ({
         <NotReadYet
           isReading={query.isFetching}
           loadingMessage="Loading sessions from Octopus…"
-          emptyMessage="Sessions not loaded yet"
-          hint="Press Load to get your Power Down sessions from Octopus."
+          emptyMessage="Couldn't load the sessions"
+          hint="Press Load to try again."
         />
       ) : (
         <>

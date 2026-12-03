@@ -205,8 +205,12 @@ const BatteryFirstCard = ({
       {!form.isLoaded ? (
         <NotReadYet
           isReading={isLoading}
-          loadingMessage="Loading settings from your inverter…"
-          emptyMessage="Settings not loaded yet"
+          loadingMessage="Loading charge times from your inverter…"
+          emptyMessage={
+            reader.loadFailed
+              ? "Couldn't read your inverter"
+              : "Settings not loaded yet"
+          }
           hint={
             isAutomatic
               ? "Press Load to see what automatic charging has set on your inverter."

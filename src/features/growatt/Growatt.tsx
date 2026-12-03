@@ -2,6 +2,7 @@ import ColumnHeader from "../../components/ColumnHeader";
 import BatteryFirstCard from "./BatteryFirstCard";
 import GridFirstCard from "./GridFirstCard";
 import ExportUntilCard from "./ExportUntilCard";
+import useSettings from "../settings/useSettings";
 import type { GrowattProps } from "../../types/GrowattForm";
 
 // The Growatt column: what the battery does. The forms come from the dashboard,
@@ -16,6 +17,9 @@ const Growatt = ({ forms }: GrowattProps) => {
     setDischargeMutation,
     exportTimesRef,
   } = forms;
+  // The size saved in Settings; Growatt doesn't give it.
+  const { data: settings } = useSettings();
+  const batteryKwh = settings?.batteryKwh ?? null;
 
   const isBusy =
     chargeReader.isReading ||
@@ -42,11 +46,16 @@ const Growatt = ({ forms }: GrowattProps) => {
       <ColumnHeader
         id="growatt-heading"
         provider="Growatt"
-        covers="your battery"
+        covers={
+          batteryKwh === null
+            ? "your battery"
+            : `${String(batteryKwh)} kWh battery`
+        }
         tip={
           <p>
-            <b>Load all</b> gets the current settings from your inverter for all
-            the cards below. Nothing is changed.
+            The cards read your inverter when you open the dashboard, and again
+            if you come back more than 5 minutes later. <b>Load all</b> reads it
+            now. Nothing is changed.
           </p>
         }
         buttonLabel="Load all"
