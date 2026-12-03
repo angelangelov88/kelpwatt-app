@@ -4,6 +4,8 @@ import type {
   DischargePeriods,
   GrowattConfig,
   GrowattResponse,
+  MixStatus,
+  PowerFlow,
   SlotParam,
 } from "../types/Growatt";
 
@@ -34,6 +36,54 @@ const GROWATT_FAILURES: Record<string, string> = {
 const describeFailure = (msg: string | undefined) =>
   (msg !== undefined && GROWATT_FAILURES[msg.trim().toLowerCase()]) ||
   "Growatt couldn't do that just now, try again in a few minutes";
+
+// Whether Growatt gave every power figure.
+const isComplete = (
+  figures: Record<keyof PowerFlow, number | null>,
+): figures is PowerFlow => Object.values(figures).every((v) => v !== null);
+
+const ukParts = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/London",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+// Growatt's "YYYY-MM-DD HH:MM:SS" in UK time, as an ISO string. null if it
+// isn't in that form, or is in the future.
+const fromUkTime = (text: unknown) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})(?::(\d{2}))?$/.exec(
+    String(text),
+  );
+  if (!match) return null;
+  const [y, mo, d, h, mi, s] = match
+    .slice(1)
+    // The seconds may be left out.
+    .map((n) => (n ? Number(n) : 0));
+  const asUtc = Date.UTC(y, mo - 1, d, h, mi, s);
+  // The UK clock at that moment, read as UTC: the gap is the UK's offset.
+  const p = Object.fromEntries(
+    ukParts
+      .formatToParts(asUtc)
+      .map(({ type, value }) => [type, Number(value)]),
+  );
+  const ukAsUtc = Date.UTC(
+    p.year,
+    p.month - 1,
+    p.day,
+    p.hour,
+    p.minute,
+    p.second,
+  );
+  const at = asUtc - (ukAsUtc - asUtc);
+  return Number.isFinite(at) && at <= Date.now() + 60_000
+    ? new Date(at).toISOString()
+    : null;
+};
 
 // ─── Factory ──────────────────────────────────────────────────────────────────
 // Used by the server (one client per user) and the Node script. Each caller
@@ -279,41 +329,52 @@ const createGrowattClient = ({
   // What kind of device Growatt lists the serial as: "mix" for SPH inverters,
   // whose commands this client sends, or "tlx", "spa", "max" and so on. null
   // when no plant lists it.
-  const fetchDeviceType = async (serial: string) => {
-    await ensureLoggedIn();
+  // The serial's entry in a plant's device list, or null if it isn't there.
+  const findDevice = async (plantId: string, serial: string) => {
     const wanted = serial.toUpperCase();
-    for (const id of await fetchPlantIds()) {
-      for (let page = 1; page <= MAX_DEVICE_PAGES; page++) {
-        const reply = (await request("/panel/getDevicesByPlantList", {
-          plantId: id,
-          currPage: String(page),
-        })) as GrowattResponse & {
-          obj?: { datas?: unknown; pages?: unknown };
-        };
-        const devices = Array.isArray(reply.obj?.datas) ? reply.obj.datas : [];
-        for (const device of devices as unknown[]) {
-          if (typeof device !== "object" || device === null) continue;
-          const { sn, deviceTypeName, deviceType } = device as Record<
-            string,
-            unknown
-          >;
-          if (String(sn).toUpperCase() !== wanted) continue;
-          const name =
-            typeof deviceTypeName === "string" ? deviceTypeName : deviceType;
-          const type = typeof name === "string" ? name.toLowerCase() : "";
-          return /^[a-z0-9_]{1,20}$/.test(type) ? type : null;
-        }
-        if (page >= Number(reply.obj?.pages ?? 1)) break;
+    for (let page = 1; page <= MAX_DEVICE_PAGES; page++) {
+      const reply = (await request("/panel/getDevicesByPlantList", {
+        plantId,
+        currPage: String(page),
+      })) as GrowattResponse & {
+        obj?: { datas?: unknown; pages?: unknown };
+      };
+      const devices = Array.isArray(reply.obj?.datas) ? reply.obj.datas : [];
+      for (const device of devices as unknown[]) {
+        if (typeof device !== "object" || device === null) continue;
+        const entry = device as Record<string, unknown>;
+        if (String(entry.sn).toUpperCase() === wanted) return entry;
       }
+      if (page >= Number(reply.obj?.pages ?? 1)) break;
     }
     return null;
   };
 
-  // How full the battery is now, in percent. It's Growatt's copy, updated
-  // about every 5 minutes, so it doesn't use the inverter queue. The status
-  // needs the plant the inverter is in, so each of the account's plants is
-  // tried until one knows the serial.
-  const fetchBatterySoc = async (serial: string) => {
+  const fetchDeviceType = async (serial: string) => {
+    await ensureLoggedIn();
+    for (const id of await fetchPlantIds()) {
+      const device = await findDevice(id, serial);
+      if (!device) continue;
+      const { deviceTypeName, deviceType } = device;
+      const name =
+        typeof deviceTypeName === "string" ? deviceTypeName : deviceType;
+      const type = typeof name === "string" ? name.toLowerCase() : "";
+      return /^[a-z0-9_]{1,20}$/.test(type) ? type : null;
+    }
+    return null;
+  };
+
+  // The battery % and power now. It's Growatt's copy, updated about every
+  // 5 minutes, so it doesn't use the inverter queue. The status needs the
+  // plant the inverter is in, so each of the account's plants is tried until
+  // one knows the serial. power: null if any figure is missing or not a
+  // number, so a part-filled picture is never shown. withTime: also ask when
+  // the datalogger last uploaded (one more request); without it, or if that
+  // fails, updatedAt is null.
+  const fetchMixStatus = async (
+    serial: string,
+    withTime = false,
+  ): Promise<MixStatus> => {
     await ensureLoggedIn();
     for (const id of await fetchPlantIds()) {
       const status = (await request(
@@ -321,24 +382,56 @@ const createGrowattClient = ({
         {
           mixSn: serial,
         },
-      )) as GrowattResponse & { obj?: { SOC?: unknown; lost?: unknown } };
+      )) as GrowattResponse & { obj?: Record<string, unknown> };
       if (status.result !== 1 || !status.obj) continue;
-      if (String(status.obj.lost).toLowerCase().includes("lost"))
+      const { obj } = status;
+      // "mix.status.normal" while the datalogger is online.
+      if (String(obj.lost).toLowerCase().includes("lost"))
         throw new Error(
-          "Your inverter is offline in Growatt, so its battery level isn't up to date",
+          "Your inverter is offline in Growatt, so its figures aren't up to date",
         );
-      const soc = Number(status.obj.SOC);
+      const soc = Number(obj.SOC);
       if (!Number.isInteger(soc) || soc < 0 || soc > 100) break;
-      return soc;
+      const kw = (field: string) => {
+        const value = Number(obj[field]);
+        return Number.isFinite(value) && value >= 0 ? value : null;
+      };
+      const figures = {
+        solar: kw("ppv"),
+        batteryCharge: kw("chargePower"),
+        batteryDischarge: kw("pdisCharge1"),
+        gridImport: kw("pactouser"),
+        gridExport: kw("pactogrid"),
+        home: kw("pLocalLoad"),
+      };
+      let updatedAt: string | null = null;
+      if (withTime)
+        try {
+          const device = await findDevice(id, serial);
+          updatedAt = fromUkTime(device?.lastUpdateTime);
+        } catch {
+          // The figures are still worth showing without the time.
+        }
+      return {
+        soc,
+        power: isComplete(figures) ? figures : null,
+        updatedAt,
+      };
     }
     throw new Error("Growatt didn't give your battery level, try again");
   };
+
+  // How full the battery is now, in percent.
+  const fetchBatterySoc = async (serial: string) =>
+    (await fetchMixStatus(serial)).soc;
 
   return {
     // Throws if Growatt rejects the username or password.
     login: () => enqueue(ensureLoggedIn),
 
     fetchBatterySoc,
+
+    fetchMixStatus,
 
     fetchDeviceType,
 

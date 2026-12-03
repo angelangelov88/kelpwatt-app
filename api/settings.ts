@@ -5,6 +5,7 @@ import {
   automaticExportSchema,
   batterySchema,
   dailyExportSchema,
+  dashboardSchema,
   exportPresetsSchema,
   happyHoursSchema,
   notificationsSchema,
@@ -53,6 +54,9 @@ const presetDetails = ({ high, low }: ExportPresets) =>
 // PUT ?part=notifications NotificationPrefs → Settings. Which kinds of push
 //   notification to send, on every device the user turned them on for.
 //   Leaves everything else alone. Not audited, like the theme.
+// PUT ?part=dashboard DashboardSections → Settings. Which parts of the
+//   dashboard's status strip are shown. Leaves everything else alone. Not
+//   audited, like the theme.
 const handler = async (req: VercelRequest, res: VercelResponse) => {
   if (!allowMethods(req, res, ["GET", "PUT"]) || !checkOrigin(req, res)) return;
   const user = await requireUser(req, res);
@@ -129,6 +133,33 @@ const handler = async (req: VercelRequest, res: VercelResponse) => {
           insert into private.user_settings (user_id, theme)
           values (${userId}, ${theme})
           on conflict (user_id) do update set theme = excluded.theme`;
+        return readSettings(tx);
+      }),
+    );
+    return;
+  }
+
+  if (req.query.part === "dashboard") {
+    const body = dashboardSchema.safeParse(req.body);
+    if (!body.success) {
+      sendError(
+        res,
+        400,
+        "invalid_input",
+        body.error.issues[0]?.message ?? "Invalid input",
+      );
+      return;
+    }
+    const { powerNow, statusTiles } = body.data;
+    res.json(
+      await withUser(userId, async (tx) => {
+        await tx`
+          insert into private.user_settings
+            (user_id, show_power_now, show_status_tiles)
+          values (${userId}, ${powerNow}, ${statusTiles})
+          on conflict (user_id) do update set
+            show_power_now = excluded.show_power_now,
+            show_status_tiles = excluded.show_status_tiles`;
         return readSettings(tx);
       }),
     );

@@ -51,7 +51,8 @@ const PrivacyPage = () => (
           minimum battery level), your happy hour settings (whether to charge
           during and export before the happy hours you book, with their rates
           and battery levels), the theme you chose (light, dark or your
-          device&apos;s setting), and which kinds of notification you want.
+          device&apos;s setting), which kinds of notification you want, and
+          which parts of the dashboard you&apos;ve hidden.
         </li>
         <li>
           <strong className="text-gray-100">Notifications:</strong> if you turn
@@ -109,7 +110,8 @@ const PrivacyPage = () => (
       </ul>
       <p>
         To show your dashboard and plan charging, the app also fetches your
-        inverter&apos;s charge settings from Growatt and your tariff&apos;s
+        inverter&apos;s charge settings, battery level and the power flowing now
+        (solar, battery, grid and home) from Growatt and your tariff&apos;s
         name, whether you have a car or charger on Intelligent Octopus, your
         planned charging times, saving sessions, happy hours (including the
         electricity you used and any credit for ones you booked) and token
@@ -186,8 +188,9 @@ const PrivacyPage = () => (
         </li>
         <li>
           <strong className="text-gray-100">Growatt</strong>: we sign in to your
-          Growatt account and read or change your inverter&apos;s settings.
-          Growatt is based in China and its servers may be outside the UK.
+          Growatt account to read your inverter&apos;s settings, battery level
+          and power figures, and to change its settings. Growatt is based in
+          China and its servers may be outside the UK.
         </li>
         <li>
           <strong className="text-gray-100">Octopus Energy</strong>: we use your

@@ -46,6 +46,8 @@ type SettingsRow = {
   notify_exports: boolean;
   notify_security: boolean;
   notify_summary: boolean;
+  show_power_now: boolean;
+  show_status_tiles: boolean;
 } & Record<`${Preset}_export_${"name" | "start" | "end"}`, string | null> &
   Record<`${Preset}_export_${"power" | "stop"}`, number | null>;
 
@@ -77,7 +79,7 @@ const readSettings = async (tx: Tx): Promise<Settings> => {
       happy_charge, happy_charge_power, happy_charge_stop, happy_export,
       happy_export_power, happy_export_stop, happy_export_min_soc,
       theme, notify_failures, notify_automatic_export, notify_exports,
-      notify_security, notify_summary
+      notify_security, notify_summary, show_power_now, show_status_tiles
     from private.user_settings`;
   const row = rows.at(0);
   const preset = (key: Preset): ExportPreset => {
@@ -129,6 +131,11 @@ const readSettings = async (tx: Tx): Promise<Settings> => {
       exports: row?.notify_exports ?? true,
       security: row?.notify_security ?? true,
       summary: row?.notify_summary ?? true,
+    },
+    // Shown until the user hides them.
+    dashboard: {
+      powerNow: row?.show_power_now ?? true,
+      statusTiles: row?.show_status_tiles ?? true,
     },
   };
 };

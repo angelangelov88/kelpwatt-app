@@ -56,6 +56,14 @@
   --blue-800: 30 64 175;
   --blue-900: 30 58 138;
   --blue-950: 23 37 84;
+
+  /* Power now, as in Growatt's day chart. */
+  --flow-solar: #5cc49f;
+  --flow-home: #fb6e6c;
+  --flow-discharge: #f15c80;
+  --flow-charge: #c0707f;
+  --flow-import: #ff9f69;
+  --flow-export: #60acfc;
 }
 
 /* Light: the gray scale mirrored, except the page (gray-50) under white
@@ -111,6 +119,8 @@
   --blue-800: 191 219 254;
   --blue-900: 219 234 254;
   --blue-950: 239 246 255;
+
+  --flow-charge: #8d4653;
 }
 
 /* Dashboard columns: Octopus and Growatt side by side once the page is about
@@ -131,6 +141,63 @@
 @container (min-width: 900px) {
   .dashboard-grid-two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Status strip: Power now on the left and the tiles beside it; on a phone,
+   Power now under the tiles, no wider than 230px. */
+.status-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.power-now {
+  flex: 0 0 230px;
+}
+
+.status-layout > .status-tiles-group {
+  flex: 1 1 320px;
+}
+
+@container (max-width: 600px) {
+  .power-now {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .power-now-figure {
+    max-width: 230px;
+    margin-inline: auto;
+  }
+}
+
+/* Power now's lines: a faint line, with dashes running the way power flows.
+   The dashes stand still for anyone who asks for reduced motion. */
+.flow-line {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.flow-dash {
+  stroke-dasharray: 2 14;
+  animation: flow-run 1.2s linear infinite;
+}
+
+.flow-dash-reverse {
+  animation-direction: reverse;
+}
+
+@keyframes flow-run {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-dash {
+    animation: none;
   }
 }
 

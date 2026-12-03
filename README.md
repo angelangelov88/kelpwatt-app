@@ -183,12 +183,15 @@ This is how production is set up, and what you'd repeat for a fresh copy.
    | `0009_export_presets`     | Each user's Grid First presets                                      |
    | `0010_keep_export`        | Export every day: export times put back after Growatt's 23:30 reset |
    | `0011_export_until`       | Battery details, and Export until battery % slots to turn off       |
+   | `0012_theme`              | The light or dark theme                                             |
    | `0013_automatic_export`   | Automatic export: Export until battery % every evening              |
    | `0014_unique_credentials` | One account per inverter and per Octopus account                    |
    | `0015_push`               | Push notifications: devices, kinds, the once-a-minute sender        |
    | `0016_failure_notify`     | Failure notifications only once a problem lasts or needs the user   |
    | `0017_happy_hours`        | Charging during, and exporting before, booked happy hours           |
    | `0018_happy_hours_fixes`  | Export levels only checked with it on; happy hour bookings kept     |
+   | `0019_export_car_stop`    | Stops an automatic export once the car is plugged in                |
+   | `0020_dashboard_sections` | Which parts of the dashboard's status strip are hidden              |
 
    There's no migration tool. Each migration is applied by hand, once. Before `0007`, store `CRON_SECRET` in Vault (see [Automatic charging](#automatic-charging)).
 
