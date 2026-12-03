@@ -1,5 +1,3 @@
-import type { createGrowattClient } from "../lib/growattApi";
-
 // Growatt inverter types. Kept free of React: the server imports them.
 
 type SlotParam = {
@@ -104,15 +102,14 @@ type PowerFlow = {
 
 // Growatt's status for the inverter: the battery % and power now. power: null
 // if Growatt left a figure out. updatedAt: when the datalogger last uploaded
-// (ISO), or null if it wasn't asked for or Growatt didn't say.
+// (ISO), or null if it wasn't asked for or Growatt didn't say. day: today's
+// readings so far, or null if they weren't asked for or the read failed.
 type MixStatus = {
   soc: number;
   power: PowerFlow | null;
   updatedAt: string | null;
+  day: DayChart | null;
 };
-
-// One user's Growatt client (src/lib/growattApi.ts).
-type GrowattClient = ReturnType<typeof createGrowattClient>;
 
 // Today's 5-minute readings, from midnight (UK time) to the latest one: point
 // i is at i × 5 minutes past midnight. power: one kW list per figure, all the
@@ -140,5 +137,4 @@ export type {
   PowerFlow,
   MixStatus,
   DayChart,
-  GrowattClient,
 };

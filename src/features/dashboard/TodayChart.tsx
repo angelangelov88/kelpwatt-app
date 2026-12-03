@@ -2,7 +2,7 @@ import { useState } from "react";
 import DayChartPlot from "./DayChartPlot";
 import SeriesButton from "./SeriesButton";
 import HideSectionButton from "./HideSectionButton";
-import useDayChart from "../growatt/useDayChart";
+import useBatterySoc from "../growatt/useBatterySoc";
 import {
   ALL_SHOWN,
   POWER_SERIES,
@@ -13,12 +13,16 @@ import {
 import type { ChartSeries, TodayChartProps } from "../../types/Dashboard";
 
 // Today's solar, home, battery and grid power from midnight, under the
-// status tiles, with a button per line to hide or show it. Read from Growatt
-// while it's shown (useDayChart) and never stored. Hidden, it isn't mounted,
-// so it doesn't read at all.
+// status tiles, with a button per line to hide or show it. Its readings come
+// with Power now's (the battery read with ?day=1), on the strip's timer, so
+// they need no reads of their own, and are never stored. Hidden, the reads
+// leave them out.
 const TodayChart = ({ onHide, focusHide }: TodayChartProps) => {
-  const query = useDayChart();
-  const { data, isFetching } = query;
+  const query = useBatterySoc(true, true);
+  const { isFetching } = query;
+  const data = query.data?.day;
+  // The read worked but Growatt didn't give the day's readings.
+  const isDayMissing = query.data !== undefined && data === null;
   const [shown, setShown] = useState(ALL_SHOWN);
   const last = (data?.soc.length ?? 0) - 1;
   const latestSoc = data?.soc.filter((soc) => soc !== null).pop();
@@ -89,7 +93,7 @@ const TodayChart = ({ onHide, focusHide }: TodayChartProps) => {
           role="status"
           className="h-[200px] rounded-xl bg-gray-800 grid place-items-center p-4 text-center text-sm"
         >
-          {query.isError ? (
+          {query.isError || isDayMissing ? (
             <div className="flex flex-col items-center gap-2">
               <p className="text-amber-400">
                 Couldn&apos;t read today&apos;s figures from Growatt.

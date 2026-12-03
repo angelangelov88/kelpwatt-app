@@ -21,7 +21,8 @@ type StatusTileProps = {
   children?: ReactNode;
 };
 
-type BatteryTileProps = { enabled: boolean };
+// withDay: today's chart is shown (which battery read to follow).
+type BatteryTileProps = { enabled: boolean; withDay: boolean };
 
 // isOn: automatic charging is turned on in Settings.
 type AutomationTileProps = { isOn: boolean };
@@ -51,7 +52,12 @@ type FlowLineProps = {
 
 // onHide: hides Power now (its Hide button). focusHide: focus that button
 // when it appears, after Show was pressed.
-type PowerNowProps = { onHide: () => void; focusHide: boolean };
+// withDay: as for BatteryTileProps.
+type PowerNowProps = {
+  onHide: () => void;
+  focusHide: boolean;
+  withDay: boolean;
+};
 
 // One of today's chart lines: a power figure, or the battery %.
 type ChartSeries = keyof PowerFlow | "soc";

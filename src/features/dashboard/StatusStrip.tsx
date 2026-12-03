@@ -9,6 +9,7 @@ import TodayChart from "./TodayChart";
 import HideSectionButton from "./HideSectionButton";
 import ShowSectionButton from "./ShowSectionButton";
 import useDashboardSections from "./useDashboardSections";
+import usePowerNow from "../growatt/usePowerNow";
 import useSettings from "../settings/useSettings";
 import {
   chargePeriodsQueryOptions,
@@ -34,7 +35,7 @@ const describe = (item: Planned) =>
 // Power now, then what happens next, at the top of the dashboard, without
 // opening a card. It only uses data the dashboard loads anyway (and the
 // inverter cards' cache), so it adds no Growatt or Octopus calls besides the
-// battery and power read and today's chart. Tiles for a provider that isn't
+// battery read, which brings power now and today's chart with it. Tiles for a provider that isn't
 // connected are left out. Power now, the tiles and the chart each have a Hide
 // button; a hidden part becomes a Show button at the bottom, and the choice
 // is saved in the settings.
@@ -43,6 +44,13 @@ const StatusStrip = ({ hasGrowatt, hasOctopus, forms }: StatusStripProps) => {
   const { sections, setShown } = useDashboardSections();
   // The part last hidden or shown, so focus moves to its new button.
   const [lastToggled, setLastToggled] = useState<DashboardSection | null>(null);
+  // One timer reads the battery, power now and today's chart (when shown)
+  // together, while Power now or the chart is shown.
+  const withDay = hasGrowatt && sections?.dayChart === true;
+  usePowerNow(
+    hasGrowatt && sections !== undefined && (sections.powerNow || withDay),
+    withDay,
+  );
   const { data: slots } = useQuery({
     ...slotsQueryOptions,
     enabled: hasOctopus,
@@ -86,7 +94,7 @@ const StatusStrip = ({ hasGrowatt, hasOctopus, forms }: StatusStripProps) => {
   };
   const isPowerNowShown = hasGrowatt && sections.powerNow;
   const isPowerNowHidden = hasGrowatt && !sections.powerNow;
-  const isChartShown = hasGrowatt && sections.dayChart;
+  const isChartShown = withDay;
   const isChartHidden = hasGrowatt && !sections.dayChart;
   const isAnyShown = isPowerNowShown || sections.statusTiles || isChartShown;
 
@@ -117,6 +125,7 @@ const StatusStrip = ({ hasGrowatt, hasOctopus, forms }: StatusStripProps) => {
                 handleToggle("powerNow", false);
               }}
               focusHide={lastToggled === "powerNow"}
+              withDay={withDay}
             />
           )}
           {(sections.statusTiles || isChartShown) && (
@@ -141,7 +150,9 @@ const StatusStrip = ({ hasGrowatt, hasOctopus, forms }: StatusStripProps) => {
                       { "--tiles": Math.min(tileCount, 5) } as CSSProperties
                     }
                   >
-                    {hasGrowatt && <BatteryTile enabled={hasGrowatt} />}
+                    {hasGrowatt && (
+                      <BatteryTile enabled={hasGrowatt} withDay={withDay} />
+                    )}
 
                     {showGrowatt && (
                       <AutomationTile isOn={settings.automationEnabled} />
