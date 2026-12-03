@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router";
 import FormAlert from "../../components/FormAlert";
 import Spinner from "../../components/Spinner";
 import useToast from "../../contexts/useToast";
@@ -6,8 +7,11 @@ import type { Provider } from "../../types/Api";
 import CredentialsRow from "./CredentialsRow";
 import useCredentials from "./useCredentials";
 
-// The user's Growatt login and Octopus API key. One form is open at a time.
-const CredentialsCard = () => {
+// The services the app connects to, by what they are to the user: the
+// supplier (Octopus API key) and the battery (Growatt login). One form is open
+// at a time. Outlined when a link opened the page at it (#connections).
+const ConnectionsCard = () => {
+  const { hash } = useLocation();
   const { showToast } = useToast();
   const credentials = useCredentials();
   const [editing, setEditing] = useState<Provider | null>(null);
@@ -21,7 +25,7 @@ const CredentialsCard = () => {
     if (credentials.isPending)
       return (
         <p className="flex items-center gap-2 text-sm text-gray-400">
-          <Spinner /> Loading…
+          <Spinner /> Loading your connections…
         </p>
       );
     if (credentials.isError)
@@ -29,17 +33,17 @@ const CredentialsCard = () => {
     const { growatt, octopus } = credentials.data;
     const rows = [
       {
-        provider: "growatt" as const,
-        saved: growatt && {
-          identifier: growatt.serial,
-          verifiedAt: growatt.verifiedAt,
-        },
-      },
-      {
         provider: "octopus" as const,
         saved: octopus && {
           identifier: octopus.account,
           verifiedAt: octopus.verifiedAt,
+        },
+      },
+      {
+        provider: "growatt" as const,
+        saved: growatt && {
+          identifier: growatt.serial,
+          verifiedAt: growatt.verifiedAt,
         },
       },
     ];
@@ -71,18 +75,20 @@ const CredentialsCard = () => {
 
   return (
     <section
-      aria-labelledby="credentials-heading"
-      className="rounded-2xl bg-gray-900 border border-gray-800 p-6"
+      id="connections"
+      aria-labelledby="connections-heading"
+      className={`scroll-mt-20 rounded-2xl bg-gray-900 border p-6 ${hash === "#connections" ? "border-violet-400" : "border-gray-800"}`}
     >
       <h2
-        id="credentials-heading"
-        className="text-base font-semibold text-strong mb-4"
+        id="connections-heading"
+        tabIndex={-1}
+        className="text-base font-semibold text-strong mb-4 focus:outline-none"
       >
-        Growatt and Octopus
+        Connections
       </h2>
       {renderBody()}
     </section>
   );
 };
 
-export default CredentialsCard;
+export default ConnectionsCard;

@@ -12,7 +12,8 @@ const PrivacyPage = () => (
       This notice explains what personal data Kelpwatt ({SITE}) collects, why,
       who it&apos;s shared with and the rights you have. In short: we collect
       only what the app needs to work, we never sell it or use it for
-      advertising, and you can download or delete it at any time from Settings.
+      advertising, and you can download or delete it at any time from your
+      Account page.
     </p>
 
     <LegalSection title="Who we are">
@@ -254,7 +255,7 @@ const PrivacyPage = () => (
         browser never holds a token or a secret: you stay signed in with cookies
         that scripts can&apos;t read. The database can only be reached by our
         server, and each request can only reach its own user&apos;s data. You
-        can add two-step verification in Settings.
+        can add two-step verification on your Account page.
       </p>
     </LegalSection>
 
@@ -263,13 +264,13 @@ const PrivacyPage = () => (
       <ul className="list-disc pl-5 flex flex-col gap-2">
         <li>
           get a copy of your data: use <em>Download your data</em> in{" "}
-          <Link to="/settings" className="text-violet-400 hover:underline">
-            Settings
+          <Link to="/account" className="text-violet-400 hover:underline">
+            your Account page
           </Link>
           , which also gives it to you in a reusable format;
         </li>
         <li>
-          have it deleted: use <em>Delete account</em> in Settings;
+          have it deleted: use <em>Delete account</em> on your Account page;
         </li>
         <li>have it corrected, for example your email address;</li>
         <li>object to, or ask us to limit, how we use it.</li>

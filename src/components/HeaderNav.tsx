@@ -62,8 +62,8 @@ const HeaderNav = () => {
         <Link to="/activity" className={LINK}>
           Activity
         </Link>
-        <Link to="/settings" className={LINK}>
-          Settings
+        <Link to="/account" className={LINK}>
+          Account
         </Link>
         {logoutButton}
       </div>

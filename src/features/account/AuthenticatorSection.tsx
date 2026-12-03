@@ -8,9 +8,9 @@ import useAuth from "../auth/useAuth";
 import MfaSetup from "./MfaSetup";
 import MfaTurnOff from "./MfaTurnOff";
 
-// Two-step login with an authenticator app: shows whether it's on, and sets
-// it up or turns it off.
-const SecurityCard = () => {
+// Part of the Sign-in card. Two-step login with an authenticator app: shows
+// whether it's on, and sets it up or turns it off.
+const AuthenticatorSection = () => {
   const { me } = useAuth();
   const { showToast } = useToast();
   const [isTurningOff, setIsTurningOff] = useState(false);
@@ -81,17 +81,9 @@ const SecurityCard = () => {
   };
 
   return (
-    <section
-      aria-labelledby="security-heading"
-      className="rounded-2xl bg-gray-900 border border-gray-800 p-6"
-    >
-      <div className="flex items-center gap-3 mb-4">
-        <h2
-          id="security-heading"
-          className="text-base font-semibold text-strong"
-        >
-          Authenticator app
-        </h2>
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-3">
+        <h3 className="text-sm font-semibold text-strong">Authenticator app</h3>
         <span
           className={`rounded-full px-2 py-0.5 text-xs font-medium ${
             isOn
@@ -103,8 +95,8 @@ const SecurityCard = () => {
         </span>
       </div>
       {renderBody()}
-    </section>
+    </div>
   );
 };
 
-export default SecurityCard;
+export default AuthenticatorSection;

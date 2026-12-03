@@ -3,25 +3,18 @@ import useToast from "../../contexts/useToast";
 import useAuth from "../auth/useAuth";
 import PasswordForm from "./PasswordForm";
 
-// The password used to log in with email: change it, or, for Google users,
-// add one. Adding a password keeps Google sign-in working.
-const PasswordCard = () => {
+// Part of the Sign-in card. The password used to log in with email: change
+// it, or, for Google users, add one. Adding a password keeps Google sign-in
+// working.
+const PasswordSection = () => {
   const { me } = useAuth();
   const { showToast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
   const hasPassword = me?.hasPassword ?? false;
 
   return (
-    <section
-      aria-labelledby="password-heading"
-      className="rounded-2xl bg-gray-900 border border-gray-800 p-6"
-    >
-      <h2
-        id="password-heading"
-        className="text-base font-semibold text-strong mb-4"
-      >
-        Password
-      </h2>
+    <div className="flex flex-col gap-3">
+      <h3 className="text-sm font-semibold text-strong">Password</h3>
       {isEditing ? (
         <PasswordForm
           onDone={(message) => {
@@ -49,8 +42,8 @@ const PasswordCard = () => {
           </button>
         </div>
       )}
-    </section>
+    </div>
   );
 };
 
-export default PasswordCard;
+export default PasswordSection;

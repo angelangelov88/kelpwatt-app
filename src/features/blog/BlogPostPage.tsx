@@ -62,7 +62,7 @@ const BlogPostPage = () => {
         </h2>
         <p className="text-sm text-gray-400">
           {isSignedIn
-            ? "Everything in this guide is on your dashboard and in Settings."
+            ? "Everything in this guide is on your dashboard and the Automations page."
             : "Free, and works with just your Growatt account. Add Octopus whenever you like."}
         </p>
         <Link to={isSignedIn ? "/" : "/signup"} className={BUTTON}>

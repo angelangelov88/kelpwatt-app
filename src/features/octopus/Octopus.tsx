@@ -173,7 +173,8 @@ const Octopus = ({ canApply }: OctopusProps) => {
 
       {slotsData && !canApply && (
         <p className="text-xs text-gray-400">
-          Add your Growatt login in Settings to apply these to your inverter.
+          Add your Growatt login on the Account page to apply these to your
+          inverter.
         </p>
       )}
 

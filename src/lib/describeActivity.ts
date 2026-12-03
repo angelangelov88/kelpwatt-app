@@ -220,7 +220,8 @@ const describeAutomaticExport = (details: unknown): ActivityDescription => {
         detail: join([
           at && `Set for ${at}`,
           text(details, "message"),
-          flag(details, "paused") && "Update your saved login in Settings",
+          flag(details, "paused") &&
+            "Update your saved login on the Account page",
         ]),
         failed: true,
       };
@@ -305,7 +306,8 @@ const describeHappyExport = (details: unknown): ActivityDescription => {
           before,
           text(details, "message"),
           flag(details, "retrying") && "Trying again at the next check",
-          flag(details, "paused") && "Update your saved login in Settings",
+          flag(details, "paused") &&
+            "Update your saved login on the Account page",
         ]),
         failed: true,
       };

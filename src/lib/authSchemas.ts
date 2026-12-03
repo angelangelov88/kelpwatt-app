@@ -30,14 +30,14 @@ const currentPassword = z
   .min(1, "Enter your current password")
   .max(72);
 
-// PUT /api/auth/password: a new password, after the reset link or from
-// Settings.
+// PUT /api/auth/password: a new password, after the reset link or from the
+// Account page.
 const newPasswordSchema = z.object({
   password: newPassword,
   currentPassword: currentPassword.optional(),
 });
 
-// Settings' change password form, for users with a password and no MFA.
+// The Account page's change password form, for users with a password and no MFA.
 const changePasswordSchema = z.object({
   currentPassword,
   password: newPassword,

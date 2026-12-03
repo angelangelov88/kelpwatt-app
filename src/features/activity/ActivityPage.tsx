@@ -31,7 +31,10 @@ const ActivityPage = () => {
         <p className="text-sm text-gray-400">
           Important actions on your account from the last 12 months, in UK time.
           If something wasn&apos;t you,{" "}
-          <Link to="/settings" className="text-violet-400 hover:underline">
+          <Link
+            to="/account#sign-in"
+            className="text-violet-400 hover:underline"
+          >
             change your password
           </Link>{" "}
           and{" "}

@@ -32,8 +32,8 @@ const formatDuration = (minutes: number) => {
 const splitTime = (time: string) => [time.slice(0, 2), time.slice(3, 5)];
 
 // One export slot that ends when the battery reaches the chosen level, worked
-// out from the battery % now and the battery details in Automations. The 5-minute
-// check turns it off afterwards.
+// out from the battery % now and the battery details saved on the Account page.
+// The 5-minute check turns it off afterwards.
 const ExportUntilCard = ({
   reader,
   setDischargeMutation,
@@ -121,7 +121,7 @@ const ExportUntilCard = ({
   };
 
   const workOutTip = !hasBattery
-    ? "Add your battery size and max power in Automations first."
+    ? "Add your battery size and max power on the Account page first."
     : isExportBusy
       ? "Wait for the Export times card to finish."
       : null;
@@ -224,7 +224,7 @@ const ExportUntilCard = ({
             <ul>
               <li>
                 <b>Work out times</b> reads your battery % and works out the end
-                time from your battery size and max power in Automations.
+                time from your battery size and max power on the Account page.
                 Nothing changes yet.
               </li>
               <li>
@@ -320,12 +320,12 @@ const ExportUntilCard = ({
 
       {!hasBattery && settings && (
         <p className="mb-4 text-xs text-gray-500">
-          Add your battery size and max power in{" "}
+          Add your battery size and max power on the{" "}
           <Link
-            to="/automations#battery"
+            to="/account#battery"
             className="text-violet-400 hover:underline"
           >
-            Automations
+            Account page
           </Link>{" "}
           to use this.
         </p>
