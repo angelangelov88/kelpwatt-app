@@ -64,6 +64,7 @@
   --flow-charge: #c0707f;
   --flow-import: #ff9f69;
   --flow-export: #60acfc;
+  --flow-soc: #a78bfa;
 }
 
 /* Light: the gray scale mirrored, except the page (gray-50) under white
@@ -121,6 +122,7 @@
   --blue-950: 239 246 255;
 
   --flow-charge: #8d4653;
+  --flow-soc: #7c3aed;
 }
 
 /* Dashboard columns: Octopus and Growatt side by side once the page is about
@@ -144,8 +146,8 @@
   }
 }
 
-/* Status strip: Power now on the left and the tiles beside it; on a phone,
-   Power now under the tiles, no wider than 230px. */
+/* Status strip: Power now on the left, and beside it the tiles with today's
+   chart under them; on a phone, Power now after both, no wider than 230px. */
 .status-layout {
   display: flex;
   flex-wrap: wrap;
@@ -156,8 +158,9 @@
   flex: 0 0 230px;
 }
 
-.status-layout > .status-tiles-group {
+.status-main {
   flex: 1 1 320px;
+  min-width: 0;
 }
 
 @container (max-width: 600px) {
