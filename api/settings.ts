@@ -150,16 +150,17 @@ const handler = async (req: VercelRequest, res: VercelResponse) => {
       );
       return;
     }
-    const { powerNow, statusTiles } = body.data;
+    const { powerNow, statusTiles, dayChart } = body.data;
     res.json(
       await withUser(userId, async (tx) => {
         await tx`
           insert into private.user_settings
-            (user_id, show_power_now, show_status_tiles)
-          values (${userId}, ${powerNow}, ${statusTiles})
+            (user_id, show_power_now, show_status_tiles, show_day_chart)
+          values (${userId}, ${powerNow}, ${statusTiles}, ${dayChart})
           on conflict (user_id) do update set
             show_power_now = excluded.show_power_now,
-            show_status_tiles = excluded.show_status_tiles`;
+            show_status_tiles = excluded.show_status_tiles,
+            show_day_chart = excluded.show_day_chart`;
         return readSettings(tx);
       }),
     );

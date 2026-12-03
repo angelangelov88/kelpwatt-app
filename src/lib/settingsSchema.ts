@@ -157,6 +157,7 @@ const notificationsSchema = z.object({
 const dashboardSchema = z.object({
   powerNow: z.boolean(),
   statusTiles: z.boolean(),
+  dayChart: z.boolean(),
 });
 
 // Until the user saves their own.
