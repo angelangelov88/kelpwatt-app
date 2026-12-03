@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import StatusTile from "./StatusTile";
 import BatteryTile from "./BatteryTile";
 import AutomationTile from "./AutomationTile";
+import PowerNow from "./PowerNow";
 import useSettings from "../settings/useSettings";
 import {
   chargePeriodsQueryOptions,
@@ -25,10 +26,11 @@ const describe = (item: Planned) =>
     .filter(Boolean)
     .join(" · ");
 
-// What happens next, at the top of the dashboard, without opening a card. It
-// only uses data the dashboard loads anyway (and the inverter cards' cache),
-// so it adds no Growatt or Octopus calls besides the battery read. Tiles for
-// a provider that isn't connected are left out.
+// Power now, then what happens next, at the top of the dashboard, without
+// opening a card. It only uses data the dashboard loads anyway (and the
+// inverter cards' cache), so it adds no Growatt or Octopus calls besides the
+// battery and power read. Tiles for a provider that isn't connected are left
+// out.
 const StatusStrip = ({ hasGrowatt, hasOctopus, forms }: StatusStripProps) => {
   const { data: settings } = useSettings();
   const { data: slots } = useQuery({
@@ -87,94 +89,102 @@ const StatusStrip = ({ hasGrowatt, hasOctopus, forms }: StatusStripProps) => {
       <h2 id="status-heading" className="sr-only">
         Now and next
       </h2>
-      <div
-        className="status-tiles"
-        style={{ "--tiles": Math.min(tileCount, 5) } as CSSProperties}
-      >
-        {hasGrowatt && <BatteryTile enabled={hasGrowatt} />}
+      <div className="status-layout">
+        {hasGrowatt && <PowerNow />}
+        <div
+          className="status-tiles"
+          style={{ "--tiles": Math.min(tileCount, 5) } as CSSProperties}
+        >
+          {hasGrowatt && <BatteryTile enabled={hasGrowatt} />}
 
-        {showGrowatt && <AutomationTile isOn={settings.automationEnabled} />}
+          {showGrowatt && <AutomationTile isOn={settings.automationEnabled} />}
 
-        {showGrowatt &&
-          (exporting ? (
+          {showGrowatt &&
+            (exporting ? (
+              <StatusTile
+                label={exporting.isNow ? "Exporting now" : "Next export"}
+                value={
+                  exporting.isNow
+                    ? exporting.stopSOC === null
+                      ? `until ${exporting.end ?? "…"}`
+                      : `until ${String(exporting.stopSOC)}%`
+                    : exporting.time
+                }
+                detail={
+                  exporting.isNow
+                    ? [
+                        exporting.source,
+                        exporting.end && `ends ${exporting.end}`,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : describe(exporting)
+                }
+              />
+            ) : (
+              <StatusTile
+                label="Next export"
+                value={
+                  !dischargePeriods && forms.dischargeReader.isReading
+                    ? "…"
+                    : "None planned"
+                }
+                valueClassName="text-gray-300"
+                detail={
+                  dischargePeriods
+                    ? "No export times set"
+                    : forms.dischargeReader.isReading
+                      ? "Reading your inverter…"
+                      : "Export times not read yet"
+                }
+              />
+            ))}
+
+          {showGrowatt &&
+            (charge ? (
+              <StatusTile
+                label={charge.isNow ? "Charging now" : "Next charge"}
+                value={
+                  charge.isNow ? `until ${charge.end ?? "…"}` : charge.time
+                }
+                detail={describe(charge)}
+              />
+            ) : (
+              <StatusTile
+                label="Next charge"
+                value={
+                  !chargePeriods && forms.chargeReader.isReading
+                    ? "…"
+                    : "None planned"
+                }
+                valueClassName="text-gray-300"
+                detail={
+                  chargePeriods
+                    ? "No charge times set"
+                    : forms.chargeReader.isReading
+                      ? "Reading your inverter…"
+                      : "Charge times not read yet"
+                }
+              />
+            ))}
+
+          {showCar && (
             <StatusTile
-              label={exporting.isNow ? "Exporting now" : "Next export"}
+              label="Car"
               value={
-                exporting.isNow
-                  ? exporting.stopSOC === null
-                    ? `until ${exporting.end ?? "…"}`
-                    : `until ${String(exporting.stopSOC)}%`
-                  : exporting.time
+                car ? (car.isNow ? "Charging" : "Plugged in") : "Not plugged in"
               }
+              valueClassName={car ? "text-strong" : "text-gray-300"}
               detail={
-                exporting.isNow
-                  ? [exporting.source, exporting.end && `ends ${exporting.end}`]
-                      .filter(Boolean)
-                      .join(" · ")
-                  : describe(exporting)
+                car
+                  ? car.isNow
+                    ? `Until ${car.end ?? "…"}`
+                    : `Charging planned ${car.day === "Today" ? "" : `${car.day} `}${car.time}`
+                  : "No charging planned"
               }
             />
-          ) : (
-            <StatusTile
-              label="Next export"
-              value={
-                !dischargePeriods && forms.dischargeReader.isReading
-                  ? "…"
-                  : "None planned"
-              }
-              valueClassName="text-gray-300"
-              detail={
-                dischargePeriods
-                  ? "No export times set"
-                  : forms.dischargeReader.isReading
-                    ? "Reading your inverter…"
-                    : "Export times not read yet"
-              }
-            />
-          ))}
-
-        {showGrowatt &&
-          (charge ? (
-            <StatusTile
-              label={charge.isNow ? "Charging now" : "Next charge"}
-              value={charge.isNow ? `until ${charge.end ?? "…"}` : charge.time}
-              detail={describe(charge)}
-            />
-          ) : (
-            <StatusTile
-              label="Next charge"
-              value={
-                !chargePeriods && forms.chargeReader.isReading
-                  ? "…"
-                  : "None planned"
-              }
-              valueClassName="text-gray-300"
-              detail={
-                chargePeriods
-                  ? "No charge times set"
-                  : forms.chargeReader.isReading
-                    ? "Reading your inverter…"
-                    : "Charge times not read yet"
-              }
-            />
-          ))}
-
-        {showCar && (
-          <StatusTile
-            label="Car"
-            value={
-              car ? (car.isNow ? "Charging" : "Plugged in") : "Not plugged in"
-            }
-            valueClassName={car ? "text-strong" : "text-gray-300"}
-            detail={
-              car
-                ? car.isNow
-                  ? `Until ${car.end ?? "…"}`
-                  : `Charging planned ${car.day === "Today" ? "" : `${car.day} `}${car.time}`
-                : "No charging planned"
-            }
-          />
-        )}
+          )}
+        </div>
       </div>
     </section>
   );
