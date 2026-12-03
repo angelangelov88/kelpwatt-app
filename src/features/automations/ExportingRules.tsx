@@ -17,12 +17,7 @@ const NEEDS_BATTERY =
 
 // The rules that export to the grid, and the presets for the dashboard's
 // Export times card.
-const ExportingRules = ({
-  saved,
-  hasGrowatt,
-  hasOctopus,
-  lastRuns,
-}: RuleGroupProps) => {
+const ExportingRules = ({ saved, hasGrowatt, hasOctopus }: RuleGroupProps) => {
   const hasBattery = saved.batteryKwh !== null && saved.maxDischargeKw !== null;
   const evening = saved.automaticExport;
   const happy = saved.happyHours;
@@ -59,7 +54,6 @@ const ExportingRules = ({
           path: "settings?part=automatic",
           body: { ...evening, enabled: isOn } satisfies AutomaticExport,
         })}
-        lastRun={lastRuns?.["export-evening"]}
         tip={
           <>
             <p>
@@ -86,7 +80,6 @@ const ExportingRules = ({
           path: "settings?part=daily",
           body: { enabled: isOn } satisfies DailyExport,
         })}
-        lastRun={lastRuns?.["export-daily"]}
         tip={
           <p>
             When you turn it on, we keep the export times already on your
@@ -103,7 +96,6 @@ const ExportingRules = ({
           path: "settings?part=happy",
           body: { ...happy, exportEnabled: isOn } satisfies HappyHourSettings,
         })}
-        lastRun={lastRuns?.["happy-export"]}
         tip={
           <>
             <p>

@@ -270,10 +270,6 @@ type RuleId =
   | "export-daily"
   | "happy-export";
 
-// GET /api/automation?view=runs: each rule's latest activity log entry, or
-// null if it hasn't run.
-type LastRuns = Record<RuleId, ActivityEntry | null>;
-
 // How a signed_in entry in the activity log logged in.
 type SignInMethod = "password" | "google" | "email_link";
 
@@ -332,7 +328,6 @@ export type {
   ActivityEntry,
   ActivityPage,
   RuleId,
-  LastRuns,
   SignInMethod,
   DeleteAccountBody,
 };

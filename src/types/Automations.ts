@@ -1,12 +1,5 @@
 import type { ReactNode } from "react";
-import type {
-  ActivityEntry,
-  ExportPreset,
-  LastRuns,
-  Preset,
-  RuleId,
-  Settings,
-} from "./Api";
+import type { ExportPreset, Preset, RuleId, Settings } from "./Api";
 import type { FieldErrors } from "./Common";
 
 // A PUT to /api/settings that turns a rule on or off: the path with its
@@ -16,15 +9,13 @@ type RuleRequest = { path: string; body: unknown };
 // One rule that runs by itself. when: one line on when it runs, with the
 // saved times and levels. blocker: why it can't be turned on yet, shown in
 // place of when (it can still be turned off). request: the save that turns it
-// on or off. lastRun: undefined while loading. children: its Edit form, if it
-// has one.
+// on or off. children: its Edit form, if it has one.
 type RuleCardProps = {
   id: RuleId;
   when: string;
   blocker: string | null;
   isOn: boolean;
   request: (isOn: boolean) => RuleRequest;
-  lastRun: ActivityEntry | null | undefined;
   tip?: ReactNode;
   children?: ReactNode;
 };
@@ -38,8 +29,6 @@ type RuleSwitchProps = {
   onToggle: () => void;
 };
 
-type LastRunProps = { entry: ActivityEntry | null | undefined };
-
 // A card of saved values that rules use, without a switch.
 type SettingCardProps = {
   id: string;
@@ -49,13 +38,11 @@ type SettingCardProps = {
   children: ReactNode;
 };
 
-// One group of rules on the page. lastRuns: undefined while loading or if it
-// failed.
+// One group of rules on the page.
 type RuleGroupProps = {
   saved: Settings;
   hasGrowatt: boolean;
   hasOctopus: boolean;
-  lastRuns: LastRuns | undefined;
 };
 
 // One of the 5% dropdowns. error: shown under it, and read out with it.
@@ -110,7 +97,6 @@ export type {
   RuleRequest,
   RuleCardProps,
   RuleSwitchProps,
-  LastRunProps,
   SettingCardProps,
   RuleGroupProps,
   PercentSelectProps,

@@ -8,12 +8,7 @@ import RuleCard from "./RuleCard";
 const NEEDS_BOTH = "Add your Growatt and Octopus details in Settings first.";
 
 // The rules that charge the battery from the grid.
-const ChargingRules = ({
-  saved,
-  hasGrowatt,
-  hasOctopus,
-  lastRuns,
-}: RuleGroupProps) => {
+const ChargingRules = ({ saved, hasGrowatt, hasOctopus }: RuleGroupProps) => {
   const hasBoth = hasGrowatt && hasOctopus;
   const happy = saved.happyHours;
 
@@ -41,7 +36,6 @@ const ChargingRules = ({
             automationEnabled: isOn,
           } satisfies ChargeSettings,
         })}
-        lastRun={lastRuns?.["octopus-slots"]}
         tip={
           <>
             <p>
@@ -81,7 +75,6 @@ const ChargingRules = ({
             exportEnabled: isOn && happy.exportEnabled,
           } satisfies HappyHourSettings,
         })}
-        lastRun={lastRuns?.["happy-charge"]}
         tip={
           <>
             <p>

@@ -9,11 +9,9 @@ import { RULE_TITLES } from "../../lib/automationRules";
 import type { Settings } from "../../types/Api";
 import type { RuleCardProps } from "../../types/Automations";
 import { SETTINGS_KEY } from "../settings/useSettings";
-import LastRun from "./LastRun";
 import RuleSwitch from "./RuleSwitch";
 
-// A rule that runs by itself: its switch, when it runs, its last result and
-// its Edit form. The switch saves straight away, keeping the saved times and
+// A rule that runs by itself: its switch, when it runs and its Edit form. The switch saves straight away, keeping the saved times and
 // levels, so unsaved edits in the form stay unsaved. Outlined when a link
 // opened the page at it (#id).
 const RuleCard = ({
@@ -22,7 +20,6 @@ const RuleCard = ({
   blocker,
   isOn,
   request,
-  lastRun,
   tip,
   children,
 }: RuleCardProps) => {
@@ -72,7 +69,6 @@ const RuleCard = ({
           <p id={`${id}-when`} className="text-sm text-gray-400">
             {blocker ?? when}
           </p>
-          <LastRun entry={lastRun} />
         </div>
         <RuleSwitch
           isOn={isOn}

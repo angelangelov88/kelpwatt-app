@@ -9,14 +9,12 @@ import CarRuleBanner from "./CarRuleBanner";
 import ChargingRules from "./ChargingRules";
 import ExportingRules from "./ExportingRules";
 import SettingCard from "./SettingCard";
-import useLastRuns from "./useLastRuns";
 
 // Every rule that runs by itself, grouped by what it does, with the battery
 // details the exports work from.
 const AutomationsPage = () => {
   const { me } = useAuth();
   const settings = useSettings();
-  const lastRuns = useLastRuns();
   const { hash } = useLocation();
   const hasGrowatt = me?.hasGrowatt ?? false;
   const hasOctopus = me?.hasOctopus ?? false;
@@ -43,7 +41,6 @@ const AutomationsPage = () => {
       saved: settings.data,
       hasGrowatt,
       hasOctopus,
-      lastRuns: lastRuns.data,
     };
     return (
       <>
@@ -99,12 +96,6 @@ const AutomationsPage = () => {
         </p>
       </div>
       {hasOctopus && <CarRuleBanner />}
-      {lastRuns.isError && (
-        <p role="status" className="text-xs text-amber-400">
-          Couldn&apos;t load the rules&apos; last results. They&apos;re still in
-          Activity.
-        </p>
-      )}
       {renderRules()}
     </main>
   );
