@@ -25,6 +25,11 @@ const MIN_REQUEST_MS = 2_000;
 // less time left than this, so it isn't stopped halfway with slots 1–3 changed
 // and 4–6 not.
 const WRITE_NEEDS_MS = 20_000;
+// Sent with every write, as Growatt's own settings dialog does (0 unless the
+// inverter uses Austria's grid rules). Without it, Growatt seems to send the
+// change to the inverter but not record it in its copy of the settings, so
+// ShinePhone and its web site go on showing the old ones.
+const MIX_DEVICE_TYPE = "0";
 // Pages of a plant's device list to look through for an inverter.
 const MAX_DEVICE_PAGES = 5;
 
@@ -640,6 +645,7 @@ const createGrowattClient = ({
         if (timeLeft() < WRITE_NEEDS_MS) throw new GrowattDeadlineError();
         await request("/tcpSet.do", {
           action: "mixSet",
+          deviceType: MIX_DEVICE_TYPE,
           serialNum: serial,
           type: "mix_ac_charge_time_period",
           param1: powerRate,
@@ -665,6 +671,7 @@ const createGrowattClient = ({
         await writeDelay();
         await request("/tcpSet.do", {
           action: "mixSet",
+          deviceType: MIX_DEVICE_TYPE,
           serialNum: serial,
           type: "mix_ac_charge_time_multi_1",
           ...slotParams46(p4, p5, p6),
@@ -687,6 +694,7 @@ const createGrowattClient = ({
         if (timeLeft() < WRITE_NEEDS_MS) throw new GrowattDeadlineError();
         await request("/tcpSet.do", {
           action: "mixSet",
+          deviceType: MIX_DEVICE_TYPE,
           serialNum: serial,
           type: "mix_ac_discharge_time_period",
           param1: powerRate,
@@ -711,6 +719,7 @@ const createGrowattClient = ({
         await writeDelay();
         await request("/tcpSet.do", {
           action: "mixSet",
+          deviceType: MIX_DEVICE_TYPE,
           serialNum: serial,
           type: "mix_ac_discharge_time_multi_1",
           ...slotParams46(p4, p5, p6),
