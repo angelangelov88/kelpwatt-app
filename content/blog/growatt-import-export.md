@@ -6,9 +6,9 @@ date: 2026-10-12
 
 Changing charge and export times in the ShinePhone app or on Growatt's website takes a lot of taps, and the export times disappear every night. [Kelpwatt](https://kelpwatt.angelov.uk), a free web app, puts both on one dashboard, and works with just your Growatt account. You don't need Octopus for anything in this guide.
 
-## Charge battery (Battery First)
+## Charge times (Battery First)
 
-The **Charge battery** card on Kelpwatt's dashboard shows when your battery charges from the grid. Use it for cheap-rate hours.
+The **Charge times** card on Kelpwatt's dashboard shows when your battery charges from the grid. Use it for cheap-rate hours.
 
 1. Press **Load** to read what's on your inverter now.
 2. Change what you need:
@@ -21,7 +21,7 @@ Nothing changes on your inverter until you press **Apply charge times**. Kelpwat
 
 ### Apply my settings
 
-Save your usual charge power, stop level and (optionally) a nightly window under **Settings → Battery charging settings**. Then **Apply my settings** fills them in with one press:
+Save your usual charge power, stop level and (optionally) a nightly window on the **Automations** page, in the **Charge in Octopus slots** card. You don't need Octopus for this part. Then **Apply my settings** fills them in with one press:
 
 - **With your own window:** it fills in your times, power and stop level.
 - **Without a window:** it sets your power and stop level, and keeps the times on your inverter.
@@ -30,9 +30,9 @@ Check the result, then press **Apply charge times**.
 
 If you use [automatic charging with Intelligent Octopus](https://kelpwatt.angelov.uk/blog/ev-intelligent-octopus), Kelpwatt sets these times for you, and this card only shows them.
 
-## Export to grid (Grid First)
+## Export times (Grid First)
 
-The **Export to grid** card shows when your battery powers your home and sends what's left to the grid. Use it when exporting pays well.
+The **Export times** card shows when your battery powers your home and sends what's left to the grid. Use it when exporting pays well.
 
 1. Press **Load**.
 2. Pick a **Discharge rate %** (how fast the battery sends power out) and a **Stop at battery %** (where it stops).
@@ -48,13 +48,13 @@ The two preset buttons fill in the card with a saved time, power and stop level.
 - **High Export:** 18:00–19:00, 95%, stop at 20%.
 - **Low Export:** 20:00–22:15, 60%, stop at 15%.
 
-Rename and change them under **Settings → Export to grid presets**. A preset only fills in the card: press **Apply export times** to send it to your inverter.
+Rename and change them with **Edit presets** next to the buttons, which opens **Automations → Export presets**. A preset only fills in the card: press **Apply export times** to send it to your inverter.
 
 ## Keep your export times every day
 
 Growatt clears your inverter's export times every night at **23:30**. If you export at the same times every day, you'd have to set them again every day.
 
-Turn on **Settings → Export to grid settings → Export every day** instead. A few minutes after 23:30, Kelpwatt puts back the export times you last applied on the dashboard.
+Turn on **Export every day** on the **Automations** page instead. A few minutes after 23:30, Kelpwatt puts back the export times you last applied on the dashboard.
 
 - When you turn it on, it keeps the export times already on your inverter.
 - An export time that runs across 23:30 pauses for about 5 minutes while they're put back.
@@ -63,7 +63,7 @@ Turn on **Settings → Export to grid settings → Export every day** instead. A
 
 An export slot set by time alone has a problem. If the battery runs down before the slot ends, the inverter stays in Grid First and your home runs from the grid for the rest of it.
 
-The **Export to grid until battery %** card works out an end time from your battery level instead. It can run automatically every evening too. See [Export to the grid until your battery reaches a set level](https://kelpwatt.angelov.uk/blog/export-until-battery).
+The **Export until battery %** card works out an end time from your battery level instead. It can run automatically every evening too. See [Export to the grid until your battery reaches a set level](https://kelpwatt.angelov.uk/blog/export-until-battery).
 
 ## Check what happened
 

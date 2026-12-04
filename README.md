@@ -10,14 +10,16 @@ Live at **https://kelpwatt.angelov.uk**. The beta takes up to 50 users; each con
 
 **Kelpwatt** sits between the two services the app joins. Kelp is a seaweed that grows very fast, a nod to the sea (Octopus) and to growing (Growatt). Watt is the unit of power, and the end of Growatt's name. The name deliberately avoids using either company's name, because the app isn't made or endorsed by them.
 
-The logo shows energy flowing into a battery (the violet arrow) and back out to the home or grid (the emerald arrow), like the app's Battery First and Grid First settings. The name uses the same two colours: "Kelp" in emerald, "watt" in violet.
+The logo shows energy flowing into a battery (the violet arrow) and back out to the home or grid (the emerald arrow), like the inverter's Battery First and Grid First modes (the app's Charge times and Export times). The name uses the same two colours: "Kelp" in emerald, "watt" in violet.
 
 ## Features
 
 - **Sign in** with Google, or email and password (email confirmation, password reset, optional authenticator-app MFA).
 - **Dashboard:**
-  - **Charge battery** and **Export to grid**: the inverter's Battery First (charge) and Grid First (discharge) slots, editable
-  - two Export to grid preset buttons (by default High Export, 18:00–19:00, and Low Export, 20:00–22:15)
+  - a status strip at the top: **Power now** (solar, home, battery and grid power), status tiles (home battery, next charge, next export, car, automatic charging) and a chart of today's power from midnight, each with Hide
+  - two columns, side by side from about 900px wide and stacked below that: Octopus (dispatch slots, saving sessions, happy hours) and Growatt (the inverter)
+  - **Charge times** and **Export times**: the inverter's Battery First (charge) and Grid First (discharge) slots, editable
+  - two Export times preset buttons (by default High Export, 18:00–19:00, and Low Export, 20:00–22:15)
   - **Export until battery %**: reads the battery % and sets one export slot, from now until the battery reaches the chosen level (aiming 2% above it), worked out from the battery details on the Account page. The 5-minute check turns it off once it ends
   - Octopus's planned dispatches, with an Apply button that turns them into a charge plan (or, with automatic charging on, Sync now and when it last ran)
   - saving sessions, with Join
@@ -25,10 +27,10 @@ The logo shows energy flowing into a battery (the violet arrow) and back out to 
 - **Automations** (`/automations`): every rule that runs by itself, each with its switch, when it runs and its form
   - automatic charging (Charge in Octopus slots)
   - battery charging settings: an optional charge window (by default 23:30–05:30), power rate and stop SOC, and optionally a different power rate for Octopus slots outside the window
-  - Export to grid settings: an Export every day switch. Growatt clears the export times every night at 23:30; with it on, the 5-minute check puts back the ones last applied on the dashboard a few minutes later
-  - the Export to grid presets: each one's name, times, discharge power and stop SOC
-  - Automatic export: Export until battery % every evening at a chosen time, with its discharge rate, stop level and the minimum battery level to run at. Needs Growatt and the battery details. With Octopus, skipped while the car is plugged in (Intelligent Octopus has charging planned), and stopped early if it's plugged in while exporting (the dashboard's own Export until battery % isn't); without it there's no car check. Also skipped if the battery is below that minimum, or if the export would last under 5 minutes; every run and skip shows in Activity
-  - Happy hours (needs automatic charging, Growatt and Octopus): charge during each booked happy hour at its own charge rate and level (its times go on the inverter 30 minutes before it starts and come off when it ends), and optionally export before it. The export works out what the happy hour can charge back (charge rate x max discharge kW x hours, counting 90%, as a % of the battery), exports down to that (never below its stop level) and ends the minute the happy hour starts. Back-to-back happy hours count as one. Skipped like Automatic export (car plugged in, battery below the minimum, under 5 minutes, an Export until battery % already running). The user's own export times are put back afterwards, without any during the happy hour. If the happy hour is cancelled or moved, or the car is plugged in, while it's exporting, the next check stops the export early and puts them back. If only part of it is cancelled (one of two back-to-back bookings), the export's stop level is raised to what the rest can charge back. Needs the battery details
+  - Export every day: Growatt clears the export times every night at 23:30; with it on, the 5-minute check puts back the ones last applied on the dashboard a few minutes later
+  - Export presets: each one's name, times, discharge power and stop SOC
+  - Export every evening: Export until battery % every evening at a chosen time, with its discharge rate, stop level and the minimum battery level to run at. Needs Growatt and the battery details. With Octopus, skipped while the car is plugged in (Intelligent Octopus has charging planned), and stopped early if it's plugged in while exporting (the dashboard's own Export until battery % isn't); without it there's no car check. Also skipped if the battery is below that minimum, or if the export would last under 5 minutes; every run and skip shows in Activity
+  - Charge during happy hours and Export before happy hours (need Charge in Octopus slots, Growatt and Octopus): charge during each booked happy hour at its own charge rate and level (its times go on the inverter 30 minutes before it starts and come off when it ends), and optionally export before it. The export works out what the happy hour can charge back (charge rate x max discharge kW x hours, counting 90%, as a % of the battery), exports down to that (never below its stop level) and ends the minute the happy hour starts. Back-to-back happy hours count as one. Skipped like Export every evening (car plugged in, battery below the minimum, under 5 minutes, an Export until battery % already running). The user's own export times are put back afterwards, without any during the happy hour. If the happy hour is cancelled or moved, or the car is plugged in, while it's exporting, the next check stops the export early and puts them back. If only part of it is cancelled (one of two back-to-back bookings), the export's stop level is raised to what the rest can charge back. Needs the battery details
 - **Account** (`/account`; `/settings` redirects here):
   - Connections: the supplier (Octopus) and battery (Growatt) details, checked before saving, write-only
   - your battery: its size and max discharge power, for the exports and Export until battery % (Growatt doesn't give them)
@@ -86,7 +88,7 @@ api/                    Vercel functions (10 of the Hobby plan's 12)
   _handlers/            the handlers behind the [action] routes (not routed)
   _lib/                 session, CSRF, rate limits, crypto, database, audit log…
 src/
-  features/             auth, dashboard, growatt, octopus, settings, activity, about, legal, blog
+  features/             auth, dashboard, growatt, octopus, automations, account, settings, activity, about, legal, blog
   components/           shared UI
   lib/                  React-free code shared with the server (Growatt/Octopus clients, charge planner, schemas)
   types/                all TypeScript types
@@ -310,7 +312,7 @@ Supabase's `pg_cron` runs `private.schedule_automation()` every 5 minutes. It se
 
 A "busy" mark (90 seconds) stops two checks for the same user running at once. If Growatt or Octopus refuses the saved login, the user's checks pause until they save new details or press Sync now, so a wrong password isn't retried 288 times a day. Changes to the inverter are written to the audit log, and failures only when they start and stop.
 
-**Sync now** on the dashboard (`POST /api/automation`) runs the same check straight away and always reads the inverter. A manual change to Battery First, or saving settings or details, makes the next check read the inverter too.
+**Sync now** on the dashboard (`POST /api/automation`) runs the same check straight away and always reads the inverter. A manual change to the charge times (Battery First), or saving settings or details, makes the next check read the inverter too.
 
 A second job, `housekeeping`, runs daily at 03:17 UTC. It deletes audit log entries older than 12 months and `pg_cron`'s own run history older than 7 days.
 

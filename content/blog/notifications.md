@@ -13,9 +13,9 @@ Now Kelpwatt can tell you. Turn on notifications and your phone or computer show
 You choose which kinds you want. All are ticked to start with.
 
 - **Problems:** automatic charging needs you to update your saved Growatt login, or hasn't worked for 30 minutes, and then when it works again. Growatt or Octopus not answering one check usually sorts itself out by the next one, 5 minutes later, so that isn't worth waking you for. Also: Automatic export didn't run, or Kelpwatt couldn't turn off or put back your export times. These are only sent for things Kelpwatt did on its own: if a button you just pressed fails, you'll already see it on screen.
-- **Morning charging summary:** one message after 07:00 saying how last night went, for example _"Battery at 90% · your 23:30–05:30 window · plus Octopus slots 01:00–02:30"_. It also says if any checks failed overnight, but only calls it a problem if automatic charging still isn't working. You only get this with **Automatic charging** on.
+- **Morning charging summary:** one message after 07:00 saying how last night went, for example _"Battery at 90% · your 23:30–05:30 window · plus Octopus slots 01:00–02:30"_. It also says if any checks failed overnight, but only calls it a problem if automatic charging still isn't working. You only get this with **Charge in Octopus slots** on.
 - **Automatic export:** whether tonight's export started, with its times and battery levels, or why it was skipped (your car was plugged in, the battery was too low, and so on).
-- **Exports finished:** when an **Export until battery %** ends, whether you started it yourself or Automatic export did.
+- **Exports finished:** when an **Export until battery %** ends, whether you started it yourself or Export every evening did.
 - **Security:** logins, password and two-step login changes, saved or removed Growatt and Octopus details, and data downloads. These are sent even when you did it yourself, so you'd notice straight away if it wasn't you.
 
 Kelpwatt deliberately doesn't notify you each time automatic charging adds a slot to your inverter. On a night with the car plugged in that can happen several times, so the morning summary covers it in one message.
@@ -23,7 +23,7 @@ Kelpwatt deliberately doesn't notify you each time automatic charging adds a slo
 ## Turn it on
 
 1. Open Kelpwatt on the phone or computer you want notifications on. On a phone, [install it as an app first](https://kelpwatt.angelov.uk/blog/install-app): notifications then show with Kelpwatt's name and icon, and on an iPhone they only work that way.
-2. Go to **Settings → Notifications**.
+2. Go to **Account → Notifications**.
 3. Turn on **Notifications on this device**, and press **Allow** when your browser or phone asks.
 4. Under **Notify me about**, untick anything you don't want.
 
@@ -33,7 +33,7 @@ Logging out turns notifications off on that device, so a shared computer doesn't
 
 ### If it says notifications are blocked
 
-You (or your browser) said no to notifications for Kelpwatt earlier. Allow them in your browser's site settings for kelpwatt.angelov.uk, or on Android in **Settings → Apps → Kelpwatt → Notifications**, then come back to **Settings → Notifications**.
+You (or your browser) said no to notifications for Kelpwatt earlier. Allow them in your browser's site settings for kelpwatt.angelov.uk, or on Android in **Settings → Apps → Kelpwatt → Notifications**, then come back to **Account → Notifications**.
 
 ### If nothing arrives
 

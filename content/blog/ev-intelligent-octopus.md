@@ -12,7 +12,7 @@ If you have an electric car, a Growatt home battery and Intelligent Octopus Go, 
 
 When you plug in, Intelligent Octopus plans **dispatch slots**: extra cheap-rate times for charging your car, on top of the usual overnight window. Those slots change. One evening they can move several times between 7pm and 10pm, sometimes just minutes before they're due to start.
 
-Your Growatt inverter knows nothing about them. Unless its **Battery First** charge times match each slot, the battery powers the house, and the car, from what it stored. Keeping up by hand means switching between the Octopus and Growatt apps every time a slot moves.
+Your Growatt inverter knows nothing about them. Unless its charge times (**Battery First**, in the Growatt app) match each slot, the battery powers the house, and the car, from what it stored. Keeping up by hand means switching between the Octopus and Growatt apps every time a slot moves.
 
 ## What Kelpwatt does
 
@@ -28,15 +28,15 @@ You plug the car in whenever it suits you and let Octopus choose the times.
 
 You'll need a Kelpwatt account with your Growatt login and your Octopus API key saved. [Getting started](https://kelpwatt.angelov.uk/blog/getting-started) walks through it.
 
-1. In Kelpwatt, open **Settings → Battery charging settings**. These are your default charging settings: Kelpwatt uses them for your nightly window and for every Octopus slot.
+1. In Kelpwatt, open **Automations** and find **Charge in Octopus slots**. The settings under its switch are your default charging settings: Kelpwatt uses them for your nightly window and for every Octopus slot.
 2. Tick **Charge in my own window**. The **Charge from** and **Until** times only appear once it's ticked. Set them to your cheap night rate: 23:30–05:30 on Intelligent Octopus Go. (You can leave it unticked to charge only in Octopus's slots. See below.)
 3. Choose:
    - **Charge power:** how much of the inverter's power to charge from the grid with. We recommend 60%: it's easier on your battery, and usually still fills it overnight.
    - **Stop at battery:** the level where grid charging stops. We recommend 90%.
 4. Press **Save battery charging settings**. The button appears once you've changed something.
-5. In **Settings → Automatic charging**, turn on **Apply my Octopus slots to the inverter**.
+5. Turn on the **Charge in Octopus slots** switch at the top of the card.
 
-That's it. Within 5 minutes, the Octopus card on Kelpwatt's dashboard shows when it last checked and the charge times now on your inverter.
+That's it. Within 5 minutes, the **Dispatch slots** card on Kelpwatt's dashboard shows when it last checked and the charge times now on your inverter.
 
 ## Your own window, or Octopus's slots only
 
@@ -57,14 +57,14 @@ If Octopus plans more slots than there's room for, the soonest ones are kept.
 
 ## Not ready for automatic?
 
-You can do the same by hand. The dashboard's **Octopus Dispatch Slots** card lists the slots Octopus has planned and shows what it will apply. Press the green **Apply Slots to Growatt** button to write them, together with your own window if you use one.
+You can do the same by hand. The **Dispatch slots** card on the dashboard lists the slots Octopus has planned and shows what it will apply. Press the green **Apply Slots to Growatt** button to write them, together with your own window if you use one.
 
-With automatic charging on, that button becomes **Sync now**, which checks straight away. That's handy just after you plug the car in.
+With Charge in Octopus slots on, that button becomes **Sync now**, which checks straight away. That's handy just after you plug the car in.
 
 ## When something goes wrong
 
-- If a check fails (for example, Growatt doesn't answer), the Octopus Dispatch Slots card on Dashboard says so and it tries again at the next check.
-- If Growatt refuses your saved login, for example because you changed your Growatt password, automatic charging pauses so your Growatt account doesn't get locked. Update the login under **Settings → Growatt and Octopus** and it carries on.
+- If a check fails (for example, Growatt doesn't answer), the **Dispatch slots** card on the dashboard says so and it tries again at the next check.
+- If Growatt refuses your saved login, for example because you changed your Growatt password, automatic charging pauses so your Growatt account doesn't get locked. Replace the login under **Account → Connections** and it carries on.
 - The **Activity** page lists every change Kelpwatt made to your inverter, and every check that failed.
 
 ## Saving sessions too

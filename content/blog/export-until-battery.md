@@ -6,11 +6,11 @@ date: 2026-10-12
 
 Exporting from a Growatt battery by time has a catch. Set the slot too short and you leave paid-for energy in the battery. Set it too long and the battery hits its stop level early. The inverter then stays in Grid First, and your home runs from the grid for the rest of the slot.
 
-[Kelpwatt](https://kelpwatt.angelov.uk) is a free web app for Growatt home batteries. Its **Export to grid until battery %** works the other way round: you pick the level to stop at, and it works out when the battery gets there.
+[Kelpwatt](https://kelpwatt.angelov.uk) is a free web app for Growatt home batteries. Its **Export until battery %** card works the other way round: you pick the level to stop at, and it works out when the battery gets there.
 
 ## Before you start
 
-Kelpwatt needs two numbers that Growatt doesn't share. Add them under Kelpwatt's **Settings → Your battery**:
+Kelpwatt needs two numbers that Growatt doesn't share. Add them under Kelpwatt's **Account → Battery size and power**:
 
 - **Battery size (kWh):** the usable capacity. If you have more than one battery, add them up.
 - **Max discharge power (kW):** export at a 100% rate and read the battery discharge power in the Growatt app.
@@ -19,7 +19,7 @@ Kelpwatt needs two numbers that Growatt doesn't share. Add them under Kelpwatt's
 
 ## Export once, now
 
-On Kelpwatt's dashboard, in the **Export to grid until battery %** card:
+On Kelpwatt's dashboard, in the **Export until battery %** card:
 
 1. Pick a **Discharge rate %** and a **Stop at battery %**.
 2. Press **Work out times**. Kelpwatt reads your battery level and shows the plan, for example: _Battery 86% → 20% at 95% discharge rate. Export 21:00–22:14 (1 h 14 min)._ Nothing has changed yet.
@@ -43,11 +43,11 @@ It aims 2% above your stop level and rounds down. Your battery details are estim
 
 ## Do it automatically every evening
 
-If you export most evenings, turn on **Settings → Automatic export**. Every evening at your chosen time it does what **Work out times** and **Confirm** do: reads your battery level, works out the end time and sets the export.
+If you export most evenings, turn on **Export every evening** on the **Automations** page. Every evening at your chosen time it does what **Work out times** and **Confirm** do: reads your battery level, works out the end time and sets the export.
 
 Choose:
 
-- **Start time:** UK time, up to 23:00. It starts within 5 minutes of this.
+- **Start at:** UK time, up to 23:00. It starts within 5 minutes of this.
 - **Discharge rate** and **Stop at battery.**
 - **Only run if battery is at least:** a minimum level, which must be above your stop level. On a dull day with a half-empty battery, it doesn't export at all.
 
@@ -55,7 +55,7 @@ Then press **Save automatic export** and turn the switch on.
 
 ### When it skips an evening
 
-Automatic export doesn't run that evening if:
+Export every evening doesn't run that evening if:
 
 - the battery is below your minimum,
 - the export would last less than 5 minutes,

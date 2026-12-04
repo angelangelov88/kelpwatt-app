@@ -19,7 +19,9 @@ const toAppPath = (href: string) => {
 
 // Our classes for each tag, in place of a typography plugin. Links to our own
 // pages stay in the app, even on localhost or a preview; others open in a new
-// tab.
+// tab. Pictures load from this site, so the content security policy allows
+// them; a picture from another site is left out. A tall one (a phone
+// screenshot) is kept within the screen's height and centred.
 const COMPONENTS: Components = {
   h2: ({ children }) => (
     <h2 className="mt-4 text-lg font-semibold text-strong">{children}</h2>
@@ -45,6 +47,34 @@ const COMPONENTS: Components = {
       {children}
     </code>
   ),
+  // Pictures on consecutive lines, with no blank line between them, are one
+  // paragraph: shown side by side from the sm breakpoint, up to three.
+  p: ({ node, children }) => {
+    const items = (node?.children ?? []).filter(
+      (child) => !(child.type === "text" && child.value.trim() === ""),
+    );
+    const isPictureRow =
+      items.length > 1 &&
+      items.every(
+        (child) => child.type === "element" && child.tagName === "img",
+      );
+    return isPictureRow ? (
+      <div className="grid items-start gap-4 sm:grid-cols-3">{children}</div>
+    ) : (
+      <p>{children}</p>
+    );
+  },
+  img: ({ src, alt = "" }) => {
+    const path = typeof src === "string" ? toAppPath(src) : null;
+    return path === null ? null : (
+      <img
+        src={path}
+        alt={alt}
+        loading="lazy"
+        className="mx-auto max-h-[80vh] w-auto max-w-full rounded-xl border border-gray-800"
+      />
+    );
+  },
   a: ({ href = "", children }) => {
     const path = toAppPath(href);
     return path === null ? (
