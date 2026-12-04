@@ -31,6 +31,7 @@ import { GrowattDeadlineError } from "../../src/lib/growattApi";
 import {
   OctopusError,
   fetchPlannedDispatches,
+  hasSmartDevice,
   obtainToken,
 } from "../../src/lib/octopusApi";
 import type { Settings } from "../../src/types/Api";
@@ -155,6 +156,11 @@ const octopusCalls = (apiKey: string, account: string): OctopusCalls => {
       try {
         return await fetchPlannedDispatches(t, account);
       } catch (err) {
+        // An account with no car or charger on Intelligent Octopus (Agile,
+        // Flux, plain Go) may get an error here rather than no slots. It has
+        // none, so the exports, happy hours and charging carry on. If Octopus
+        // won't say, hasSmartDevice assumes a device and this still fails.
+        if (!(await hasSmartDevice(t, account))) return [];
         throw new AutomationError("octopus_failed", octopusMessage(err));
       }
     }),

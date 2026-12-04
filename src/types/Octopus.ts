@@ -205,7 +205,12 @@ type OctopusColumnProps = {
 };
 
 // onChecked runs after each check, e.g. to refresh the slots shown.
-type CheckNowProps = { onChecked: () => void };
+// showStatus: false while the Dispatch slots card shows its loading state
+// in the status line's place.
+type CheckNowProps = { onChecked: () => void; showStatus: boolean };
+
+// withStatus: automatic charging is on, so the status lines are covered too.
+type SlotsLoadingProps = { withStatus: boolean };
 
 // undefined while loading.
 type AutomationStatusLineProps = {
@@ -244,6 +249,7 @@ export type {
   OctopusProps,
   OctopusColumnProps,
   CheckNowProps,
+  SlotsLoadingProps,
   AutomationStatusLineProps,
   SectionHeadingProps,
 };

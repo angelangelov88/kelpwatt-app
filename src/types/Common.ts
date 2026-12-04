@@ -7,6 +7,9 @@ import type { RuleId } from "./Api";
 
 type SpinnerProps = { className?: string };
 
+// label: what's loading, e.g. "Loading your dashboard…".
+type PageLoadingProps = { label: string };
+
 type AppLogoProps = { className?: string };
 
 type NotReadYetProps = {
@@ -96,6 +99,7 @@ type RuleFooterProps = { rules: RuleId[] };
 
 export type {
   SpinnerProps,
+  PageLoadingProps,
   AppLogoProps,
   NotReadYetProps,
   FieldErrors,

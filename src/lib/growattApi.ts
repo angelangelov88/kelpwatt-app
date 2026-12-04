@@ -120,7 +120,10 @@ const createGrowattClient = ({
   ): Promise<GrowattResponse> => {
     const headers: Record<string, string> = {};
     if (body) headers["Content-Type"] = "application/x-www-form-urlencoded";
-    if (sessionCookie) headers.Cookie = sessionCookie;
+    // The session this request went out with, so that of two requests made
+    // at once that both find it expired, only the first logs in again.
+    const usedCookie = sessionCookie;
+    if (usedCookie) headers.Cookie = usedCookie;
 
     const left = timeLeft();
     if (left < MIN_REQUEST_MS) throw new GrowattDeadlineError();
@@ -166,8 +169,10 @@ const createGrowattClient = ({
       (msg.includes("login") || msg.includes("session"));
 
     if (!isRetry && isAuthError) {
-      sessionCookie = "";
-      loginPromise = null;
+      if (sessionCookie === usedCookie) {
+        sessionCookie = "";
+        loginPromise = null;
+      }
       await ensureLoggedIn();
       return request(path, body, true);
     }
@@ -385,16 +390,16 @@ const createGrowattClient = ({
   ): Promise<DayChart | null> => {
     const date = ukToday();
     const form = { date, plantId, mixSn: serial };
-    const day = (await request(
-      "/panel/mix/getMIXEnergyDayChart",
-      form,
-    )) as GrowattResponse & { obj?: { charts?: Record<string, unknown> } };
+    // Both at once, as Growatt's own dashboard asks for them.
+    const [day, battery] = (await Promise.all([
+      request("/panel/mix/getMIXEnergyDayChart", form),
+      request("/panel/mix/getMIXBatChart", form),
+    ])) as [
+      GrowattResponse & { obj?: { charts?: Record<string, unknown> } },
+      GrowattResponse & { obj?: { socChart?: { soc?: unknown } } },
+    ];
     const charts = day.obj?.charts;
     if (day.result !== 1 || !charts) return null;
-    const battery = (await request(
-      "/panel/mix/getMIXBatChart",
-      form,
-    )) as GrowattResponse & { obj?: { socChart?: { soc?: unknown } } };
 
     const list = (value: unknown): unknown[] =>
       Array.isArray(value) ? value : [];
@@ -465,21 +470,30 @@ const createGrowattClient = ({
         gridExport: kw("pactogrid"),
         home: kw("pLocalLoad"),
       };
-      let updatedAt: string | null = null;
-      if (withTime)
+      // The upload time and today's readings at the same time, as Growatt's
+      // own dashboard asks for them. They're its stored copies, not commands
+      // to the inverter, so they don't need the inverter queue.
+      const readTime = async () => {
         try {
           const device = await findDevice(id, serial);
-          updatedAt = fromUkTime(device?.lastUpdateTime);
+          return fromUkTime(device?.lastUpdateTime);
         } catch {
           // The figures are still worth showing without the time.
+          return null;
         }
-      let day: DayChart | null = null;
-      if (withDay)
+      };
+      const readDay = async (): Promise<DayChart | null> => {
         try {
-          day = await fetchDay(id, serial);
+          return await fetchDay(id, serial);
         } catch {
           // Power now is still worth showing without the chart.
+          return null;
         }
+      };
+      const [updatedAt, day] = await Promise.all([
+        withTime ? readTime() : null,
+        withDay ? readDay() : null,
+      ]);
       return {
         soc,
         power: isComplete(figures) ? figures : null,

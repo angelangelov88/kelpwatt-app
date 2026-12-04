@@ -16,7 +16,9 @@ import type { ChartSeries, TodayChartProps } from "../../types/Dashboard";
 // status tiles, with a button per line to hide or show it. Its readings come
 // with Power now's (the battery read with ?day=1), on the strip's timer, so
 // they need no reads of their own, and are never stored. Hidden, the reads
-// leave them out.
+// leave them out. Loading, it takes the chart's height, and holds its row of
+// buttons unseen, so it wraps as the real one does at any width and the page
+// doesn't move when the chart comes in.
 const TodayChart = ({ onHide, focusHide }: TodayChartProps) => {
   const query = useBatterySoc(true, true);
   const { isFetching } = query;
@@ -89,32 +91,47 @@ const TodayChart = ({ onHide, focusHide }: TodayChartProps) => {
           </div>
         </>
       ) : (
-        <div
-          role="status"
-          className="h-[200px] rounded-xl bg-gray-800 grid place-items-center p-4 text-center text-sm"
-        >
-          {query.isError || isDayMissing ? (
-            <div className="flex flex-col items-center gap-2">
-              <p className="text-amber-400">
-                Couldn&apos;t read today&apos;s figures from Growatt.
+        <>
+          <div
+            role="status"
+            className="h-[200px] rounded-xl bg-gray-800 grid place-items-center p-4 text-center text-sm"
+          >
+            {query.isError || isDayMissing ? (
+              <div className="flex flex-col items-center gap-2">
+                <p className="text-amber-400">
+                  Couldn&apos;t read today&apos;s figures from Growatt.
+                </p>
+                <button
+                  onClick={handleRetry}
+                  aria-disabled={isFetching}
+                  className="rounded-lg border border-gray-700 bg-gray-900 px-3 py-1 text-xs text-strong hover:border-violet-400 aria-disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:hover:border-gray-700 transition-colors"
+                >
+                  {isFetching ? "Trying again…" : "Try again"}
+                </button>
+              </div>
+            ) : data ? (
+              <p className="text-gray-400">
+                No readings yet today. The chart starts with Growatt&apos;s
+                first readings after midnight.
               </p>
-              <button
-                onClick={handleRetry}
-                aria-disabled={isFetching}
-                className="rounded-lg border border-gray-700 bg-gray-900 px-3 py-1 text-xs text-strong hover:border-violet-400 aria-disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:hover:border-gray-700 transition-colors"
-              >
-                {isFetching ? "Trying again…" : "Try again"}
-              </button>
-            </div>
-          ) : data ? (
-            <p className="text-gray-400">
-              No readings yet today. The chart starts with Growatt&apos;s first
-              readings after midnight.
-            </p>
-          ) : (
-            <p className="text-gray-400">Loading today&apos;s chart…</p>
-          )}
-        </div>
+            ) : (
+              <p className="text-gray-400">Loading today&apos;s chart…</p>
+            )}
+          </div>
+          <div aria-hidden="true" className="invisible flex flex-wrap gap-1.5">
+            {[...POWER_SERIES, SOC_SERIES].map(({ label, color }) => (
+              <SeriesButton
+                key={label}
+                label={label}
+                color={color}
+                total={label === SOC_SERIES.label ? "100%" : "00.0 kWh"}
+                isShown
+                isDashed={false}
+                onToggle={() => undefined}
+              />
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
