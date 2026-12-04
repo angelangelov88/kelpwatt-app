@@ -1,7 +1,7 @@
 ---
 title: "Kelpwatt's new layout: Octopus and Growatt side by side, and Settings split in two"
 description: The dashboard now shows Octopus and Growatt side by side, with Power now and today's chart at the top. Settings is now two pages, Automations and Account. Here's where everything went.
-date: 2026-12-08 
+date: 2026-12-08
 ---
 
 [Kelpwatt](https://kelpwatt.angelov.uk) has a new layout. Nothing it does for you has changed. Your settings, automations and saved details are all where Kelpwatt keeps them, and nothing on your inverter changes with it. What's new is where you find things.
@@ -41,13 +41,11 @@ Below that, the cards are in two columns:
 - **Octopus**, on the left: when power is cheap or pays. **Dispatch slots**, **Power Down sessions** and **Happy Hours**. **Refresh** at the top reloads all three.
 - **Growatt**, on the right: what your battery does. **Charge times**, **Export times** and **Export until battery %**. **Load all** at the top reads your inverter again.
 
-On a phone, or a narrow window, the columns stack, with Octopus first.
-
-![The top of the new dashboard on a phone: the status tiles, then Power now.](https://kelpwatt.angelov.uk/images/blog/new-layout-phone-new.jpg)
-
-![Further down on a phone: the Octopus column comes first, starting with Dispatch slots.](https://kelpwatt.angelov.uk/images/blog/new-layout-phone-new-columns.jpg)
+On a phone, or a narrow window, the columns stack, with Octopus first. Here's the old dashboard on a phone, then the top of the new one and its Octopus column:
 
 ![The old dashboard on a phone: Octopus Dispatch Slots, then the Charge battery card.](https://kelpwatt.angelov.uk/images/blog/new-layout-phone-old.jpg)
+![The top of the new dashboard on a phone: the status tiles, then Power now.](https://kelpwatt.angelov.uk/images/blog/new-layout-phone-new.jpg)
+![Further down on a phone: the Octopus column comes first, starting with Dispatch slots.](https://kelpwatt.angelov.uk/images/blog/new-layout-phone-new-columns.jpg)
 
 ### New card names
 
@@ -81,23 +79,25 @@ The new [Account](https://kelpwatt.angelov.uk/account) page has:
 
 ## Where did it go?
 
-| Was                                                   | Now                                                                                    |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Settings → Automatic charging                         | Automations → Charge in Octopus slots                                                  |
-| Settings → Battery charging settings                  | Automations → Charge in Octopus slots, under its switch                                |
-| Settings → Happy hours → Charge during happy hours    | Automations → Charge during happy hours                                                |
-| Settings → Happy hours → Export before happy hours    | Automations → Export before happy hours                                                |
-| Settings → Automatic export                           | Automations → Export every evening                                                     |
-| Settings → Export to grid settings → Export every day | Automations → Export every day                                                         |
-| Settings → Export to grid presets                     | Automations → Export presets, or **Edit presets** on the dashboard's Export times card |
-| Settings → Your battery                               | Account → Battery size and power                                                       |
-| Settings → Growatt and Octopus                        | Account → Connections                                                                  |
-| Settings → Password, Authenticator app                | Account → Sign-in                                                                      |
-| Settings → Notifications, Appearance, Your data       | Account, unchanged                                                                     |
-| Dashboard → Octopus Dispatch Slots                    | Dashboard → Dispatch slots                                                             |
-| Dashboard → Charge battery                            | Dashboard → Charge times                                                               |
-| Dashboard → Export to grid                            | Dashboard → Export times                                                               |
-| Dashboard → Export to grid until battery %            | Dashboard → Export until battery %                                                     |
+Each Settings card, and where it is now:
+
+- **Automatic charging:** Automations → Charge in Octopus slots.
+- **Battery charging settings:** Automations → Charge in Octopus slots, under its switch.
+- **Happy hours:** Automations → Charge during happy hours, and Export before happy hours.
+- **Automatic export:** Automations → Export every evening.
+- **Export to grid settings** (Export every day): Automations → Export every day.
+- **Export to grid presets:** Automations → Export presets, or **Edit presets** on the dashboard's Export times card.
+- **Your battery:** Account → Battery size and power.
+- **Growatt and Octopus:** Account → Connections.
+- **Password** and **Authenticator app:** Account → Sign-in.
+- **Notifications**, **Appearance** and **Your data:** Account, unchanged.
+
+And the dashboard cards that were renamed:
+
+- **Octopus Dispatch Slots** is now **Dispatch slots**.
+- **Charge battery** is now **Charge times**.
+- **Export to grid** is now **Export times**.
+- **Export to grid until battery %** is now **Export until battery %**.
 
 The menu at the top now has **Dashboard**, **Automations**, **Activity** and **Account**.
 
