@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from "react-router";
-import Spinner from "../../components/Spinner";
+import PageLoading from "../../components/PageLoading";
 import type { AuthRouteProps, AuthStatus } from "../../types/Auth";
 import ServerUnavailable from "./ServerUnavailable";
 import useAuth from "./useAuth";
@@ -28,16 +28,7 @@ const returnPathOf = (state: unknown) =>
 const AuthRoute = ({ allow }: AuthRouteProps) => {
   const { status, retry, isRetrying } = useAuth();
   const location = useLocation();
-  if (status === "loading")
-    return (
-      <div
-        role="status"
-        className="flex-1 flex items-center justify-center gap-2 text-sm text-gray-400"
-      >
-        <Spinner />
-        Loading…
-      </div>
-    );
+  if (status === "loading") return <PageLoading label="Loading…" />;
   if (status === "error")
     return <ServerUnavailable onRetry={retry} isRetrying={isRetrying} />;
   if (allow.includes(status)) return <Outlet />;

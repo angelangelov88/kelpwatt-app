@@ -51,7 +51,7 @@ const StatusStrip = ({ hasGrowatt, hasOctopus, forms }: StatusStripProps) => {
     hasGrowatt && sections !== undefined && (sections.powerNow || withDay),
     withDay,
   );
-  const { data: slots } = useQuery({
+  const { data: slots, isLoading: isSlotsLoading } = useQuery({
     ...slotsQueryOptions,
     enabled: hasOctopus,
   });
@@ -82,7 +82,8 @@ const StatusStrip = ({ hasGrowatt, hasOctopus, forms }: StatusStripProps) => {
 
   const dispatches = slots?.plannedDispatches ?? [];
   const bookings = happyHours?.bookings ?? [];
-  const showCar = hasOctopus && slots?.hasSmartDevice === true;
+  // Shown while the slots load, until Octopus says there's no car or charger.
+  const showCar = hasOctopus && (slots ? slots.hasSmartDevice : isSlotsLoading);
   const showGrowatt = hasGrowatt && settings !== undefined;
   const tileCount =
     (hasGrowatt ? 1 : 0) + (showGrowatt ? 3 : 0) + (showCar ? 1 : 0);
@@ -235,19 +236,23 @@ const StatusStrip = ({ hasGrowatt, hasOctopus, forms }: StatusStripProps) => {
                       <StatusTile
                         label="Car"
                         value={
-                          car
-                            ? car.isNow
-                              ? "Charging"
-                              : "Plugged in"
-                            : "Not plugged in"
+                          !slots
+                            ? "…"
+                            : car
+                              ? car.isNow
+                                ? "Charging"
+                                : "Plugged in"
+                              : "Not plugged in"
                         }
                         valueClassName={car ? "text-strong" : "text-gray-300"}
                         detail={
-                          car
-                            ? car.isNow
-                              ? `Until ${car.end ?? "…"}`
-                              : `Charging planned ${car.day === "Today" ? "" : `${car.day} `}${car.time}`
-                            : "No charging planned"
+                          !slots
+                            ? "Loading your Octopus slots…"
+                            : car
+                              ? car.isNow
+                                ? `Until ${car.end ?? "…"}`
+                                : `Charging planned ${car.day === "Today" ? "" : `${car.day} `}${car.time}`
+                              : "No charging planned"
                         }
                       />
                     )}

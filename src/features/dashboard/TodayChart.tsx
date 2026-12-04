@@ -16,7 +16,8 @@ import type { ChartSeries, TodayChartProps } from "../../types/Dashboard";
 // status tiles, with a button per line to hide or show it. Its readings come
 // with Power now's (the battery read with ?day=1), on the strip's timer, so
 // they need no reads of their own, and are never stored. Hidden, the reads
-// leave them out.
+// leave them out. Loading, it takes the chart's height and one row of buttons,
+// so the page doesn't move when the chart comes in.
 const TodayChart = ({ onHide, focusHide }: TodayChartProps) => {
   const query = useBatterySoc(true, true);
   const { isFetching } = query;
@@ -91,7 +92,7 @@ const TodayChart = ({ onHide, focusHide }: TodayChartProps) => {
       ) : (
         <div
           role="status"
-          className="h-[200px] rounded-xl bg-gray-800 grid place-items-center p-4 text-center text-sm"
+          className="h-[230px] rounded-xl bg-gray-800 grid place-items-center p-4 text-center text-sm"
         >
           {query.isError || isDayMissing ? (
             <div className="flex flex-col items-center gap-2">
