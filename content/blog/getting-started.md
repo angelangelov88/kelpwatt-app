@@ -24,8 +24,8 @@ This guide takes you from a new account to a working dashboard.
 
 The dashboard shows **Finish setting up** until this is done, because Kelpwatt can't read or change your inverter without it.
 
-1. In Kelpwatt, open **Settings** and scroll to **Growatt and Octopus**.
-2. Add your Growatt details:
+1. In Kelpwatt, open **Account** and find **Connections**.
+2. Next to **Battery · Growatt**, press **Add** and fill in:
    - **Growatt username:** the one you use for the ShinePhone app or server.growatt.com.
    - **Growatt password.**
    - **Inverter serial number:** see below.
@@ -47,7 +47,7 @@ If **Check and save** says it logged in but couldn't read your inverter, check y
 Without Octopus, you can still see and change your battery's charge and export times, export until a battery level, and export every day. Add Octopus to see your car's charging slots, charge your battery in them automatically, and join saving sessions.
 
 1. In your Octopus account, go to **Personal details → API access** and copy your API key.
-2. In Kelpwatt's **Growatt and Octopus** card, add:
+2. In Kelpwatt, under **Account → Connections**, press **Add** next to **Supplier · Octopus Energy** and fill in:
    - **Octopus API key.**
    - **Account number:** it's on your bills, and looks like A-1234ABCD.
 3. Press **Check and save**. Kelpwatt checks with Octopus that the key can see that account.
@@ -66,13 +66,13 @@ Adding or replacing these details is protected like changing your password. Depe
 - They're only unlocked on the server when needed, and never shown again, not even to you.
 - Each inverter and each Octopus account can be linked to only one Kelpwatt account. That stops two accounts overwriting each other's settings on the same inverter.
 
-For extra protection, turn on two-step login under **Settings → Authenticator app**.
+For extra protection, turn on two-step login under **Account → Sign-in**.
 
 ## 4. Add your battery details
 
-Growatt doesn't share your battery's size or power, so Kelpwatt asks for them. They're used to work out how long an export can run. Add both in **Settings → Your battery**, then press **Save battery details**.
+Growatt doesn't share your battery's size or power, so Kelpwatt asks for them. They're used to work out how long an export can run. Add both under **Account → Battery size and power**, then press **Save battery details**.
 
-You only need these for **Export to grid until battery %** and **Automatic export**. Everything else works without them.
+You only need these for **Export until battery %**, **Export every evening** and **Export before happy hours**. Everything else works without them.
 
 ### Battery size (kWh)
 
@@ -90,7 +90,7 @@ If the spec sheet gives both a total and a **usable** capacity, use the usable o
 This is how fast your battery empties when it exports at full rate. It's easiest to measure:
 
 1. Pick a time when the battery is well above your stop level.
-2. On Kelpwatt's dashboard, in **Export to grid**, press **Load**. Add a slot starting now, set **Discharge rate %** to 100, and press **Apply export times**.
+2. On Kelpwatt's dashboard, in **Export times**, press **Load**. Add a slot starting now, set **Discharge rate %** to 100, and press **Apply export times**.
 3. After a minute or two, open ShinePhone or server.growatt.com and read the battery's power on the live energy flow diagram.
 4. Back in Kelpwatt, press **Disable All**, then **Apply export times**, to stop the export.
 
@@ -100,13 +100,13 @@ These are estimates, and that's fine: Kelpwatt ends exports a little early to al
 
 ## 5. Choose your battery charging settings
 
-In **Settings → Battery charging settings**, pick:
+On the **Automations** page, the **Charge in Octopus slots** card has your charging settings. You don't need Octopus to use them. Pick:
 
 - **Charge power:** how much of the inverter's power to charge from the grid with. We recommend **60%** rather than the full 100%. Charging more gently is easier on your battery, and over a night it's usually still enough to fill it. If your battery doesn't reach your stop level by the end of the window, raise it a step at a time.
 - **Stop at battery:** the level where grid charging stops. We recommend **90%**. It's easier on the battery than charging to 100%, and it leaves a little room for your solar panels the next morning.
 - **Charge in my own window** (optional): a window your battery charges in every night. Set it to your tariff's cheap night period, for example 23:30–05:30 on Intelligent Octopus Go, so the battery fills up at the cheapest rate and powers your home through the day.
 
-These fill in the dashboard's **Apply my settings** button. With Octopus, automatic charging uses them too.
+Press **Save battery charging settings**. **Apply my settings** on the dashboard's **Charge times** card fills these in. With Octopus, Charge in Octopus slots uses them too.
 
 ## What's next
 
