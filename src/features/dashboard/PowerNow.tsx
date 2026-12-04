@@ -66,28 +66,31 @@ const PowerNow = ({ onHide, focusHide, withDay }: PowerNowProps) => {
         </span>
       </div>
 
-      {data?.power && !query.isError ? (
-        <PowerFlowDiagram power={data.power} soc={data.soc} />
-      ) : (
-        <div
-          role="status"
-          className="power-now-figure aspect-[5/4] w-full rounded-xl bg-gray-800 grid place-items-center p-4 text-center text-sm"
-        >
-          {query.isError ? (
-            <p className="text-amber-400">
-              {isOffline
-                ? "Your inverter is offline in Growatt, so there are no figures to show."
-                : "Couldn't read the power figures. Press Refresh to try again."}
-            </p>
-          ) : data ? (
-            <p className="text-gray-400">
-              Growatt didn&apos;t give the power figures this time.
-            </p>
-          ) : (
-            <p className="text-gray-400">Reading power figures…</p>
-          )}
-        </div>
-      )}
+      {/* In the middle of the height the tiles and chart beside it give. */}
+      <div className="flex-1 flex flex-col justify-center">
+        {data?.power && !query.isError ? (
+          <PowerFlowDiagram power={data.power} soc={data.soc} />
+        ) : (
+          <div
+            role="status"
+            className="power-now-figure aspect-[5/4] w-full rounded-xl bg-gray-800 grid place-items-center p-4 text-center text-sm"
+          >
+            {query.isError ? (
+              <p className="text-amber-400">
+                {isOffline
+                  ? "Your inverter is offline in Growatt, so there are no figures to show."
+                  : "Couldn't read the power figures. Press Refresh to try again."}
+              </p>
+            ) : data ? (
+              <p className="text-gray-400">
+                Growatt didn&apos;t give the power figures this time.
+              </p>
+            ) : (
+              <p className="text-gray-400">Reading power figures…</p>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };
