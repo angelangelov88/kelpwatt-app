@@ -1,9 +1,13 @@
+import { useQueries } from "@tanstack/react-query";
 import PageLoading from "../../components/PageLoading";
 import useAuth from "../auth/useAuth";
 import useSettings from "../settings/useSettings";
 import Growatt from "../growatt/Growatt";
 import useInverterForms from "../growatt/useInverterForms";
 import OctopusColumn from "../octopus/OctopusColumn";
+import { slotsQueryOptions } from "../octopus/useOctopus";
+import { happyHoursQueryOptions } from "../octopus/useHappyHours";
+import { savingSessionsQueryOptions } from "../octopus/useSavingSessions";
 import OctopusHint from "./OctopusHint";
 import SetupNotice from "./SetupNotice";
 import StatusStrip from "./StatusStrip";
@@ -23,6 +27,17 @@ const DashboardPage = () => {
   // this session" can fill the Export times form.
   const forms = useInverterForms(hasGrowatt);
   const settings = useSettings();
+  // The Octopus cards don't need the settings, so their loads start now
+  // rather than after the spinner. The cards share these queries, so nothing
+  // is fetched twice. The battery read waits: which one it is depends on
+  // whether today's chart is shown.
+  useQueries({
+    queries: [
+      slotsQueryOptions,
+      savingSessionsQueryOptions,
+      happyHoursQueryOptions,
+    ].map((options) => ({ ...options, enabled: hasOctopus })),
+  });
 
   if (settings.isLoading)
     return <PageLoading label="Loading your dashboard…" />;
