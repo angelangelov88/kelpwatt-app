@@ -3,6 +3,7 @@ import PageLoading from "../../components/PageLoading";
 import useAuth from "../auth/useAuth";
 import useSettings from "../settings/useSettings";
 import Growatt from "../growatt/Growatt";
+import StoredSettingsTest from "../growatt/StoredSettingsTest";
 import useInverterForms from "../growatt/useInverterForms";
 import OctopusColumn from "../octopus/OctopusColumn";
 import { slotsQueryOptions } from "../octopus/useOctopus";
@@ -45,6 +46,8 @@ const DashboardPage = () => {
   return (
     <main className="w-full max-w-[1180px] mx-auto px-4 py-8 flex flex-col gap-6">
       <h1 className="sr-only">Dashboard</h1>
+      {/* TEST, to be removed. */}
+      {hasGrowatt && <StoredSettingsTest />}
       {!hasGrowatt && <SetupNotice hasOctopus={hasOctopus} />}
       <StatusStrip
         hasGrowatt={hasGrowatt}

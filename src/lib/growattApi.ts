@@ -113,11 +113,8 @@ const createGrowattClient = ({
   let sessionCookie = "";
   let loginPromise: Promise<void> | null = null;
 
-  const request = async (
-    path: string,
-    body?: Record<string, string>,
-    isRetry = false,
-  ): Promise<GrowattResponse> => {
+  // Sends one request on the session and gives back the reply's text.
+  const send = async (path: string, body?: Record<string, string>) => {
     const headers: Record<string, string> = {};
     if (body) headers["Content-Type"] = "application/x-www-form-urlencoded";
     // The session this request went out with, so that of two requests made
@@ -129,7 +126,6 @@ const createGrowattClient = ({
     if (left < MIN_REQUEST_MS) throw new GrowattDeadlineError();
     // Cut short by the deadline rather than Growatt's usual timeout.
     const isCut = left < REQUEST_TIMEOUT_MS;
-    let text: string;
     try {
       const res = await fetch(buildUrl(path), {
         method: body ? "POST" : "GET",
@@ -144,12 +140,29 @@ const createGrowattClient = ({
         if (match) sessionCookie = match[0];
       }
 
-      text = await res.text();
+      return { text: await res.text(), usedCookie };
     } catch (err) {
       if (isCut && err instanceof Error && err.name === "TimeoutError")
         throw new GrowattDeadlineError();
       throw err;
     }
+  };
+
+  // Logs in again, unless another request already has since this one went.
+  const renewSession = (usedCookie: string) => {
+    if (sessionCookie === usedCookie) {
+      sessionCookie = "";
+      loginPromise = null;
+    }
+    return ensureLoggedIn();
+  };
+
+  const request = async (
+    path: string,
+    body?: Record<string, string>,
+    isRetry = false,
+  ): Promise<GrowattResponse> => {
+    const { text, usedCookie } = await send(path, body);
     // Never the login reply: it describes the account.
     if (debug && path !== "/login")
       console.log(`${body ? "POST" : "GET"} ${path}:`, text);
@@ -169,11 +182,7 @@ const createGrowattClient = ({
       (msg.includes("login") || msg.includes("session"));
 
     if (!isRetry && isAuthError) {
-      if (sessionCookie === usedCookie) {
-        sessionCookie = "";
-        loginPromise = null;
-      }
-      await ensureLoggedIn();
+      await renewSession(usedCookie);
       return request(path, body, true);
     }
 
@@ -508,6 +517,81 @@ const createGrowattClient = ({
   const fetchBatterySoc = async (serial: string) =>
     (await fetchMixStatus(serial)).soc;
 
+  // TEST: the charge and export times Growatt keeps, from the page its own
+  // settings dialog opens with (about 0.1s), to compare with a read from the
+  // inverter (readPeriods, 5s or more). Not a command to the inverter, so it
+  // doesn't use the queue. The settings are a JSON string in the page's
+  // script; null if it isn't there.
+  const readSettingsPage = async (serial: string, isRetry = false) => {
+    await ensureLoggedIn();
+    const { text, usedCookie } = await send(
+      `/commonDeviceSetC/setMix?${new URLSearchParams({ mixSn: serial }).toString()}`,
+    );
+    const start = text.indexOf("function dialog_setMIX_init");
+    const match =
+      start < 0
+        ? null
+        : /JSON\.parse\('((?:[^'\\]|\\.)*)'\)/.exec(text.slice(start));
+    if (!match) {
+      // Logged out, Growatt sends its login page instead.
+      if (isRetry) return null;
+      await renewSession(usedCookie);
+      return readSettingsPage(serial, true);
+    }
+    try {
+      // The JSON is in a JS string in single quotes, so \' stands for '.
+      const bean = JSON.parse(match[1].replace(/\\'/g, "'")) as unknown;
+      return typeof bean === "object" && bean !== null
+        ? (bean as Record<string, unknown>)
+        : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const fetchStoredSettings = async (serial: string) => {
+    const bean = await readSettingsPage(serial);
+    if (!bean) throw new Error("Growatt didn't give its copy of the settings");
+    // "0:5" → "00:05".
+    const time = (value: unknown) => {
+      const match = /^(\d{1,2}):(\d{1,2})$/.exec(String(value));
+      return match
+        ? `${match[1].padStart(2, "0")}:${match[2].padStart(2, "0")}`
+        : "--";
+    };
+    const periods = (
+      prefix: "Charge" | "Discharge",
+      rate: string,
+      stop: string,
+    ) => {
+      const period = (n: number): ChargePeriod => ({
+        start: time(bean[`forced${prefix}TimeStart${String(n)}`]),
+        end: time(bean[`forced${prefix}TimeStop${String(n)}`]),
+        enabled: String(bean[`forced${prefix}StopSwitch${String(n)}`]) === "1",
+      });
+      return {
+        powerRate: Number(bean[rate]),
+        stopSOC: Number(bean[stop]),
+        raw: "Growatt's stored copy",
+        period1: period(1),
+        period2: period(2),
+        period3: period(3),
+        period4: period(4),
+        period5: period(5),
+        period6: period(6),
+      };
+    };
+    return {
+      charge: periods("Charge", "chargePowerCommand", "wchargeSOCLowLimit2"),
+      discharge: periods(
+        "Discharge",
+        "disChargePowerCommand",
+        "wdisChargeSOCLowLimit2",
+      ),
+      updatedAt: fromUkTime(bean.lastUpdateTime),
+    };
+  };
+
   return {
     // Throws if Growatt rejects the username or password.
     login: () => enqueue(ensureLoggedIn),
@@ -517,6 +601,8 @@ const createGrowattClient = ({
     fetchMixStatus,
 
     fetchDeviceType,
+
+    fetchStoredSettings,
 
     // all: also read slots 4–6 when 1–3 aren't all on (3s slower).
     fetchChargePeriods: (serial: string, all = false): Promise<ChargePeriods> =>

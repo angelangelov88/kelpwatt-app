@@ -121,7 +121,16 @@ type DayChart = {
   soc: (number | null)[];
 };
 
+// TEST: the dashboard card comparing Growatt's stored settings with the
+// inverter reads. live: undefined until the card for it has read.
+type StoredCompareTableProps = {
+  title: string;
+  stored: ChargePeriods;
+  live: ChargePeriods | undefined;
+};
+
 export type {
+  StoredCompareTableProps,
   SlotParam,
   PeriodsInput,
   ChargePeriod,
