@@ -18,6 +18,18 @@ class GrowattDeadlineError extends Error {
   }
 }
 
+// Growatt refused the login with result -5: from what others report, it locks
+// an account for a while (from about 30 minutes to a day) after too many
+// logins. Not documented by Growatt.
+class GrowattLockedError extends Error {
+  constructor() {
+    super("Growatt has locked the account for a while");
+    this.name = "GrowattLockedError";
+  }
+}
+
+const GROWATT_LOCKED_RESULT = -5;
+
 const REQUEST_TIMEOUT_MS = 20_000;
 // Not worth starting a request with less time left than this.
 const MIN_REQUEST_MS = 2_000;
@@ -208,6 +220,8 @@ const createGrowattClient = ({
     })
       .then((data) => {
         loginPromise = null;
+        if (data.result === GROWATT_LOCKED_RESULT)
+          throw new GrowattLockedError();
         if (data.result !== 1) throw new Error(data.msg ?? "Login failed");
       })
       .catch((err: unknown) => {
@@ -728,4 +742,4 @@ const createGrowattClient = ({
   };
 };
 
-export { GrowattDeadlineError, createGrowattClient };
+export { GrowattDeadlineError, GrowattLockedError, createGrowattClient };

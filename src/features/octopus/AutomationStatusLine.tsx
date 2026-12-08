@@ -10,6 +10,14 @@ const AutomationStatusLine = ({
 }: AutomationStatusLineProps) => {
   if (!status) return null;
 
+  // A lock passes by itself: there's nothing to update.
+  if (status.paused && status.error?.code === "growatt_locked")
+    return (
+      <p role="status" className="text-xs text-amber-400">
+        Paused: {status.error.message}.
+      </p>
+    );
+
   if (status.paused)
     return (
       <p role="status" className="text-xs text-amber-400">

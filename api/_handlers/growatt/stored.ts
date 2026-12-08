@@ -5,7 +5,7 @@ import { allowMethods, sendError } from "../../_lib/http";
 import { rateLimit } from "../../_lib/rateLimit";
 import { requireUser } from "../../_lib/session";
 import { loadGrowatt } from "../../_lib/userConfig";
-import { growattMessage } from "./periods";
+import { growattMessage, sendLoginError } from "./periods";
 
 // TEST: GET → StoredSettings: the charge and export times Growatt keeps, from
 // the page its own settings dialog opens with. Quick, and no command to the
@@ -29,13 +29,8 @@ const handler: Handler = async (req, res) => {
   const { client, serial } = growatt;
   try {
     await client.login();
-  } catch {
-    sendError(
-      res,
-      502,
-      "growatt_login_failed",
-      "Couldn't log in to Growatt. If you changed your Growatt password, update it on the Account page",
-    );
+  } catch (err) {
+    sendLoginError(res, err);
     return;
   }
   try {

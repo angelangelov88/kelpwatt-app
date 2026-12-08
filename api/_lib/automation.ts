@@ -27,7 +27,10 @@ import {
   textToBlocks,
 } from "../../src/lib/happyHourAutomation";
 import { fetchHappyHours } from "../../src/lib/happyHours";
-import { GrowattDeadlineError } from "../../src/lib/growattApi";
+import {
+  GrowattDeadlineError,
+  GrowattLockedError,
+} from "../../src/lib/growattApi";
 import {
   OctopusError,
   fetchPlannedDispatches,
@@ -195,6 +198,13 @@ const logIn = async (client: Growatt["client"]) => {
   } catch (err) {
     // Not a refused login, so it mustn't pause the user.
     if (err instanceof GrowattDeadlineError) throw tooSlow();
+    // Paused too: every check would log in again and keep the lock going.
+    if (err instanceof GrowattLockedError)
+      throw new AutomationError(
+        "growatt_locked",
+        "Growatt has locked your account for a while after too many logins. Press Sync now in an hour or so to start again",
+        true,
+      );
     throw isOutage(err)
       ? new AutomationError("growatt_unavailable", "Growatt didn't respond")
       : new AutomationError(
