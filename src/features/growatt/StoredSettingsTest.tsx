@@ -1,36 +1,58 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiRequest } from "../../lib/apiClient";
 import StoredCompareTable from "./StoredCompareTable";
 import {
   chargePeriodsQueryOptions,
   dischargePeriodsQueryOptions,
+  fetchGrowattCopy,
 } from "./useGrowatt";
-import type { StoredSettings } from "../../types/Api";
 
 // Seconds since the page started loading, for when each answer came.
 const sincePageLoad = (at: number) =>
   `${((at - performance.timeOrigin) / 1000).toFixed(1)}s`;
 
-// TEST, to be removed: Growatt's stored copy of the charge and export times
-// (one quick read) beside the inverter reads the Charge times and Export
-// times cards already make. It only follows their cache, so it adds no
-// inverter reads.
+// For testing, on the dashboard with ?compare=1 only: Growatt's copy of the
+// charge and export times beside what the inverter holds. Its reads are its
+// own, apart from the cards'; the inverter is only read when asked, as it
+// takes about 5s a card.
 const StoredSettingsTest = () => {
   const stored = useQuery({
-    queryKey: ["growatt", "storedTest"],
+    queryKey: ["growatt", "compare", "copy"],
     queryFn: async () => {
       const startedAt = performance.now();
-      const data = await apiRequest<StoredSettings>("growatt/stored");
+      const data = await fetchGrowattCopy();
       return { ...data, tookMs: performance.now() - startedAt };
     },
     retry: false,
     staleTime: Infinity,
   });
-  const charge = useQuery({ ...chargePeriodsQueryOptions, enabled: false });
-  const discharge = useQuery({
-    ...dischargePeriodsQueryOptions,
+  const charge = useQuery({
+    queryKey: ["growatt", "compare", "charge"],
+    queryFn: chargePeriodsQueryOptions.queryFn,
     enabled: false,
+    retry: false,
   });
+  const discharge = useQuery({
+    queryKey: ["growatt", "compare", "discharge"],
+    queryFn: dischargePeriodsQueryOptions.queryFn,
+    enabled: false,
+    retry: false,
+  });
+  const isReadingInverter = charge.isFetching || discharge.isFetching;
+
+  const handleReadInverter = () => {
+    if (isReadingInverter) return;
+    void charge.refetch();
+    void discharge.refetch();
+  };
+
+  const inverterLine = (query: typeof charge) =>
+    query.isFetching
+      ? "reading…"
+      : query.isError
+        ? `failed: ${query.error.message}`
+        : query.data
+          ? `came at ${sincePageLoad(query.dataUpdatedAt)}`
+          : "not read yet";
 
   return (
     <section
@@ -39,25 +61,32 @@ const StoredSettingsTest = () => {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="stored-test-heading" className="text-sm font-semibold">
-          Test: Growatt&apos;s stored settings vs the inverter
+          Compare: Growatt&apos;s copy vs the inverter
         </h2>
-        <button
-          onClick={() => {
-            if (stored.isFetching) return;
-            void stored.refetch();
-          }}
-          aria-disabled={stored.isFetching}
-          className="rounded-lg border border-gray-700 bg-gray-800 px-3 py-1 text-xs text-strong hover:border-violet-400 aria-disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:hover:border-gray-700 transition-colors"
-        >
-          {stored.isFetching
-            ? "Reading stored copy…"
-            : "Read stored copy again"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => {
+              if (stored.isFetching) return;
+              void stored.refetch();
+            }}
+            aria-disabled={stored.isFetching}
+            className="rounded-lg border border-gray-700 bg-gray-800 px-3 py-1 text-xs text-strong hover:border-violet-400 aria-disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:hover:border-gray-700 transition-colors"
+          >
+            {stored.isFetching ? "Reading Growatt's copy…" : "Read copy again"}
+          </button>
+          <button
+            onClick={handleReadInverter}
+            aria-disabled={isReadingInverter}
+            className="rounded-lg border border-gray-700 bg-gray-800 px-3 py-1 text-xs text-strong hover:border-violet-400 aria-disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:hover:border-gray-700 transition-colors"
+          >
+            {isReadingInverter ? "Reading the inverter…" : "Read inverter"}
+          </button>
+        </div>
       </div>
 
       <ul className="text-xs text-gray-400 flex flex-col gap-0.5">
         <li>
-          Stored copy:{" "}
+          Growatt&apos;s copy:{" "}
           {stored.data
             ? `took ${(stored.data.tookMs / 1000).toFixed(2)}s, came at ${sincePageLoad(stored.dataUpdatedAt)}${
                 stored.data.updatedAt
@@ -68,18 +97,8 @@ const StoredSettingsTest = () => {
               ? `failed: ${stored.error.message}`
               : "loading…"}
         </li>
-        <li>
-          Charge times from the inverter:{" "}
-          {charge.data
-            ? `came at ${sincePageLoad(charge.dataUpdatedAt)}`
-            : "waiting for the Charge times card…"}
-        </li>
-        <li>
-          Export times from the inverter:{" "}
-          {discharge.data
-            ? `came at ${sincePageLoad(discharge.dataUpdatedAt)}`
-            : "waiting for the Export times card…"}
-        </li>
+        <li>Charge times from the inverter: {inverterLine(charge)}</li>
+        <li>Export times from the inverter: {inverterLine(discharge)}</li>
       </ul>
 
       {stored.data && (

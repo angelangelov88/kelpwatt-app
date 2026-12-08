@@ -86,8 +86,8 @@ type PeriodsBody = z.infer<typeof periodsSchema>;
 // power flowing now. With ?day=1, also today's readings for the chart.
 type BatteryStatus = MixStatus;
 
-// TEST: GET /api/growatt/stored: the charge and export times Growatt keeps,
-// for comparing with the inverter reads. updatedAt: when Growatt last heard
+// GET /api/growatt/settings: the charge and export times Growatt keeps, which
+// fill the cards when the dashboard opens. updatedAt: when Growatt last heard
 // from the datalogger, as an ISO string.
 type StoredSettings = {
   charge: ChargePeriods;

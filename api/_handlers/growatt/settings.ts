@@ -7,10 +7,11 @@ import { requireUser } from "../../_lib/session";
 import { loadGrowatt } from "../../_lib/userConfig";
 import { growattMessage, sendLoginError } from "./periods";
 
-// TEST: GET → StoredSettings: the charge and export times Growatt keeps, from
-// the page its own settings dialog opens with. Quick, and no command to the
-// inverter, but it may not match the inverter; the dashboard's test card
-// compares the two. Passed on, never stored or logged.
+// GET → StoredSettings: the charge and export times Growatt keeps, from the
+// page its own settings dialog opens with. Under a second, and no command to
+// the inverter, so the dashboard fills its cards from it when it opens; Load
+// and the check after a save still read the inverter (/charge, /discharge).
+// Passed on, never stored or logged.
 const handler: Handler = async (req, res) => {
   if (!allowMethods(req, res, ["GET"]) || !checkOrigin(req, res)) return;
   const user = await requireUser(req, res);
@@ -37,7 +38,7 @@ const handler: Handler = async (req, res) => {
     const body: StoredSettings = await client.fetchStoredSettings(serial);
     res.json(body);
   } catch (err) {
-    console.error("growatt stored read failed:", growattMessage(err));
+    console.error("growatt settings read failed:", growattMessage(err));
     sendError(res, 502, "growatt_failed", growattMessage(err));
   }
 };

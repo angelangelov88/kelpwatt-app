@@ -53,9 +53,11 @@ const Growatt = ({ forms }: GrowattProps) => {
         }
         tip={
           <p>
-            The cards read your inverter when you open the dashboard, and again
-            if you come back more than 5 minutes later. <b>Load all</b> reads it
-            now. Nothing is changed.
+            The cards show Growatt&apos;s copy of your settings when you open
+            the dashboard, and again if you come back more than 5 minutes later.
+            It&apos;s quick, but misses changes made on the inverter&apos;s own
+            screen. <b>Load all</b> reads the inverter itself. Nothing is
+            changed.
           </p>
         }
         buttonLabel="Load all"

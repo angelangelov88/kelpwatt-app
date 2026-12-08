@@ -1,3 +1,4 @@
+import { STORED_COPY_RAW } from "./growattSchemas";
 import type {
   ChargePeriod,
   ChargePeriods,
@@ -536,10 +537,12 @@ const createGrowattClient = ({
   const fetchBatterySoc = async (serial: string) =>
     (await fetchMixStatus(serial)).soc;
 
-  // TEST: the charge and export times Growatt keeps, from the page its own
-  // settings dialog opens with (about 0.1s), to compare with a read from the
-  // inverter (readPeriods, 5s or more). Not a command to the inverter, so it
-  // doesn't use the queue. The settings are a JSON string in the page's
+  // The charge and export times Growatt keeps, from the page its own settings
+  // dialog opens with (under a second), instead of a read from the inverter
+  // (readPeriods, 5s or more). Growatt updates it when it accepts a write,
+  // even if the inverter then drops part of it, and not for changes made on
+  // the inverter's screen. Not a command to the inverter, so it doesn't use
+  // the queue. The settings are a JSON string in the page's
   // script; null if it isn't there.
   const readSettingsPage = async (serial: string, isRetry = false) => {
     await ensureLoggedIn();
@@ -591,7 +594,7 @@ const createGrowattClient = ({
       return {
         powerRate: Number(bean[rate]),
         stopSOC: Number(bean[stop]),
-        raw: "Growatt's stored copy",
+        raw: STORED_COPY_RAW,
         period1: period(1),
         period2: period(2),
         period3: period(3),
