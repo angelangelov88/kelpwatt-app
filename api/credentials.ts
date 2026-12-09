@@ -5,6 +5,7 @@ import {
   credentialsSchema,
   providerSchema,
 } from "../src/lib/credentialSchemas";
+import { GrowattLockedError } from "../src/lib/growattApi";
 import { OctopusError, checkAccount, obtainToken } from "../src/lib/octopusApi";
 import type { CredentialsBody } from "../src/types/Api";
 import type {
@@ -123,6 +124,13 @@ const check = async (
       await client.login();
     } catch (err) {
       if (isOutage(err)) return growattUnavailable("login", err);
+      if (err instanceof GrowattLockedError)
+        return {
+          code: "growatt_locked",
+          message:
+            "Growatt has locked this account for a while after too many logins. Try again in an hour",
+          step: "login",
+        };
       return {
         code: "growatt_login_failed",
         message: "Growatt didn't accept that username and password",

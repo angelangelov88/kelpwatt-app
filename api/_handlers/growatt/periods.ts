@@ -1,4 +1,6 @@
+import type { VercelResponse } from "@vercel/node";
 import { resetDay } from "../../../src/lib/dailyExport";
+import { GrowattLockedError } from "../../../src/lib/growattApi";
 import { periodsSchema } from "../../../src/lib/growattSchemas";
 import type { PeriodsBody } from "../../../src/types/Api";
 import type { SlotParam } from "../../../src/types/Growatt";
@@ -20,6 +22,25 @@ const growattMessage = (err: unknown) => {
   return message && !message.startsWith("Unexpected response")
     ? message.slice(0, 200)
     : "The inverter didn't respond, try again";
+};
+
+// The reply when the login fails: a locked account, or (most likely) a
+// password changed on Growatt's side.
+const sendLoginError = (res: VercelResponse, err: unknown) => {
+  if (err instanceof GrowattLockedError)
+    sendError(
+      res,
+      502,
+      "growatt_locked",
+      "Growatt has locked your account for a while after too many logins. Try again in an hour",
+    );
+  else
+    sendError(
+      res,
+      502,
+      "growatt_login_failed",
+      "Couldn't log in to Growatt. If you changed your Growatt password, update it on the Account page",
+    );
 };
 
 // A timeout, network error or HTML error page, rather than a rejection.
@@ -132,13 +153,8 @@ const periodsHandler =
     const { client, serial } = growatt;
     try {
       await client.login();
-    } catch {
-      sendError(
-        res,
-        502,
-        "growatt_login_failed",
-        "Couldn't log in to Growatt. If you changed your Growatt password, update it on the Account page",
-      );
+    } catch (err) {
+      sendLoginError(res, err);
       return;
     }
 
@@ -207,4 +223,11 @@ const periodsHandler =
     res.status(204).end();
   };
 
-export { growattMessage, isOutage, periodsHandler, startOneOff, toSlotParam };
+export {
+  growattMessage,
+  isOutage,
+  periodsHandler,
+  sendLoginError,
+  startOneOff,
+  toSlotParam,
+};

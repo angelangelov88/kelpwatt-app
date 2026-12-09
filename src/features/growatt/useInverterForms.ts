@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef } from "react";
-import useGrowatt from "./useGrowatt";
+import { useQueryClient } from "@tanstack/react-query";
+import useGrowatt, {
+  CHARGE_KEY,
+  DISCHARGE_KEY,
+  fetchGrowattCopy,
+} from "./useGrowatt";
 import { useSlotForm } from "./useSlotForm";
 import useInverterRead from "./useInverterRead";
 import useExportPresets from "./useExportPresets";
@@ -29,8 +34,8 @@ const slotsOverlap = (a: SlotState, b: SlotState) => {
 const formatSlot = (s: SlotState) =>
   `${s.startHour}:${s.startMin}–${s.endHour}:${s.endMin}`;
 
-// Opening the dashboard reads the inverter again once its last read is older
-// than this. Sooner, the cards show what's cached.
+// Opening the dashboard loads the settings again once they're older than
+// this. Sooner, the cards show what's cached.
 const CACHE_MS = 5 * 60_000;
 
 const isFresh = (query: UseQueryResult<ChargePeriods>) =>
@@ -38,7 +43,7 @@ const isFresh = (query: UseQueryResult<ChargePeriods>) =>
 
 // The Charge times and Export times forms. They live on the dashboard, not in
 // the Growatt column, because "Export during this session" in the Octopus
-// column fills the Export times form. hasGrowatt: the inverter is read when
+// column fills the Export times form. hasGrowatt: the settings are loaded when
 // the dashboard opens only once there's a Growatt login.
 const useInverterForms = (hasGrowatt: boolean) => {
   const {
@@ -53,6 +58,7 @@ const useInverterForms = (hasGrowatt: boolean) => {
   const dischargeForm = useSlotForm("95", "20");
   const dischargeReader = useInverterRead(dischargePeriodsQuery, dischargeForm);
 
+  const queryClient = useQueryClient();
   const { showToast } = useToast();
   const { high } = useExportPresets();
   const exportTimesRef = useRef<HTMLDivElement>(null);
@@ -61,17 +67,31 @@ const useInverterForms = (hasGrowatt: boolean) => {
   const pendingSessionSlot = useRef<SlotState | null>(null);
   const hasAutoLoaded = useRef(false);
 
-  // Read both cards once when the dashboard opens, unless the cache is fresh.
-  // The reads queue in useGrowatt, so Charge times comes first. There are no
-  // edits yet, so nothing needs confirming. No dependency list: the readers
-  // change on every render, and the ref makes it run once.
+  // Fill both cards once when the dashboard opens, unless the cache is
+  // fresh, from one read of Growatt's copy of the settings: under a second,
+  // where the inverter takes about 5s a card. Load reads the inverter. If the
+  // copy fails, each card reads the inverter instead (queued in useGrowatt,
+  // Charge times first). No dependency list: the readers change on every
+  // render, and the ref makes it run once.
   useEffect(() => {
     if (!hasGrowatt || hasAutoLoaded.current) return;
     hasAutoLoaded.current = true;
-    if (!isFresh(chargePeriodsQuery))
-      chargeReader.read({ confirmed: true, quiet: true });
-    if (!isFresh(dischargePeriodsQuery))
-      dischargeReader.read({ confirmed: true, quiet: true });
+    const chargeIsFresh = isFresh(chargePeriodsQuery);
+    const dischargeIsFresh = isFresh(dischargePeriodsQuery);
+    if (chargeIsFresh && dischargeIsFresh) return;
+    const copy = fetchGrowattCopy();
+    if (!chargeIsFresh)
+      void chargeReader.fill(async () => {
+        const { charge } = await copy;
+        queryClient.setQueryData(CHARGE_KEY, charge);
+        return charge;
+      });
+    if (!dischargeIsFresh)
+      void dischargeReader.fill(async () => {
+        const { discharge } = await copy;
+        queryClient.setQueryData(DISCHARGE_KEY, discharge);
+        return discharge;
+      });
   });
 
   // Fills the Export times form only; the user reviews it and presses Apply.

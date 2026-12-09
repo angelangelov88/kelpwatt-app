@@ -124,7 +124,13 @@ const GridFirstCard = ({
                 {" · "}
                 <TimeAgo
                   at={reader.readAt}
-                  prefix={reader.isSaved ? "saved" : "read"}
+                  prefix={
+                    reader.isSaved
+                      ? "saved"
+                      : reader.isFromCopy
+                        ? "Growatt's copy, read"
+                        : "read"
+                  }
                 />
               </>
             )}
@@ -166,7 +172,7 @@ const GridFirstCard = ({
       {!form.isLoaded ? (
         <NotReadYet
           isReading={isLoading}
-          loadingMessage="Loading export times from your inverter…"
+          loadingMessage="Loading export times…"
           emptyMessage={
             reader.loadFailed
               ? "Couldn't read your inverter"

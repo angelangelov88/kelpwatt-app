@@ -163,7 +163,13 @@ const BatteryFirstCard = ({
                 {" · "}
                 <TimeAgo
                   at={reader.readAt}
-                  prefix={reader.isSaved ? "saved" : "read"}
+                  prefix={
+                    reader.isSaved
+                      ? "saved"
+                      : reader.isFromCopy
+                        ? "Growatt's copy, read"
+                        : "read"
+                  }
                 />
               </>
             )}
@@ -219,7 +225,7 @@ const BatteryFirstCard = ({
       {!form.isLoaded ? (
         <NotReadYet
           isReading={isLoading}
-          loadingMessage="Loading charge times from your inverter…"
+          loadingMessage="Loading charge times…"
           emptyMessage={
             reader.loadFailed
               ? "Couldn't read your inverter"

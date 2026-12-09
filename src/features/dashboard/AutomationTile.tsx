@@ -42,7 +42,11 @@ const AutomationTile = ({ isOn }: AutomationTileProps) => {
         label={label}
         value="Paused"
         valueClassName="text-amber-400"
-        detail="A saved login was refused"
+        detail={
+          status.error?.code === "growatt_locked"
+            ? "Growatt locked the account"
+            : "A saved login was refused"
+        }
       />
     );
 

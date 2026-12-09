@@ -1,8 +1,10 @@
 import { useQueries } from "@tanstack/react-query";
+import { useSearchParams } from "react-router";
 import PageLoading from "../../components/PageLoading";
 import useAuth from "../auth/useAuth";
 import useSettings from "../settings/useSettings";
 import Growatt from "../growatt/Growatt";
+import StoredSettingsTest from "../growatt/StoredSettingsTest";
 import useInverterForms from "../growatt/useInverterForms";
 import OctopusColumn from "../octopus/OctopusColumn";
 import { slotsQueryOptions } from "../octopus/useOctopus";
@@ -27,6 +29,10 @@ const DashboardPage = () => {
   // this session" can fill the Export times form.
   const forms = useInverterForms(hasGrowatt);
   const settings = useSettings();
+  // For testing only: ?compare=1 shows Growatt's copy of the settings beside
+  // the inverter's. Users aren't shown a link to it.
+  const [searchParams] = useSearchParams();
+  const showCompare = hasGrowatt && searchParams.get("compare") === "1";
   // The Octopus cards don't need the settings, so their loads start now
   // rather than after the spinner. The cards share these queries, so nothing
   // is fetched twice. The battery read waits: which one it is depends on
@@ -45,6 +51,7 @@ const DashboardPage = () => {
   return (
     <main className="w-full max-w-[1180px] mx-auto px-4 py-8 flex flex-col gap-6">
       <h1 className="sr-only">Dashboard</h1>
+      {showCompare && <StoredSettingsTest />}
       {!hasGrowatt && <SetupNotice hasOctopus={hasOctopus} />}
       <StatusStrip
         hasGrowatt={hasGrowatt}

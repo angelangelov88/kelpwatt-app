@@ -4,6 +4,10 @@ import { percentSchema, timeSchema } from "./settingsSchema";
 // Shared by /api/growatt/* and the Battery First / Grid First forms. Every
 // value ends up as a Growatt parameter, so each one is checked strictly.
 
+// The raw field of times read from Growatt's copy of the settings rather than
+// from the inverter, so the cards can say where they came from.
+const STORED_COPY_RAW = "Growatt's stored copy";
+
 // A slot may cross midnight (end before start).
 const slotSchema = z.object({ start: timeSchema, end: timeSchema });
 
@@ -24,4 +28,4 @@ const periodsSchema = z
     { message: "A one-off export is one slot, ending today", path: ["slots"] },
   );
 
-export { periodsSchema };
+export { STORED_COPY_RAW, periodsSchema };

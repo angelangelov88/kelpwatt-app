@@ -36,7 +36,7 @@ import type {
   HappyHourBooking,
   PowerDownSession,
 } from "./Octopus";
-import type { MixStatus } from "./Growatt";
+import type { ChargePeriods, MixStatus } from "./Growatt";
 
 // Shared by the api/ functions and the app.
 
@@ -85,6 +85,15 @@ type PeriodsBody = z.infer<typeof periodsSchema>;
 // GET /api/growatt/battery: how full the battery is now, in percent, and the
 // power flowing now. With ?day=1, also today's readings for the chart.
 type BatteryStatus = MixStatus;
+
+// GET /api/growatt/settings: the charge and export times Growatt keeps, which
+// fill the cards when the dashboard opens. updatedAt: when Growatt last heard
+// from the datalogger, as an ISO string.
+type StoredSettings = {
+  charge: ChargePeriods;
+  discharge: ChargePeriods;
+  updatedAt: string | null;
+};
 
 // GET /api/octopus/slots
 // hasSmartDevice: false when the account has no car or charger on Intelligent
@@ -313,6 +322,7 @@ export type {
   CheckNowResult,
   PeriodsBody,
   BatteryStatus,
+  StoredSettings,
   OctopusSlots,
   SessionJson,
   SavingSessions,
