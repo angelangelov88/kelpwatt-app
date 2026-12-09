@@ -10,7 +10,12 @@ type Slots = [SlotParam, SlotParam, SlotParam, SlotParam, SlotParam, SlotParam];
 // The saved settings the charge plan is built from.
 type ChargeSettings = Pick<
   Settings,
-  "windowEnabled" | "chargeStart" | "chargeEnd" | "powerRate" | "stopSOC"
+  | "windowEnabled"
+  | "chargeStart"
+  | "chargeEnd"
+  | "powerRate"
+  | "slotPowerRate"
+  | "stopSOC"
 >;
 
 type ChargePlan = {
@@ -183,15 +188,29 @@ type HistoryControlsProps = {
 };
 
 type PowerDownSessionsProps = {
-  // Adds the session window to Grid First with High Export settings.
-  onExportDuringSession: (session: PowerDownSession) => void;
+  // Adds the session window to Export times with the first preset's settings.
+  // Left out when there's no Growatt login, which hides the button.
+  onExportDuringSession?: (session: PowerDownSession) => void;
   exportDisabled: boolean;
 };
 
 type OctopusProps = { canApply: boolean };
 
+// The dashboard's Octopus column. onExportDuringSession is left out without a
+// Growatt login.
+type OctopusColumnProps = {
+  canApply: boolean;
+  onExportDuringSession?: (session: PowerDownSession) => void;
+  exportDisabled: boolean;
+};
+
 // onChecked runs after each check, e.g. to refresh the slots shown.
-type CheckNowProps = { onChecked: () => void };
+// showStatus: false while the Dispatch slots card shows its loading state
+// in the status line's place.
+type CheckNowProps = { onChecked: () => void; showStatus: boolean };
+
+// withStatus: automatic charging is on, so the status lines are covered too.
+type SlotsLoadingProps = { withStatus: boolean };
 
 // undefined while loading.
 type AutomationStatusLineProps = {
@@ -228,7 +247,9 @@ export type {
   HistoryControlsProps,
   PowerDownSessionsProps,
   OctopusProps,
+  OctopusColumnProps,
   CheckNowProps,
+  SlotsLoadingProps,
   AutomationStatusLineProps,
   SectionHeadingProps,
 };

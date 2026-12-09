@@ -33,7 +33,7 @@ const handler = async (req: VercelRequest, res: VercelResponse) => {
       res,
       409,
       "automation_off",
-      "Turn on automatic charging in Settings first",
+      "Turn on Charge in Octopus slots in Automations first",
     );
     return;
   }

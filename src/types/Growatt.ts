@@ -60,7 +60,7 @@ type SlotState = {
 type Snapshot = { powerRate: string; stopSOC: string; slots: SlotState[] };
 
 // What Export until battery % works from: the battery % now, the chosen rate
-// and stop level, and the battery details from Settings.
+// and stop level, and the battery details from Automations.
 type ExportUntilInput = {
   soc: number;
   powerRate: number;
@@ -89,7 +89,48 @@ type ExportUntilPlan =
 // late: too late to start it, but a failure is still logged. wait: neither.
 type AutomaticExportStatus = "due" | "late" | "wait";
 
+// Power now, in kW, from Growatt's copy (updated about every 5 minutes).
+// Every figure is 0 or more: which way power flows is in the name.
+type PowerFlow = {
+  solar: number;
+  batteryCharge: number;
+  batteryDischarge: number;
+  gridImport: number;
+  gridExport: number;
+  home: number;
+};
+
+// Growatt's status for the inverter: the battery % and power now. power: null
+// if Growatt left a figure out. updatedAt: when the datalogger last uploaded
+// (ISO), or null if it wasn't asked for or Growatt didn't say. day: today's
+// readings so far, or null if they weren't asked for or the read failed.
+type MixStatus = {
+  soc: number;
+  power: PowerFlow | null;
+  updatedAt: string | null;
+  day: DayChart | null;
+};
+
+// Today's 5-minute readings, from midnight (UK time) to the latest one: point
+// i is at i × 5 minutes past midnight. power: one kW list per figure, all the
+// same length. soc: the battery % at each point, null where Growatt left it
+// out. date: today, YYYY-MM-DD.
+type DayChart = {
+  date: string;
+  power: Record<keyof PowerFlow, number[]>;
+  soc: (number | null)[];
+};
+
+// TEST: the dashboard card comparing Growatt's stored settings with the
+// inverter reads. live: undefined until the card for it has read.
+type StoredCompareTableProps = {
+  title: string;
+  stored: ChargePeriods;
+  live: ChargePeriods | undefined;
+};
+
 export type {
+  StoredCompareTableProps,
   SlotParam,
   PeriodsInput,
   ChargePeriod,
@@ -102,4 +143,7 @@ export type {
   ExportUntilInput,
   ExportUntilPlan,
   AutomaticExportStatus,
+  PowerFlow,
+  MixStatus,
+  DayChart,
 };

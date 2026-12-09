@@ -27,10 +27,14 @@ import {
   textToBlocks,
 } from "../../src/lib/happyHourAutomation";
 import { fetchHappyHours } from "../../src/lib/happyHours";
-import { GrowattDeadlineError } from "../../src/lib/growattApi";
+import {
+  GrowattDeadlineError,
+  GrowattLockedError,
+} from "../../src/lib/growattApi";
 import {
   OctopusError,
   fetchPlannedDispatches,
+  hasSmartDevice,
   obtainToken,
 } from "../../src/lib/octopusApi";
 import type { Settings } from "../../src/types/Api";
@@ -143,7 +147,7 @@ const octopusCalls = (apiKey: string, account: string): OctopusCalls => {
       throw err instanceof OctopusError
         ? new AutomationError(
             "octopus_key_failed",
-            "Octopus didn't accept your saved API key. If you replaced it, update it in Settings",
+            "Octopus didn't accept your saved API key. If you replaced it, update it on the Account page",
             true,
           )
         : new AutomationError("octopus_failed", octopusMessage(err));
@@ -155,6 +159,11 @@ const octopusCalls = (apiKey: string, account: string): OctopusCalls => {
       try {
         return await fetchPlannedDispatches(t, account);
       } catch (err) {
+        // An account with no car or charger on Intelligent Octopus (Agile,
+        // Flux, plain Go) may get an error here rather than no slots. It has
+        // none, so the exports, happy hours and charging carry on. If Octopus
+        // won't say, hasSmartDevice assumes a device and this still fails.
+        if (!(await hasSmartDevice(t, account))) return [];
         throw new AutomationError("octopus_failed", octopusMessage(err));
       }
     }),
@@ -189,11 +198,18 @@ const logIn = async (client: Growatt["client"]) => {
   } catch (err) {
     // Not a refused login, so it mustn't pause the user.
     if (err instanceof GrowattDeadlineError) throw tooSlow();
+    // Paused too: every check would log in again and keep the lock going.
+    if (err instanceof GrowattLockedError)
+      throw new AutomationError(
+        "growatt_locked",
+        "Growatt has locked your account for a while after too many logins. Press Sync now in an hour or so to start again",
+        true,
+      );
     throw isOutage(err)
       ? new AutomationError("growatt_unavailable", "Growatt didn't respond")
       : new AutomationError(
           "growatt_login_failed",
-          "Couldn't log in to Growatt. If you changed your Growatt password, update it in Settings",
+          "Couldn't log in to Growatt. If you changed your Growatt password, update it on the Account page",
           true,
         );
   }
@@ -262,7 +278,7 @@ const applyToInverter = async (
 // six slots, the plan changing doesn't (3s faster). reached: it did.
 // replaced: the times the inverter had, if it wrote; null if it didn't.
 // verified: the inverter was seen with the plan (false if not reached).
-// With Settings → Happy hours charging on, booked happy hours starting within
+// With Charge during happy hours on, booked happy hours starting within
 // 30 minutes are charged in too, at their own power and stop level (Growatt
 // has one of each for every charge time). happyHours: their times, or "".
 // blocks: the booked happy hours that haven't ended. If they can't be loaded,
@@ -304,6 +320,7 @@ const sync = async (
       ? {
           ...settings,
           powerRate: happy.chargePowerRate,
+          slotPowerRate: null,
           stopSOC: happy.chargeStopSOC,
         }
       : settings,
@@ -889,7 +906,7 @@ const giveUpAutomaticExport = (
     });
   });
 
-// Settings → Happy hours export: before the next booked happy hour (on its
+// Export before happy hours: before the next booked happy hour (on its
 // day, once it's close enough), exports the battery down to what the happy
 // hour can charge back, ending the minute before it starts. Skipped like
 // Automatic export: a one-off export is still running, the car is plugged in,

@@ -23,6 +23,8 @@ const settingsSchema = z
     chargeEnd: timeSchema,
     // Percent of the inverter's maximum power used for AC charging.
     powerRate: percentSchema,
+    // The power for Octopus slots outside that window; null: powerRate.
+    slotPowerRate: percentSchema.nullable(),
     // Stop charging from the grid at this battery level, in percent.
     stopSOC: percentSchema,
     // Let the scheduled job apply Octopus slots to the inverter.
@@ -34,7 +36,7 @@ const settingsSchema = z
     path: ["chargeEnd"],
   });
 
-// The dashboard's Export to grid dropdowns go in 5% steps.
+// The dashboard's Export times dropdowns go in 5% steps.
 const stepSchema = percentSchema.multipleOf(5, "Use steps of 5%");
 
 // One of the Export to grid preset buttons: what it fills the form with.
@@ -153,12 +155,20 @@ const notificationsSchema = z.object({
   summary: z.boolean(),
 });
 
+// PUT /api/settings?part=dashboard: which parts of the status strip are shown.
+const dashboardSchema = z.object({
+  powerNow: z.boolean(),
+  statusTiles: z.boolean(),
+  dayChart: z.boolean(),
+});
+
 // Until the user saves their own.
 const defaultSettings: z.infer<typeof settingsSchema> = {
   windowEnabled: true,
   chargeStart: "23:30",
   chargeEnd: "05:30",
   powerRate: 35,
+  slotPowerRate: null,
   stopSOC: 95,
   automationEnabled: false,
 };
@@ -209,6 +219,7 @@ export {
   batterySchema,
   themeSchema,
   notificationsSchema,
+  dashboardSchema,
   defaultSettings,
   defaultExportPresets,
   defaultAutomaticExport,

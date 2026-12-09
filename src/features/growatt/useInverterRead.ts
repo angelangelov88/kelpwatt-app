@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { STORED_COPY_RAW } from "../../lib/growattSchemas";
 import { isSavedData } from "./useGrowatt";
 import type { ChargePeriods } from "../../types/Growatt";
 import type { SlotForm } from "../../types/GrowattForm";
@@ -18,6 +19,9 @@ const useInverterRead = (
   const { showToast } = useToast();
   const [isReading, setIsReading] = useState(false);
   const userRead = useRef(false);
+  // A read the dashboard starts by itself: a failure shows in the card, not
+  // as a toast.
+  const quietRead = useRef(false);
   const prevData = useRef<ChargePeriods | undefined>(undefined);
   const hasUnsavedChanges = form.isLoaded && form.isDirty;
 
@@ -55,11 +59,18 @@ const useInverterRead = (
   useEffect(() => {
     if (!query.isError) return;
     userRead.current = false;
-    showToast(`Couldn't load settings: ${query.error.message}`, "error");
+    const isQuiet = quietRead.current;
+    quietRead.current = false;
+    if (!isQuiet)
+      showToast(`Couldn't load settings: ${query.error.message}`, "error");
   }, [query.isError, query.error, query.errorUpdatedAt, showToast]);
 
   // `confirmed` skips the prompt when the caller has already asked (Load all).
-  const read = ({ confirmed = false }: { confirmed?: boolean } = {}) => {
+  // `quiet` skips the error toast, for the read when the dashboard opens.
+  const read = ({
+    confirmed = false,
+    quiet = false,
+  }: { confirmed?: boolean; quiet?: boolean } = {}) => {
     if (
       !confirmed &&
       hasUnsavedChanges &&
@@ -70,6 +81,7 @@ const useInverterRead = (
       return;
     const before = query.data;
     userRead.current = true;
+    quietRead.current = quiet;
     setIsReading(true);
     void query
       .refetch({ cancelRefetch: false })
@@ -85,6 +97,23 @@ const useInverterRead = (
       });
   };
 
+  // Fills the card from Growatt's copy of the settings when the dashboard
+  // opens. load puts it in the cache and returns it. If the copy can't be
+  // had, reads the inverter instead, quietly. There are no edits to lose yet.
+  const fill = async (load: () => Promise<ChargePeriods>) => {
+    setIsReading(true);
+    let data: ChargePeriods | null = null;
+    try {
+      data = await load();
+    } catch {
+      data = null;
+    } finally {
+      setIsReading(false);
+    }
+    if (data) form.load(data);
+    else read({ confirmed: true, quiet: true });
+  };
+
   // Checks the inverter in the background without locking the card.
   const verify = () => {
     void query.refetch({ cancelRefetch: false });
@@ -92,9 +121,17 @@ const useInverterRead = (
 
   return {
     read,
+    fill,
     verify,
     hasUnsavedChanges,
     isReading,
+    // The last read failed, so the card says so instead of "not loaded yet".
+    loadFailed: query.isError,
+    // When the data was read, or written after a save; 0 if never.
+    readAt: query.dataUpdatedAt,
+    isSaved: query.data !== undefined && isSavedData(query.data),
+    // Read from Growatt's copy, not the inverter.
+    isFromCopy: query.data?.raw === STORED_COPY_RAW,
     isVerifying: query.isFetching && !isReading,
   };
 };

@@ -14,7 +14,7 @@ type AuthLinkProps = { to: string; disabled?: boolean; children: ReactNode };
 type GoogleButtonProps = {
   disabled?: boolean;
   // A page to come back to after Google, instead of home.
-  next?: "settings";
+  next?: "account";
   label?: string;
 };
 

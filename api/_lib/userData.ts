@@ -24,6 +24,7 @@ type SettingsRow = {
   theme: Theme;
   charge_end: string | null;
   power_rate: number | null;
+  slot_power: number | null;
   stop_soc: number | null;
   automation_enabled: boolean;
   keep_export: boolean;
@@ -46,6 +47,9 @@ type SettingsRow = {
   notify_exports: boolean;
   notify_security: boolean;
   notify_summary: boolean;
+  show_power_now: boolean;
+  show_status_tiles: boolean;
+  show_day_chart: boolean;
 } & Record<`${Preset}_export_${"name" | "start" | "end"}`, string | null> &
   Record<`${Preset}_export_${"power" | "stop"}`, number | null>;
 
@@ -62,7 +66,8 @@ type AutomationRow = {
 const readSettings = async (tx: Tx): Promise<Settings> => {
   const rows = await tx<SettingsRow[]>`
     select window_enabled, charge_start::text as charge_start,
-      charge_end::text as charge_end, power_rate, stop_soc, automation_enabled,
+      charge_end::text as charge_end, power_rate, slot_power, stop_soc,
+      automation_enabled,
       high_export_name, high_export_start::text as high_export_start,
       high_export_end::text as high_export_end, high_export_power,
       high_export_stop,
@@ -77,7 +82,8 @@ const readSettings = async (tx: Tx): Promise<Settings> => {
       happy_charge, happy_charge_power, happy_charge_stop, happy_export,
       happy_export_power, happy_export_stop, happy_export_min_soc,
       theme, notify_failures, notify_automatic_export, notify_exports,
-      notify_security, notify_summary
+      notify_security, notify_summary, show_power_now, show_status_tiles,
+      show_day_chart
     from private.user_settings`;
   const row = rows.at(0);
   const preset = (key: Preset): ExportPreset => {
@@ -96,6 +102,7 @@ const readSettings = async (tx: Tx): Promise<Settings> => {
     chargeStart: row?.charge_start?.slice(0, 5) ?? defaultSettings.chargeStart,
     chargeEnd: row?.charge_end?.slice(0, 5) ?? defaultSettings.chargeEnd,
     powerRate: row?.power_rate ?? defaultSettings.powerRate,
+    slotPowerRate: row?.slot_power ?? defaultSettings.slotPowerRate,
     stopSOC: row?.stop_soc ?? defaultSettings.stopSOC,
     automationEnabled: row?.automation_enabled ?? false,
     exportPresets: { high: preset("high"), low: preset("low") },
@@ -129,6 +136,12 @@ const readSettings = async (tx: Tx): Promise<Settings> => {
       exports: row?.notify_exports ?? true,
       security: row?.notify_security ?? true,
       summary: row?.notify_summary ?? true,
+    },
+    // Shown until the user hides them.
+    dashboard: {
+      powerNow: row?.show_power_now ?? true,
+      statusTiles: row?.show_status_tiles ?? true,
+      dayChart: row?.show_day_chart ?? true,
     },
   };
 };

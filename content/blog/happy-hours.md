@@ -16,12 +16,12 @@ Doing both by hand means changing your Growatt charge and export times before ea
 You need:
 
 - your **Growatt login** and **Octopus API key** saved in Kelpwatt. [Getting started](https://kelpwatt.angelov.uk/blog/getting-started) shows how.
-- **Automatic charging** turned on in **Settings → Automatic charging**. Its 5-minute check is what changes your inverter. [Automatic charging on Intelligent Octopus](https://kelpwatt.angelov.uk/blog/ev-intelligent-octopus) shows how.
-- for the export, your **battery size** and **max discharge power** under **Settings → Your battery**. Kelpwatt uses them to work out how much a happy hour can charge back.
+- **Charge in Octopus slots** turned on, on the **Automations** page. Its 5-minute check is what changes your inverter. [Automatic charging on Intelligent Octopus](https://kelpwatt.angelov.uk/blog/ev-intelligent-octopus) shows how.
+- for the export, your **battery size** and **max discharge power** under **Account → Battery size and power**. Kelpwatt uses them to work out how much a happy hour can charge back.
 
 ## Book a happy hour
 
-Once your Octopus details are saved, the dashboard has a **Happy Hours** card:
+Once your Octopus details are saved, the dashboard's Octopus column has a **Happy Hours** card:
 
 1. Press **Load**. Kelpwatt gets the upcoming happy hours in your region and your token balance from Octopus.
 2. Press **Book** next to the one you want. It shows the cost in tokens and asks you to confirm.
@@ -33,22 +33,24 @@ Open **Show happy hour history** to see the ones you booked, with the electricit
 
 ## Charge during happy hours
 
-Under **Settings → Happy hours**, turn on **Charge during happy hours** and choose:
+On the **Automations** page, turn on **Charge during happy hours** and choose:
 
 - **Charge rate:** how hard to charge, like your other charge times.
 - **Charge up to:** the battery level to stop at.
 
-Then press **Save happy hour settings**.
+Then press **Save happy hour charging**.
 
 30 minutes before each happy hour you booked, Kelpwatt adds it to your inverter's charge times, with this rate and level. When it ends, Kelpwatt takes it off again. Your usual charge window and any Intelligent Octopus slots aren't touched.
 
 ## Export before happy hours
 
-Charging only helps if the battery has room. Turn on **Export before happy hours** (it needs charging on) and choose:
+Charging only helps if the battery has room. On the **Automations** page, turn on **Export before happy hours** (it needs Charge during happy hours on) and choose:
 
 - **Discharge rate:** how hard to export.
 - **Never below:** the lowest the export will take the battery.
 - **Only run if battery is at least:** a minimum level, which must be above **Never below**. If the battery is already low, there's nothing worth exporting.
+
+Then press **Save export before happy hours**.
 
 Before each happy hour, Kelpwatt reads your battery level and sets one export that **ends the minute the happy hour starts**. It exports just enough for the happy hour to charge back, never more.
 
@@ -61,7 +63,7 @@ For example, with a 10 kWh battery, a max discharge power of 3 kW, a 100% charge
 - **A 1-hour happy hour** can charge about 3 kW × 1 hour × 90% = 2.7 kWh, or 27% of the battery. Kelpwatt exports down to **73%**.
 - **Two back-to-back happy hours** count as one 2-hour one. That's about 5.4 kWh, or 54%, so it exports down to **46%**.
 
-It never goes below your **Never below** level, whatever the sums say. The settings page shows what a 1-hour happy hour would mean with your own settings.
+It never goes below your **Never below** level, whatever the sums say. The Automations page shows what a 1-hour happy hour would mean with your own settings.
 
 ### Your own export times
 
@@ -74,7 +76,7 @@ The export doesn't run before a happy hour if:
 - the battery is below your minimum,
 - the battery is already low enough to fill up during it,
 - the export would last less than 5 minutes,
-- an **Export to grid until battery %** you started is still running,
+- an **Export until battery %** you started is still running,
 - your car is plugged in. Kelpwatt counts it as plugged in when Intelligent Octopus has charging planned, so your battery doesn't export while the car needs cheap power, or
 - no check got to it in time before the happy hour.
 

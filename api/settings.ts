@@ -5,6 +5,7 @@ import {
   automaticExportSchema,
   batterySchema,
   dailyExportSchema,
+  dashboardSchema,
   exportPresetsSchema,
   happyHoursSchema,
   notificationsSchema,
@@ -53,6 +54,9 @@ const presetDetails = ({ high, low }: ExportPresets) =>
 // PUT ?part=notifications NotificationPrefs → Settings. Which kinds of push
 //   notification to send, on every device the user turned them on for.
 //   Leaves everything else alone. Not audited, like the theme.
+// PUT ?part=dashboard DashboardSections → Settings. Which parts of the
+//   dashboard's status strip are shown. Leaves everything else alone. Not
+//   audited, like the theme.
 const handler = async (req: VercelRequest, res: VercelResponse) => {
   if (!allowMethods(req, res, ["GET", "PUT"]) || !checkOrigin(req, res)) return;
   const user = await requireUser(req, res);
@@ -129,6 +133,34 @@ const handler = async (req: VercelRequest, res: VercelResponse) => {
           insert into private.user_settings (user_id, theme)
           values (${userId}, ${theme})
           on conflict (user_id) do update set theme = excluded.theme`;
+        return readSettings(tx);
+      }),
+    );
+    return;
+  }
+
+  if (req.query.part === "dashboard") {
+    const body = dashboardSchema.safeParse(req.body);
+    if (!body.success) {
+      sendError(
+        res,
+        400,
+        "invalid_input",
+        body.error.issues[0]?.message ?? "Invalid input",
+      );
+      return;
+    }
+    const { powerNow, statusTiles, dayChart } = body.data;
+    res.json(
+      await withUser(userId, async (tx) => {
+        await tx`
+          insert into private.user_settings
+            (user_id, show_power_now, show_status_tiles, show_day_chart)
+          values (${userId}, ${powerNow}, ${statusTiles}, ${dayChart})
+          on conflict (user_id) do update set
+            show_power_now = excluded.show_power_now,
+            show_status_tiles = excluded.show_status_tiles,
+            show_day_chart = excluded.show_day_chart`;
         return readSettings(tx);
       }),
     );
@@ -356,7 +388,7 @@ const handler = async (req: VercelRequest, res: VercelResponse) => {
         res,
         409,
         "automation_off",
-        "Turn on automatic charging before charging during happy hours",
+        "Turn on Charge in Octopus slots before charging during happy hours",
       );
       return;
     }
@@ -393,14 +425,15 @@ const handler = async (req: VercelRequest, res: VercelResponse) => {
     await tx`
       insert into private.user_settings
         (user_id, window_enabled, charge_start, charge_end, power_rate,
-          stop_soc, automation_enabled)
+          slot_power, stop_soc, automation_enabled)
       values (${userId}, ${settings.windowEnabled}, ${settings.chargeStart},
-        ${settings.chargeEnd}, ${settings.powerRate}, ${settings.stopSOC},
-        ${settings.automationEnabled})
+        ${settings.chargeEnd}, ${settings.powerRate}, ${settings.slotPowerRate},
+        ${settings.stopSOC}, ${settings.automationEnabled})
       on conflict (user_id) do update set
         window_enabled = excluded.window_enabled,
         charge_start = excluded.charge_start, charge_end = excluded.charge_end,
-        power_rate = excluded.power_rate, stop_soc = excluded.stop_soc,
+        power_rate = excluded.power_rate, slot_power = excluded.slot_power,
+        stop_soc = excluded.stop_soc,
         automation_enabled = excluded.automation_enabled`;
     // The inverter may have changed while automation was off.
     await recheckInverter(tx);

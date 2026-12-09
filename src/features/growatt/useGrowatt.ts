@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { apiRequest } from "../../lib/apiClient";
-import type { PeriodsBody } from "../../types/Api";
+import type { PeriodsBody, StoredSettings } from "../../types/Api";
 import type {
   ChargePeriod,
   ChargePeriods,
@@ -42,6 +42,18 @@ const chargePeriodsQueryOptions = queryOptions({
   retry: false,
   staleTime: Infinity,
 });
+
+// Read by the Export times card; the status strip only reads the cache.
+const dischargePeriodsQueryOptions = queryOptions({
+  queryKey: DISCHARGE_KEY,
+  queryFn: () => growattRequest<ChargePeriods>("discharge"),
+  retry: false,
+  staleTime: Infinity,
+});
+
+// Growatt's copy of both cards' settings, in under a second and without asking
+// the inverter, so it doesn't wait in the queue above.
+const fetchGrowattCopy = () => apiRequest<StoredSettings>("growatt/settings");
 
 // The enabled slots in order; the server turns the rest off.
 const enabledSlots = (slots: SlotParam[]) =>
@@ -117,10 +129,7 @@ const useGrowatt = () => {
   });
 
   const dischargePeriodsQuery = useQuery({
-    queryKey: DISCHARGE_KEY,
-    queryFn: () => growattRequest<ChargePeriods>("discharge"),
-    retry: false,
-    staleTime: Infinity,
+    ...dischargePeriodsQueryOptions,
     enabled: false,
   });
 
@@ -143,6 +152,8 @@ export {
   CHARGE_KEY,
   DISCHARGE_KEY,
   chargePeriodsQueryOptions,
+  dischargePeriodsQueryOptions,
+  fetchGrowattCopy,
   isSavedData,
   putPeriods,
   toPeriods,

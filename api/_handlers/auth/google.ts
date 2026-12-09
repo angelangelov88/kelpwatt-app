@@ -4,7 +4,7 @@ import { allowMethods, clientIp } from "../../_lib/http";
 import { countHit } from "../../_lib/rateLimit";
 
 // GET → redirect to Google, which comes back to /api/auth/callback.
-// ?next=settings comes back to that page instead of home (e.g. logging in again
+// ?next=account comes back to that page instead of home (e.g. logging in again
 // to add a password). Only names in AFTER_GOOGLE_PAGES count, so it can't send
 // the user anywhere else.
 const handler = async (req: VercelRequest, res: VercelResponse) => {

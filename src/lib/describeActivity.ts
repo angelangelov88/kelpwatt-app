@@ -63,6 +63,7 @@ const SIGN_IN_METHODS: Record<string, string> = {
 
 const CHECK_FAILURES: Record<string, string> = {
   growatt_login_failed: "Wrong Growatt username or password",
+  growatt_locked: "Growatt had locked the account after too many logins",
   growatt_serial_failed: "The inverter serial number didn't match the account",
   growatt_unsupported_inverter:
     "Kelpwatt doesn't support this kind of inverter yet",
@@ -220,7 +221,8 @@ const describeAutomaticExport = (details: unknown): ActivityDescription => {
         detail: join([
           at && `Set for ${at}`,
           text(details, "message"),
-          flag(details, "paused") && "Update your saved login in Settings",
+          flag(details, "paused") &&
+            "Update your saved login on the Account page",
         ]),
         failed: true,
       };
@@ -305,7 +307,8 @@ const describeHappyExport = (details: unknown): ActivityDescription => {
           before,
           text(details, "message"),
           flag(details, "retrying") && "Trying again at the next check",
-          flag(details, "paused") && "Update your saved login in Settings",
+          flag(details, "paused") &&
+            "Update your saved login on the Account page",
         ]),
         failed: true,
       };
@@ -427,6 +430,8 @@ const describeActivity = ({
       const start = text(details, "chargeStart");
       const end = text(details, "chargeEnd");
       const automation = flag(details, "automationEnabled");
+      // null or missing: the slots use the window's power.
+      const slotPower = number(details, "slotPowerRate");
       return {
         title: "Battery charging settings saved",
         detail: join([
@@ -434,6 +439,9 @@ const describeActivity = ({
             ? start && end && `Window ${start}–${end}`
             : "No charge window",
           ...powerAndStop(details),
+          windowOn &&
+            slotPower !== undefined &&
+            `Octopus slots outside it at ${String(slotPower)}%`,
           automation !== undefined &&
             `automatic charging ${automation ? "on" : "off"}`,
         ]),
@@ -467,7 +475,7 @@ const describeActivity = ({
         failed: !ok,
       };
     }
-    // Daily export, after a save in Settings or Growatt's nightly reset.
+    // Daily export, after it's turned on or Growatt's nightly reset.
     case "export_restored":
       return flag(details, "ok") === false
         ? {

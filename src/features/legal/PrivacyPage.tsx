@@ -12,7 +12,8 @@ const PrivacyPage = () => (
       This notice explains what personal data Kelpwatt ({SITE}) collects, why,
       who it&apos;s shared with and the rights you have. In short: we collect
       only what the app needs to work, we never sell it or use it for
-      advertising, and you can download or delete it at any time from Settings.
+      advertising, and you can download or delete it at any time from your
+      Account page.
     </p>
 
     <LegalSection title="Who we are">
@@ -51,7 +52,8 @@ const PrivacyPage = () => (
           minimum battery level), your happy hour settings (whether to charge
           during and export before the happy hours you book, with their rates
           and battery levels), the theme you chose (light, dark or your
-          device&apos;s setting), and which kinds of notification you want.
+          device&apos;s setting), which kinds of notification you want, and
+          which parts of the dashboard you&apos;ve hidden.
         </li>
         <li>
           <strong className="text-gray-100">Notifications:</strong> if you turn
@@ -109,13 +111,17 @@ const PrivacyPage = () => (
       </ul>
       <p>
         To show your dashboard and plan charging, the app also fetches your
-        inverter&apos;s charge settings from Growatt and your planned charging
-        times, saving sessions, happy hours (including the electricity you used
-        and any credit for ones you booked) and token balance from Octopus. With
-        automatic charging on, it fetches your planned charging times every 5
-        minutes, and with charging during happy hours on, the happy hours you
-        booked too. These are fetched when needed and not stored, apart from
-        what the activity log and the automatic charging status record.
+        inverter&apos;s charge settings, battery level, the power flowing now
+        and today&apos;s 5-minute power and battery readings so far (solar,
+        battery, grid and home) from Growatt and your tariff&apos;s name,
+        whether you have a car or charger on Intelligent Octopus, your planned
+        charging times, saving sessions, happy hours (including the electricity
+        you used and any credit for ones you booked) and token balance from
+        Octopus. With automatic charging on, it fetches your planned charging
+        times every 5 minutes, and with charging during happy hours on, the
+        happy hours you booked too. These are fetched when needed and not
+        stored, apart from what the activity log and the automatic charging
+        status record.
       </p>
     </LegalSection>
 
@@ -184,14 +190,16 @@ const PrivacyPage = () => (
         </li>
         <li>
           <strong className="text-gray-100">Growatt</strong>: we sign in to your
-          Growatt account and read or change your inverter&apos;s settings.
-          Growatt is based in China and its servers may be outside the UK.
+          Growatt account to read your inverter&apos;s settings, battery level
+          and power figures, and to change its settings. Growatt is based in
+          China and its servers may be outside the UK.
         </li>
         <li>
           <strong className="text-gray-100">Octopus Energy</strong>: we use your
-          API key to read your planned charging times, saving sessions, happy
-          hours and token balance, and to join a session or book or cancel a
-          happy hour when you ask.
+          API key to read your tariff&apos;s name, whether you have a car or
+          charger on Intelligent Octopus, your planned charging times, saving
+          sessions, happy hours and token balance, and to join a session or book
+          or cancel a happy hour when you ask.
         </li>
         <li>
           <strong className="text-gray-100">
@@ -247,7 +255,7 @@ const PrivacyPage = () => (
         browser never holds a token or a secret: you stay signed in with cookies
         that scripts can&apos;t read. The database can only be reached by our
         server, and each request can only reach its own user&apos;s data. You
-        can add two-step verification in Settings.
+        can add two-step verification on your Account page.
       </p>
     </LegalSection>
 
@@ -256,13 +264,13 @@ const PrivacyPage = () => (
       <ul className="list-disc pl-5 flex flex-col gap-2">
         <li>
           get a copy of your data: use <em>Download your data</em> in{" "}
-          <Link to="/settings" className="text-violet-400 hover:underline">
-            Settings
+          <Link to="/account" className="text-violet-400 hover:underline">
+            your Account page
           </Link>
           , which also gives it to you in a reusable format;
         </li>
         <li>
-          have it deleted: use <em>Delete account</em> in Settings;
+          have it deleted: use <em>Delete account</em> on your Account page;
         </li>
         <li>have it corrected, for example your email address;</li>
         <li>object to, or ask us to limit, how we use it.</li>

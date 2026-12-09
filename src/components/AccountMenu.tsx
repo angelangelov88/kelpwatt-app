@@ -77,11 +77,14 @@ const AccountMenu = ({ email, onLogout, isLoggingOut }: AccountMenuProps) => {
         <Link to="/" onClick={close} className={ITEM}>
           Dashboard
         </Link>
+        <Link to="/automations" onClick={close} className={ITEM}>
+          Automations
+        </Link>
         <Link to="/activity" onClick={close} className={ITEM}>
           Activity
         </Link>
-        <Link to="/settings" onClick={close} className={ITEM}>
-          Settings
+        <Link to="/account" onClick={close} className={ITEM}>
+          Account
         </Link>
         <button
           type="button"

@@ -13,6 +13,10 @@ import type {
 //
 // Rules, from the user's settings:
 // - Their charge power and stop-at-battery level.
+// - With a window and a power of its own for Octopus slots outside it
+//   (slotPowerRate), the power is the slots' while one runs or is the next
+//   charge time to start, else the window's: Growatt has one power for all
+//   its charge times, so each check sets the one about to be used.
 // - If they use their own overnight window (23:30–05:30 by default), it's slot
 //   1. It may cross midnight, e.g. 23:30–05:30.
 // - Octopus periods are trimmed to the parts outside that window (dropped entirely if
@@ -110,6 +114,13 @@ const merge = (pieces: Piece[]): Piece[] => {
   return merged;
 };
 
+// Minutes from now until a same-day period starts: 0 while it runs. Its end
+// may be past midnight (above DAY).
+const minutesUntil = (start: number, end: number, now: number) => {
+  const sinceStart = (now - start + DAY) % DAY;
+  return sinceStart < end - start ? 0 : (start - now + DAY) % DAY;
+};
+
 const buildChargePlan = (
   dispatches: Dispatch[],
   settings: ChargeSettings,
@@ -137,8 +148,22 @@ const buildChargePlan = (
     ...kept.map((p) => toSlot(p.start, p.end)),
   ];
   while (slots.length < MAX_SLOTS) slots.push(null);
+  const nowMinutes = toUkMinutes(now);
+  const nextSlot = Math.min(
+    ...kept.map((p) => minutesUntil(p.start, p.end, nowMinutes)),
+  );
+  const nextWindow = minutesUntil(
+    windowStart,
+    windowStart + ((windowEnd - windowStart + DAY) % DAY),
+    nowMinutes,
+  );
+  const slotPower = settings.windowEnabled ? settings.slotPowerRate : null;
   return {
-    powerRate: String(settings.powerRate),
+    powerRate: String(
+      slotPower !== null && nextSlot < nextWindow
+        ? slotPower
+        : settings.powerRate,
+    ),
     stopSOC: String(settings.stopSOC),
     slots: slots as Slots,
     skipped: periods.length - kept.length,

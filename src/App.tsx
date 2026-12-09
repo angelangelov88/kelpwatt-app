@@ -1,8 +1,10 @@
 import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
 import AppLayout from "./components/AppLayout";
 import AboutPage from "./features/about/AboutPage";
+import AccountPage from "./features/account/AccountPage";
 import ContactPage from "./features/about/ContactPage";
 import ActivityPage from "./features/activity/ActivityPage";
+import AutomationsPage from "./features/automations/AutomationsPage";
 import AuthRoute from "./features/auth/AuthRoute";
 import ForgotPasswordPage from "./features/auth/ForgotPasswordPage";
 import LoginPage from "./features/auth/LoginPage";
@@ -12,7 +14,6 @@ import SignUpPage from "./features/auth/SignUpPage";
 import DashboardPage from "./features/dashboard/DashboardPage";
 import PrivacyPage from "./features/legal/PrivacyPage";
 import TermsPage from "./features/legal/TermsPage";
-import SettingsPage from "./features/settings/SettingsPage";
 
 const router = createBrowserRouter([
   // Every page shares the header and footer.
@@ -36,10 +37,14 @@ const router = createBrowserRouter([
         children: [
           { path: "/reset-password", element: <ResetPasswordPage /> },
           { path: "/", element: <DashboardPage /> },
-          { path: "/settings", element: <SettingsPage /> },
+          { path: "/automations", element: <AutomationsPage /> },
+          { path: "/account", element: <AccountPage /> },
           { path: "/activity", element: <ActivityPage /> },
         ],
       },
+      // The old Settings page, for links and bookmarks from before the
+      // Account page.
+      { path: "/settings", element: <Navigate to="/account" replace /> },
       // Open to everyone, signed in or not.
       { path: "/about", element: <AboutPage /> },
       { path: "/contact", element: <ContactPage /> },

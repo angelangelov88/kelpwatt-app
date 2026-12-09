@@ -152,7 +152,7 @@ type AutomationStateRow = {
   // the last one worked), and whether a notification was sent for it.
   failing_since: Date | null;
   failure_notified: boolean;
-  // Settings → Happy hours export: the start of the happy hour it last ran,
+  // Export before happy hours: the start of the happy hour it last ran,
   // was skipped or given up for; and the code of the last failure logged for
   // it, null if none.
   happy_export_for: Date | null;

@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import useToast from "../../contexts/useToast";
 import { apiRequest } from "../../lib/apiClient";
 import { describePlan } from "../../lib/chargePlan";
@@ -12,6 +17,23 @@ const AUTOMATION_KEY = ["automation"];
 // anything.
 const STALE_MS = 15 * 60 * 1000;
 
+// The schedule runs every 5 minutes, so a minute is fresh enough. Shared with
+// the status strip.
+const automationStatusQueryOptions = queryOptions({
+  queryKey: AUTOMATION_KEY,
+  queryFn: () => apiRequest<AutomationStatus>("automation"),
+  refetchInterval: 60_000,
+});
+
+// True when the checks seem to have stopped. Measured from when the status
+// was fetched (every minute), not from now, so rendering stays pure.
+const isStatusStale = (
+  status: AutomationStatus | undefined,
+  fetchedAt: number,
+) =>
+  !!status?.checkedAt &&
+  fetchedAt - new Date(status.checkedAt).getTime() > STALE_MS;
+
 // What automatic charging last did, and the Sync now button. Only used while
 // automation is on. onChecked runs after every Sync now that reached the
 // server, e.g. to refresh the Octopus slots shown.
@@ -19,12 +41,7 @@ const useAutomation = ({ onChecked }: { onChecked: () => void }) => {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
 
-  // The schedule runs every 5 minutes, so a minute is fresh enough.
-  const statusQuery = useQuery({
-    queryKey: AUTOMATION_KEY,
-    queryFn: () => apiRequest<AutomationStatus>("automation"),
-    refetchInterval: 60_000,
-  });
+  const statusQuery = useQuery(automationStatusQueryOptions);
 
   const checkNow = useMutation({
     mutationFn: () =>
@@ -33,7 +50,7 @@ const useAutomation = ({ onChecked }: { onChecked: () => void }) => {
       queryClient.setQueryData(AUTOMATION_KEY, status);
       onChecked();
       if (result === "applied" && plan) {
-        // Show the new charge periods on the Charge battery card straight away.
+        // Show the new charge periods on the Charge times card straight away.
         queryClient.setQueryData(CHARGE_KEY, toPeriods(plan));
         showToast(
           `Inverter updated: ${describePlan(plan) || "no charge slots"}`,
@@ -54,12 +71,7 @@ const useAutomation = ({ onChecked }: { onChecked: () => void }) => {
     },
   });
 
-  // Measured from when the status was fetched (every minute), not from now,
-  // so rendering stays pure.
-  const checkedAt = statusQuery.data?.checkedAt;
-  const isStale =
-    !!checkedAt &&
-    statusQuery.dataUpdatedAt - new Date(checkedAt).getTime() > STALE_MS;
+  const isStale = isStatusStale(statusQuery.data, statusQuery.dataUpdatedAt);
 
   return {
     status: statusQuery.data,
@@ -71,4 +83,5 @@ const useAutomation = ({ onChecked }: { onChecked: () => void }) => {
   };
 };
 
+export { automationStatusQueryOptions, isStatusStale };
 export default useAutomation;

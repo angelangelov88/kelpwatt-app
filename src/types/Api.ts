@@ -21,6 +21,7 @@ import type {
 import type {
   batterySchema,
   dailyExportSchema,
+  dashboardSchema,
   automaticExportSchema,
   exportPresetsSchema,
   happyHoursSchema,
@@ -35,6 +36,7 @@ import type {
   HappyHourBooking,
   PowerDownSession,
 } from "./Octopus";
+import type { ChargePeriods, MixStatus } from "./Growatt";
 
 // Shared by the api/ functions and the app.
 
@@ -80,11 +82,28 @@ type MfaEnrollment = {
 // ChargePeriods type from Growatt.ts.
 type PeriodsBody = z.infer<typeof periodsSchema>;
 
-// GET /api/growatt/battery: how full the battery is now, in percent.
-type BatterySoc = { soc: number };
+// GET /api/growatt/battery: how full the battery is now, in percent, and the
+// power flowing now. With ?day=1, also today's readings for the chart.
+type BatteryStatus = MixStatus;
+
+// GET /api/growatt/settings: the charge and export times Growatt keeps, which
+// fill the cards when the dashboard opens. updatedAt: when Growatt last heard
+// from the datalogger, as an ISO string.
+type StoredSettings = {
+  charge: ChargePeriods;
+  discharge: ChargePeriods;
+  updatedAt: string | null;
+};
 
 // GET /api/octopus/slots
-type OctopusSlots = { plannedDispatches: Dispatch[] };
+// hasSmartDevice: false when the account has no car or charger on Intelligent
+// Octopus, so there are no slots to show. tariffName: the import tariff's name,
+// or null if Octopus didn't say.
+type OctopusSlots = {
+  plannedDispatches: Dispatch[];
+  hasSmartDevice: boolean;
+  tariffName: string | null;
+};
 
 // GET /api/octopus/sessions. SavingSessionsData, with the dates as ISO strings.
 type SessionJson = Omit<PowerDownSession, "startAt" | "endAt"> & {
@@ -148,6 +167,11 @@ type BatteryInfo = z.infer<typeof batterySchema>;
 type ThemeSetting = z.infer<typeof themeSchema>;
 type Theme = ThemeSetting["theme"];
 
+// PUT /api/settings?part=dashboard: which parts of the dashboard's status
+// strip are shown.
+type DashboardSections = z.infer<typeof dashboardSchema>;
+type DashboardSection = keyof DashboardSections;
+
 // Which kinds of push notification the user wants.
 type NotificationPrefs = z.infer<typeof notificationsSchema>;
 type NotificationCategory = keyof NotificationPrefs;
@@ -162,6 +186,7 @@ type Settings = ChargeSettings & {
   happyHours: HappyHourSettings;
   theme: Theme;
   notifications: NotificationPrefs;
+  dashboard: DashboardSections;
 } & { [K in keyof BatteryInfo]: BatteryInfo[K] | null };
 
 // GET /api/automation: what automatic charging last did. Times are ISO
@@ -245,6 +270,15 @@ type ActivityPage = {
   nextBefore: string | null;
 };
 
+// The rules on the Automations page that run by themselves, named as their
+// #anchors there.
+type RuleId =
+  | "octopus-slots"
+  | "happy-charge"
+  | "export-evening"
+  | "export-daily"
+  | "happy-export";
+
 // How a signed_in entry in the activity log logged in.
 type SignInMethod = "password" | "google" | "email_link";
 
@@ -281,11 +315,14 @@ export type {
   Theme,
   NotificationPrefs,
   NotificationCategory,
+  DashboardSections,
+  DashboardSection,
   Settings,
   AutomationStatus,
   CheckNowResult,
   PeriodsBody,
-  BatterySoc,
+  BatteryStatus,
+  StoredSettings,
   OctopusSlots,
   SessionJson,
   SavingSessions,
@@ -300,6 +337,7 @@ export type {
   PushEndpointBody,
   ActivityEntry,
   ActivityPage,
+  RuleId,
   SignInMethod,
   DeleteAccountBody,
 };

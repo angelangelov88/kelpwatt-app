@@ -3,8 +3,12 @@ import type {
   ReactNode,
   TextareaHTMLAttributes,
 } from "react";
+import type { RuleId } from "./Api";
 
 type SpinnerProps = { className?: string };
+
+// label: what's loading, e.g. "Loading your dashboard…".
+type PageLoadingProps = { label: string };
 
 type AppLogoProps = { className?: string };
 
@@ -68,13 +72,34 @@ type AccountMenuProps = {
 // An ⓘ button that explains a card. label names the card, e.g. "Battery First".
 type InfoTipProps = { label: string; children: ReactNode };
 
+// How long ago something happened, e.g. "read 2 min ago". at: the time, in
+// ms. prefix: the word in front, such as "read" or "Checked".
+type TimeAgoProps = { at: number; prefix: string };
+
+// The heading above a dashboard column: the provider, what it covers, an ⓘ
+// tip and one button that reloads that provider's cards.
+type ColumnHeaderProps = {
+  id: string;
+  provider: string;
+  covers: string;
+  tip: ReactNode;
+  buttonLabel: string;
+  busyLabel: string;
+  isBusy: boolean;
+  onClick: () => void;
+};
+
 type HoverTipProps = {
   tip: string | null;
   children: (describedBy: string | undefined) => ReactNode;
 };
 
+// The rules a dashboard card's footer shows; its link opens the first.
+type RuleFooterProps = { rules: RuleId[] };
+
 export type {
   SpinnerProps,
+  PageLoadingProps,
   AppLogoProps,
   NotReadYetProps,
   FieldErrors,
@@ -85,6 +110,9 @@ export type {
   SubmitButtonProps,
   FormAlertProps,
   InfoTipProps,
+  ColumnHeaderProps,
+  TimeAgoProps,
   HoverTipProps,
   AccountMenuProps,
+  RuleFooterProps,
 };

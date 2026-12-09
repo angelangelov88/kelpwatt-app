@@ -1,7 +1,7 @@
 import useTheme from "../contexts/useTheme";
 
 // The header's quick switch between light and dark, signed in or not: a moon
-// in dark, a sun in light. Settings → Appearance also has System.
+// in dark, a sun in light. Account → Appearance also has System.
 const ThemeToggle = () => {
   const { resolved, setPreference } = useTheme();
   const next = resolved === "dark" ? "light" : "dark";

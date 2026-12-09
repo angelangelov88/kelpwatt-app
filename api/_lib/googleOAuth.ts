@@ -23,7 +23,7 @@ const COOKIE_OPTIONS = {
 
 // The pages a Google login may come back to, by the name /api/auth/google
 // accepts in ?next=. Anything else lands on home.
-const AFTER_GOOGLE_PAGES = new Map([["settings", "/settings"]]);
+const AFTER_GOOGLE_PAGES = new Map([["account", "/account"]]);
 
 const randomToken = () => randomBytes(32).toString("base64url");
 const sha256 = (value: string) => createHash("sha256").update(value).digest();

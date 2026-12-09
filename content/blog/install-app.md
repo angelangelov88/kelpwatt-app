@@ -50,12 +50,12 @@ On a Mac, Safari can do the same from **File → Add to Dock**.
 
 ## Turn on notifications
 
-Once Kelpwatt is installed, open it, go to **Settings → Notifications** and turn on **Notifications on this device**. [Get a notification when your Growatt battery needs you](https://kelpwatt.angelov.uk/blog/notifications) explains what you'll be notified about and how to choose.
+Once Kelpwatt is installed, open it, go to **Account → Notifications** and turn on **Notifications on this device**. [Get a notification when your Growatt battery needs you](https://kelpwatt.angelov.uk/blog/notifications) explains what you'll be notified about and how to choose.
 
 ## Removing it
 
 Remove it like any other app: long-press the icon and choose **Uninstall** on Android or **Remove App** on iPhone. On a computer, open Kelpwatt, then use the **⋮** or **⋯** menu in its window.
 
-Removing the app doesn't delete your Kelpwatt account. Before you remove it, turn off **Notifications on this device** in Settings, or log out.
+Removing the app doesn't delete your Kelpwatt account. Before you remove it, turn off **Notifications on this device** on the Account page, or log out.
 
 _Kelpwatt isn't affiliated with Growatt or Octopus Energy._
