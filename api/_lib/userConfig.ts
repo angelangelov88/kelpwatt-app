@@ -97,8 +97,15 @@ const loadSession = async (userId: string) => {
 
 // Saves the session from a login, encrypted, for the user's next requests.
 // Never throws: a request whose session isn't saved still works.
-const saveSession = async (userId: string, session: string) => {
-  console.info(`growatt login for ${userId.slice(0, 8)}`);
+// hadSaved: a saved session was tried first, so Growatt had ended it.
+const saveSession = async (
+  userId: string,
+  session: string,
+  hadSaved: boolean,
+) => {
+  console.info(
+    `growatt login for ${userId.slice(0, 8)} (${hadSaved ? "saved session ended" : "none saved"})`,
+  );
   try {
     const sealed = encryptSecret(session, userId, "growatt_session");
     await withUser(
@@ -133,7 +140,8 @@ const growattClientFor = (
     deadline,
     ...(saved && {
       session: saved.session,
-      onSession: (session) => saveSession(saved.userId, session),
+      onSession: (session) =>
+        saveSession(saved.userId, session, saved.session !== ""),
     }),
   });
 

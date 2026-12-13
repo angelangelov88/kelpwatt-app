@@ -40,6 +40,10 @@ class GrowattLoginError extends Error {
 
 const GROWATT_LOCKED_RESULT = -5;
 
+// The login's cookies that make up a session: Growatt's session id and its
+// load balancer's choice of server.
+const SESSION_COOKIES = ["JSESSIONID", "SERVERID", "SERVERCORSID"];
+
 const REQUEST_TIMEOUT_MS = 20_000;
 // Not worth starting a request with less time left than this.
 const MIN_REQUEST_MS = 2_000;
@@ -165,12 +169,18 @@ const createGrowattClient = ({
         redirect: "manual",
       });
 
-      // Only a login's cookie is a session: Growatt sends a new, logged-out
-      // one with every reply to a request that isn't logged in.
-      const setCookie = path === "/login" && res.headers.get("set-cookie");
-      if (setCookie) {
-        const match = /JSESSIONID=[^;]+/.exec(setCookie);
-        if (match) sessionCookie = match[0];
+      // Only a login's cookies are a session: Growatt sends a new, logged-out
+      // one with every reply to a request that isn't logged in. SERVERID and
+      // SERVERCORSID pick the Growatt server that holds the session; without
+      // them, a request from another IP address (each Vercel function can
+      // have its own) may reach one that doesn't know it.
+      if (path === "/login") {
+        const cookies = res.headers
+          .getSetCookie()
+          .map((c) => c.split(";")[0])
+          .filter((c) => SESSION_COOKIES.includes(c.split("=")[0]));
+        if (cookies.some((c) => c.startsWith("JSESSIONID=")))
+          sessionCookie = cookies.join("; ");
       }
 
       return {
