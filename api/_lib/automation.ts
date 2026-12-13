@@ -97,11 +97,13 @@ const FAILURE_NOTIFY_AFTER_MS = 30 * 60 * 1000;
 // A failure whose code and message are safe to show the user (they're on the
 // dashboard and in their data export). pause: a saved login was refused, and
 // retrying it every 5 minutes could get the account locked.
+// call: which Octopus or Growatt call failed, for the log only.
 class AutomationError extends Error {
   constructor(
     readonly code: string,
     message: string,
     readonly pause = false,
+    readonly call?: string,
   ) {
     super(message);
   }
@@ -159,7 +161,12 @@ const octopusCalls = (apiKey: string, account: string): OctopusCalls => {
             "Octopus didn't accept your saved API key. If you replaced it, update it on the Account page",
             true,
           )
-        : new AutomationError("octopus_failed", octopusMessage(err));
+        : new AutomationError(
+            "octopus_failed",
+            octopusMessage(err),
+            false,
+            "octopus token",
+          );
     }
   });
   return {
@@ -173,7 +180,12 @@ const octopusCalls = (apiKey: string, account: string): OctopusCalls => {
         // none, so the exports, happy hours and charging carry on. If Octopus
         // won't say, hasSmartDevice assumes a device and this still fails.
         if (!(await hasSmartDevice(t, account))) return [];
-        throw new AutomationError("octopus_failed", octopusMessage(err));
+        throw new AutomationError(
+          "octopus_failed",
+          octopusMessage(err),
+          false,
+          "octopus planned dispatches",
+        );
       }
     }),
     // The happy hours the user booked.
@@ -183,13 +195,20 @@ const octopusCalls = (apiKey: string, account: string): OctopusCalls => {
       try {
         data = await fetchHappyHours(t, account);
       } catch (err) {
-        throw new AutomationError("happy_hours_failed", octopusMessage(err));
+        throw new AutomationError(
+          "happy_hours_failed",
+          octopusMessage(err),
+          false,
+          "octopus happy hours",
+        );
       }
       // Not "nothing booked": that would take happy hours off the inverter.
       if (!data.bookingsKnown)
         throw new AutomationError(
           "happy_hours_failed",
           "Octopus didn't send your happy hour bookings",
+          false,
+          "octopus happy hours",
         );
       return data.bookings;
     }),
@@ -468,11 +487,15 @@ const checkCharge = async (
       err instanceof AutomationError
         ? err
         : new AutomationError("internal", "Something went wrong on our side");
-    // Only codes and messages, never the error object; the user id is shortened.
+    // Only codes, call names and messages, never the error object; the user
+    // id is shortened. An Octopus message is its own error text and code
+    // (e.g. KT-CT-4340), with nothing about the account.
     console.error(
       `automation failed for ${userId.slice(0, 8)}:`,
       err instanceof AutomationError
-        ? err.code
+        ? err.call
+          ? `${err.code} in ${err.call}${err.call.startsWith("octopus") ? ` (${err.message})` : ""}`
+          : err.code
         : err instanceof Error
           ? err.message
           : "unknown error",
