@@ -42,7 +42,9 @@ const PrivacyPage = () => (
           Growatt&apos;s login uses), your inverter&apos;s serial number, your
           Octopus API key and account number, and when we last checked they
           work. The username, password and API key are encrypted before
-          they&apos;re stored and are never shown again, not even to you.
+          they&apos;re stored and are never shown again, not even to you. After
+          signing in to Growatt, we also keep the session Growatt gives us,
+          encrypted, so we don&apos;t have to sign in again for each request.
         </li>
         <li>
           <strong className="text-gray-100">Your settings:</strong> your charge
@@ -229,6 +231,11 @@ const PrivacyPage = () => (
         </li>
         <li>
           The activity log: 12 months, then entries are deleted automatically.
+        </li>
+        <li>
+          Your Growatt session: replaced at the next sign-in to Growatt, and
+          deleted when you change or remove your Growatt details. Growatt itself
+          ends it after about 15 minutes.
         </li>
         <li>Rate-limit counters: one day.</li>
         <li>

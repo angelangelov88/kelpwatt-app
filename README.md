@@ -197,6 +197,7 @@ This is how production is set up, and what you'd repeat for a fresh copy.
    | `0019_export_car_stop`    | Stops an automatic export once the car is plugged in                |
    | `0020_dashboard_sections` | Which parts of the dashboard's status strip are hidden              |
    | `0021_slot_power`         | A charge power for Octopus slots outside the user's own window      |
+   | `0022_growatt_sessions`   | One Growatt login shared by a user's requests, kept encrypted       |
 
    There's no migration tool. Each migration is applied by hand, once. Before `0007`, store `CRON_SECRET` in Vault (see [Automatic charging](#automatic-charging)).
 

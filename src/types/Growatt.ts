@@ -47,6 +47,11 @@ type GrowattConfig = {
   // When to stop calling Growatt (epoch ms), so a check ends before its
   // function is stopped. No limit if left out.
   deadline?: number;
+  // A session (Growatt's JSESSIONID cookie) from an earlier login, used until
+  // Growatt says it has ended.
+  session?: string;
+  // Called with the new session after each login. Must not throw.
+  onSession?: (session: string) => Promise<void>;
 };
 
 // A slot as edited in the form.

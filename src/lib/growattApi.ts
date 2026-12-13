@@ -29,7 +29,20 @@ class GrowattLockedError extends Error {
   }
 }
 
+// Growatt refused the login for any other reason: most likely a wrong or
+// changed password. A reply that isn't a login result (an outage) isn't this.
+class GrowattLoginError extends Error {
+  constructor() {
+    super("Growatt didn't accept the username and password");
+    this.name = "GrowattLoginError";
+  }
+}
+
 const GROWATT_LOCKED_RESULT = -5;
+
+// The login's cookies that make up a session: Growatt's session id and its
+// load balancer's choice of server.
+const SESSION_COOKIES = ["JSESSIONID", "SERVERID", "SERVERCORSID"];
 
 const REQUEST_TIMEOUT_MS = 20_000;
 // Not worth starting a request with less time left than this.
@@ -122,13 +135,15 @@ const createGrowattClient = ({
   buildUrl,
   debug = false,
   deadline,
+  session = "",
+  onSession,
 }: GrowattConfig) => {
   const timeLeft = () =>
     deadline === undefined ? Infinity : deadline - Date.now();
 
   // The session lives only in this client, so on the server one user's Growatt
-  // session can never be used for another.
-  let sessionCookie = "";
+  // session can never be used for another. It can start from a saved one.
+  let sessionCookie = session;
   let loginPromise: Promise<void> | null = null;
 
   // Sends one request on the session and gives back the reply's text.
@@ -150,15 +165,29 @@ const createGrowattClient = ({
         headers,
         body: body ? new URLSearchParams(body) : undefined,
         signal: AbortSignal.timeout(Math.min(left, REQUEST_TIMEOUT_MS)),
+        // Logged out, Growatt redirects most requests to its login page.
+        redirect: "manual",
       });
 
-      const setCookie = res.headers.get("set-cookie");
-      if (setCookie) {
-        const match = /JSESSIONID=[^;]+/.exec(setCookie);
-        if (match) sessionCookie = match[0];
+      // Only a login's cookies are a session: Growatt sends a new, logged-out
+      // one with every reply to a request that isn't logged in. SERVERID and
+      // SERVERCORSID pick the Growatt server that holds the session; without
+      // them, a request from another IP address (each Vercel function can
+      // have its own) may reach one that doesn't know it.
+      if (path === "/login") {
+        const cookies = res.headers
+          .getSetCookie()
+          .map((c) => c.split(";")[0])
+          .filter((c) => SESSION_COOKIES.includes(c.split("=")[0]));
+        if (cookies.some((c) => c.startsWith("JSESSIONID=")))
+          sessionCookie = cookies.join("; ");
       }
 
-      return { text: await res.text(), usedCookie };
+      return {
+        text: await res.text(),
+        usedCookie,
+        isRedirect: res.status >= 300 && res.status < 400,
+      };
     } catch (err) {
       if (isCut && err instanceof Error && err.name === "TimeoutError")
         throw new GrowattDeadlineError();
@@ -180,7 +209,15 @@ const createGrowattClient = ({
     body?: Record<string, string>,
     isRetry = false,
   ): Promise<GrowattResponse> => {
-    const { text, usedCookie } = await send(path, body);
+    const { text, usedCookie, isRedirect } = await send(path, body);
+    // Sent to the login page: the session has ended (Growatt ends them about
+    // 15 minutes after the login). Log in again and retry once.
+    if (isRedirect) {
+      if (path === "/login" || isRetry)
+        throw new Error("Unexpected response: Growatt sent its login page");
+      await renewSession(usedCookie);
+      return request(path, body, true);
+    }
     // Never the login reply: it describes the account.
     if (debug && path !== "/login")
       console.log(`${body ? "POST" : "GET"} ${path}:`, text);
@@ -219,11 +256,14 @@ const createGrowattClient = ({
       isReadPact: "0",
       type: "1",
     })
-      .then((data) => {
+      .then(async (data) => {
         loginPromise = null;
         if (data.result === GROWATT_LOCKED_RESULT)
           throw new GrowattLockedError();
-        if (data.result !== 1) throw new Error(data.msg ?? "Login failed");
+        if (data.result !== 1) throw new GrowattLoginError();
+        if (!sessionCookie)
+          throw new Error("Unexpected response: no session after the login");
+        await onSession?.(sessionCookie);
       })
       .catch((err: unknown) => {
         loginPromise = null;
@@ -745,4 +785,9 @@ const createGrowattClient = ({
   };
 };
 
-export { GrowattDeadlineError, GrowattLockedError, createGrowattClient };
+export {
+  GrowattDeadlineError,
+  GrowattLockedError,
+  GrowattLoginError,
+  createGrowattClient,
+};
