@@ -229,7 +229,9 @@ const ExportUntilCard = ({
               </li>
               <li>
                 It aims {MARGIN}% above your stop level, so it ends a few
-                minutes early rather than late.
+                minutes early rather than late. If the battery still gets close
+                to the level early, we end the export, so your home runs on the
+                battery, not the grid.
               </li>
               <li>
                 <b>Confirm</b> sets this one export time in place of the ones on

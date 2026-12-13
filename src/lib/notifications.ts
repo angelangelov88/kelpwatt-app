@@ -55,6 +55,7 @@ const categoryOf = ({
     case "happy_export_run":
       return result === "failed" ? "failures" : "automaticExport";
     case "one_off_ended":
+    case "export_ended_early":
       return ok === false ? "failures" : "exports";
     case "export_restored":
       return ok === false ? "failures" : undefined;
