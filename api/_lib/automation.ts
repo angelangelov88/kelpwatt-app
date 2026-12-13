@@ -15,7 +15,11 @@ import {
 } from "../../src/lib/chargePlan";
 import { slotsThatRan } from "../../src/lib/chargingSummary";
 import { keptPlan, resetDay, ukDay } from "../../src/lib/dailyExport";
-import { planExportBefore, planExportUntil } from "../../src/lib/exportUntil";
+import {
+  MARGIN,
+  planExportBefore,
+  planExportUntil,
+} from "../../src/lib/exportUntil";
 import {
   blocksToCharge,
   describeBlocks,
@@ -670,7 +674,7 @@ const isHappyHourGone = (
 // hour is no longer booked; that happy hour is forgotten too, so booking it
 // again gets a new export. car: the car was plugged in (one_off_auto only);
 // the happy hour stays done, so it isn't started again. target: the battery
-// reached the export's stop level (readHappyTarget), which gives the login
+// is near the export's stop level (readExportStop), which gives the login
 // to use and the level read.
 // blocks: the happy hours booked now (currentHappyBlocks), null if unknown.
 // Export times during today's ones aren't put back either: the happy hour may
@@ -747,7 +751,11 @@ const endOneOff = async (
         ...(stop === "cancelled" && { cancelled: true }),
         ...(stop === "car" && { carPluggedIn: true }),
         ...(stop === "target" &&
-          reached && { reachedStop: true, soc: reached.soc }),
+          reached && {
+            reachedStop: true,
+            soc: reached.soc,
+            ...(state.happy_export_target !== null && { happyHour: true }),
+          }),
       });
     });
     return { result: removed ? "applied" : "unchanged", paused: false };
@@ -1099,16 +1107,39 @@ const runHappyExport = async (
   }
 };
 
-// While the export before a happy hour runs: reads the battery, and gives the
-// login and the level once it's close enough to the export's stop level that
-// it could reach it before the next read and before the slot ends
-// (endEarlyLevel).
-// In Grid First the home then runs on the grid until the slot ends, so the
-// check ends it early (endOneOff) and the inverter goes back to Load First,
-// where the home runs on the battery until the happy hour. A failed read
-// carries on and is logged once. paused: the login was refused; the reads
-// stop for this export, so the account can't get locked.
-const readHappyTarget = async (
+// The level at which an export at powerRate down to stopSOC is ended, with
+// minutesLeft in its slot (endEarlyLevel). Without the battery details, the
+// stop level plus MARGIN.
+const endExportAt = (
+  settings: Settings,
+  stopSOC: number,
+  powerRate: number,
+  minutesLeft: number,
+) => {
+  const { batteryKwh, maxDischargeKw } = settings;
+  return batteryKwh === null || maxDischargeKw === null
+    ? stopSOC + MARGIN
+    : endEarlyLevel(
+        stopSOC,
+        { exportPowerRate: powerRate, batteryKwh, maxDischargeKw },
+        minutesLeft,
+      );
+};
+
+// While a one-off export runs: reads the battery, and gives the login and the
+// level once it's close enough to the export's stop level that it could reach
+// it before the next read and before the slot ends (endExportAt). In Grid
+// First the home then runs on the grid until the slot ends, so the check ends
+// it early (endOneOff) and the inverter goes back to Load First, where the
+// home runs on the battery. The stop level and power: the export before a
+// happy hour's (happy_export_target; null once its reads have stopped),
+// Automatic export's settings (one_off_auto), or for the dashboard's Export
+// until battery %, Growatt's copy of the export settings, if it still shows
+// that slot. A failed read carries on; the happy hour's is logged once.
+// paused: the login was refused, so the reads stop for this export and the
+// account can't get locked: the happy hour's keeps its times to put back,
+// any other is forgotten (the nightly reset clears it), as endOneOff does.
+const readExportStop = async (
   userId: string,
   settings: Settings,
   state: AutomationStateRow,
@@ -1119,36 +1150,63 @@ const readHappyTarget = async (
   paused: boolean;
 }> => {
   const none = { reached: null, paused: false };
-  const target = state.happy_export_target;
-  const { batteryKwh, maxDischargeKw } = settings;
-  if (target === null || batteryKwh === null || maxDischargeKw === null)
-    return none;
-  const endAt = endEarlyLevel(
-    target,
-    {
-      exportPowerRate: settings.happyHours.exportPowerRate,
-      batteryKwh,
-      maxDischargeKw,
-    },
-    ((state.one_off_until?.getTime() ?? 0) - Date.now()) / 60_000,
-  );
+  const isHappy = state.one_off_restore_slots !== null;
+  const happyTarget = state.happy_export_target;
+  if (isHappy && happyTarget === null) return none;
   const growatt = await loadGrowatt(userId, deadline);
   if (!growatt) return none;
   try {
     const { client, serial } = growatt;
     await logIn(client);
+    let stop: { stopSOC: number; powerRate: number };
+    if (happyTarget !== null)
+      stop = {
+        stopSOC: happyTarget,
+        powerRate: settings.happyHours.exportPowerRate,
+      };
+    else if (state.one_off_auto) stop = settings.automaticExport;
+    else {
+      const { discharge } = await onInverter(() =>
+        client.fetchStoredSettings(serial),
+      );
+      if (
+        describePeriods(discharge) !== state.one_off_slot ||
+        !isPercent(discharge.stopSOC) ||
+        !isPercent(discharge.powerRate)
+      )
+        return none;
+      stop = discharge;
+    }
     const soc = await onInverter(() => client.fetchBatterySoc(serial));
-    return soc <= endAt ? { reached: { growatt, soc }, paused: false } : none;
+    const minutesLeft =
+      ((state.one_off_until?.getTime() ?? 0) - Date.now()) / 60_000;
+    return soc <=
+      endExportAt(settings, stop.stopSOC, stop.powerRate, minutesLeft)
+      ? { reached: { growatt, soc }, paused: false }
+      : none;
   } catch (err) {
     const failure =
       err instanceof AutomationError
         ? err
         : new AutomationError("internal", "Something went wrong on our side");
     console.error(
-      `happy hour export read failed for ${userId.slice(0, 8)}:`,
+      `export read failed for ${userId.slice(0, 8)}:`,
       failure.code,
     );
     await withUser(userId, async (tx) => {
+      if (!isHappy) {
+        if (!failure.pause) return;
+        await tx`
+          update private.automation_state
+          set one_off_until = null, one_off_slot = null, one_off_failed = false,
+            one_off_auto = false`;
+        await audit(tx, req, userId, "one_off_ended", {
+          ok: false,
+          code: failure.code,
+          message: failure.message,
+        });
+        return;
+      }
       if (failure.pause)
         await tx`
           update private.automation_state set happy_export_target = null`;
@@ -1165,6 +1223,113 @@ const readHappyTarget = async (
       });
     });
     return { reached: null, paused: failure.pause };
+  }
+};
+
+// Export every day: during one of the user's own export times (UK time),
+// reads the battery, and once it's close enough to the stop level that it
+// could reach it before the next read and before that time ends
+// (endExportAt), writes the times back without it. The inverter goes back to
+// Load First, so the home runs on the battery, not the grid. Growatt's 23:30
+// reset and the restore after it bring that time back the next day. Only if
+// the inverter still has exactly the kept times; otherwise they were changed
+// since, and are left alone. Each time ends early once a day: the audit log
+// says whether it already has, or its login was refused (then it isn't tried
+// again, so the account can't get locked). Other failures are tried again at
+// the next read. paused: that login was refused.
+const endDailyExportEarly = async (
+  userId: string,
+  settings: Settings,
+  req: VercelRequest | null,
+  deadline: number,
+): Promise<{ result: AutomationResult; paused: boolean }> => {
+  const unchanged = { result: "unchanged" as const, paused: false };
+  const plan = await withUser(userId, readKeptExport);
+  if (!plan) return unchanged;
+  const now = new Date();
+  const nowMin = toUkMinutes(now);
+  const minutesOf = (clock: string) =>
+    Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5));
+  const slots = describePlan(plan).split(", ").filter(Boolean);
+  const slot = slots.find(
+    (s) => minutesOf(s.slice(0, 5)) <= nowMin && nowMin < minutesOf(s.slice(6)),
+  );
+  if (!slot) return unchanged;
+  const startedAt = new Date(
+    now.getTime() - (nowMin - minutesOf(slot.slice(0, 5))) * 60_000,
+  );
+  const done = await withUser(
+    userId,
+    (tx) => tx`
+      select from private.audit_log
+      where action = 'export_ended_early' and details->>'slot' = ${slot}
+        and created_at >= ${startedAt}`,
+  );
+  if (done.length > 0) return unchanged;
+  const growatt = await loadGrowatt(userId, deadline);
+  if (!growatt) return unchanged;
+  const stopSOC = Number(plan.stopSOC);
+  try {
+    const { client, serial } = growatt;
+    await logIn(client);
+    const soc = await onInverter(() => client.fetchBatterySoc(serial));
+    const minutesLeft = minutesOf(slot.slice(6)) - nowMin;
+    if (
+      soc > endExportAt(settings, stopSOC, Number(plan.powerRate), minutesLeft)
+    )
+      return unchanged;
+    const current = await onInverter(() =>
+      client.fetchDischargePeriods(serial),
+    );
+    if (!planMatches(plan, current)) return unchanged;
+    const rest = keptPlan(
+      Number(plan.powerRate),
+      stopSOC,
+      slots.filter((s) => s !== slot).join(", "),
+    );
+    await onInverter(() =>
+      rest.slots[0]
+        ? client.setDischargePeriods(
+            serial,
+            rest.powerRate,
+            rest.stopSOC,
+            ...rest.slots,
+          )
+        : client.setDischargePeriods(
+            serial,
+            rest.powerRate,
+            rest.stopSOC,
+            null,
+          ),
+    );
+    await withUser(userId, (tx) =>
+      audit(tx, req, userId, "export_ended_early", {
+        ok: true,
+        slot,
+        soc,
+        stopSOC,
+      }),
+    );
+    return { result: "applied", paused: false };
+  } catch (err) {
+    const failure =
+      err instanceof AutomationError
+        ? err
+        : new AutomationError("internal", "Something went wrong on our side");
+    console.error(
+      `export end-early failed for ${userId.slice(0, 8)}:`,
+      failure.code,
+    );
+    if (failure.pause)
+      await withUser(userId, (tx) =>
+        audit(tx, req, userId, "export_ended_early", {
+          ok: false,
+          slot,
+          code: failure.code,
+          message: failure.message,
+        }),
+      );
+    return { result: "failed", paused: failure.pause };
   }
 };
 
@@ -1427,18 +1592,16 @@ const check = async (
       state.one_off_until !== null &&
       state.one_off_auto &&
       (await isCarPluggedInNow(octopus));
-    // The export before a happy hour ends early once the battery is near its
-    // stop level, so the home runs on the battery, not the grid. Read every
-    // other check, like its start.
+    // A one-off export ends early once the battery is near its stop level,
+    // so the home runs on the battery, not the grid. Read every other check.
     const target =
       scheduled &&
       !oneOffEnded &&
       !cancelled &&
       !carStop &&
       state.one_off_until !== null &&
-      state.happy_export_target !== null &&
       isReadTurn()
-        ? await readHappyTarget(userId, settings, state, req, deadline)
+        ? await readExportStop(userId, settings, state, req, deadline)
         : null;
     if (oneOffEnded || cancelled || carStop || target?.reached) {
       const ended = await endOneOff(
@@ -1471,6 +1634,18 @@ const check = async (
         deadline,
       );
       canWrite = raised.result !== "applied" && !raised.paused;
+    }
+    // Export every day's own times end early the same way, unless a one-off
+    // export has replaced them.
+    if (
+      scheduled &&
+      exportEveryDay &&
+      canWrite &&
+      state.one_off_until === null &&
+      isReadTurn()
+    ) {
+      const ended = await endDailyExportEarly(userId, settings, req, deadline);
+      canWrite = ended.result !== "applied" && !ended.paused;
     }
     if (
       exportStatus !== "wait" &&
