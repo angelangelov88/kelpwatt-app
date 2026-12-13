@@ -9,6 +9,10 @@ type Tx = postgres.TransactionSql;
 
 type Provider = "growatt" | "octopus";
 
+// What an encrypted secret is for: a provider's credentials, or the user's
+// Growatt session. Bound into the encryption, so one can't pass as another.
+type SecretPurpose = Provider | "growatt_session";
+
 type EncryptedSecret = {
   ciphertext: Uint8Array;
   iv: Uint8Array;
@@ -220,6 +224,7 @@ type CronNotifySummary = {
 export type {
   Tx,
   Provider,
+  SecretPurpose,
   EncryptedSecret,
   SessionUser,
   GoogleLogin,

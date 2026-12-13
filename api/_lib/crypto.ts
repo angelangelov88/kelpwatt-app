@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import type { EncryptedSecret, Provider } from "../../src/types/Server";
+import type { EncryptedSecret, SecretPurpose } from "../../src/types/Server";
 
 // New secrets are encrypted with this key version. To rotate: add
 // CREDENTIALS_ENC_KEY_V2, bump this, and re-encrypt the old rows.
@@ -15,20 +15,20 @@ const keyFor = (version: number) => {
   return key;
 };
 
-// Binds a ciphertext to its owner and provider: a row copied to another user
-// or provider fails to decrypt.
-const associatedData = (userId: string, provider: Provider) =>
-  Buffer.from(`${userId}:${provider}`, "utf8");
+// Binds a ciphertext to its owner and purpose: a row copied to another user,
+// provider or purpose fails to decrypt.
+const associatedData = (userId: string, purpose: SecretPurpose) =>
+  Buffer.from(`${userId}:${purpose}`, "utf8");
 
 // AES-256-GCM with a fresh random IV for every encryption.
 const encryptSecret = (
   plaintext: string,
   userId: string,
-  provider: Provider,
+  purpose: SecretPurpose,
 ): EncryptedSecret => {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", keyFor(CURRENT_KEY_VERSION), iv);
-  cipher.setAAD(associatedData(userId, provider));
+  cipher.setAAD(associatedData(userId, purpose));
   const ciphertext = Buffer.concat([
     cipher.update(plaintext, "utf8"),
     cipher.final(),
@@ -41,11 +41,11 @@ const encryptSecret = (
   };
 };
 
-// Throws if the data, IV, tag, owner or provider was changed.
+// Throws if the data, IV, tag, owner or purpose was changed.
 const decryptSecret = (
   secret: EncryptedSecret,
   userId: string,
-  provider: Provider,
+  purpose: SecretPurpose,
 ) => {
   const decipher = createDecipheriv(
     "aes-256-gcm",
@@ -53,7 +53,7 @@ const decryptSecret = (
     secret.iv,
     { authTagLength: 16 },
   );
-  decipher.setAAD(associatedData(userId, provider));
+  decipher.setAAD(associatedData(userId, purpose));
   decipher.setAuthTag(secret.authTag);
   return Buffer.concat([
     decipher.update(secret.ciphertext),

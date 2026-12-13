@@ -38,6 +38,7 @@ import { fetchHappyHours } from "../../src/lib/happyHours";
 import {
   GrowattDeadlineError,
   GrowattLockedError,
+  GrowattLoginError,
 } from "../../src/lib/growattApi";
 import {
   OctopusError,
@@ -63,7 +64,6 @@ import type {
 } from "../../src/types/Server";
 import {
   growattMessage,
-  isOutage,
   startOneOff,
   toSlotParam,
 } from "../_handlers/growatt/periods";
@@ -201,26 +201,33 @@ type Growatt = NonNullable<Awaited<ReturnType<typeof loadGrowatt>>>;
 const tooSlow = () =>
   new AutomationError("growatt_slow", "Growatt took too long to respond");
 
+// A refused login: paused too, as every check would log in again and keep a
+// lock going. With a saved session, the login can happen in the middle of a
+// call, when Growatt has ended the session, so onInverter checks for it too.
+const loginRefused = (err: unknown) =>
+  err instanceof GrowattLockedError
+    ? new AutomationError(
+        "growatt_locked",
+        "Growatt has locked your account for a while after too many logins. Press Sync now in an hour or so to start again",
+        true,
+      )
+    : err instanceof GrowattLoginError
+      ? new AutomationError(
+          "growatt_login_failed",
+          "Couldn't log in to Growatt. If you changed your Growatt password, update it on the Account page",
+          true,
+        )
+      : null;
+
 const logIn = async (client: Growatt["client"]) => {
   try {
     await client.login();
   } catch (err) {
     // Not a refused login, so it mustn't pause the user.
     if (err instanceof GrowattDeadlineError) throw tooSlow();
-    // Paused too: every check would log in again and keep the lock going.
-    if (err instanceof GrowattLockedError)
-      throw new AutomationError(
-        "growatt_locked",
-        "Growatt has locked your account for a while after too many logins. Press Sync now in an hour or so to start again",
-        true,
-      );
-    throw isOutage(err)
-      ? new AutomationError("growatt_unavailable", "Growatt didn't respond")
-      : new AutomationError(
-          "growatt_login_failed",
-          "Couldn't log in to Growatt. If you changed your Growatt password, update it on the Account page",
-          true,
-        );
+    const refused = loginRefused(err);
+    if (refused) throw refused;
+    throw new AutomationError("growatt_unavailable", "Growatt didn't respond");
   }
 };
 
@@ -231,6 +238,8 @@ const onInverter = async <T>(step: () => Promise<T>) => {
   } catch (err) {
     if (err instanceof AutomationError) throw err;
     if (err instanceof GrowattDeadlineError) throw tooSlow();
+    const refused = loginRefused(err);
+    if (refused) throw refused;
     throw new AutomationError("growatt_failed", growattMessage(err));
   }
 };

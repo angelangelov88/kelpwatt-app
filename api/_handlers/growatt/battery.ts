@@ -5,7 +5,7 @@ import { allowMethods, sendError } from "../../_lib/http";
 import { rateLimit } from "../../_lib/rateLimit";
 import { requireUser } from "../../_lib/session";
 import { loadGrowatt } from "../../_lib/userConfig";
-import { growattMessage, sendLoginError } from "./periods";
+import { sendGrowattError, sendLoginError } from "./periods";
 
 // GET → BatteryStatus: how full the battery is now (for Export until battery %
 // and the status strip) and the power flowing now; with ?day=1, also today's
@@ -40,8 +40,7 @@ const handler: Handler = async (req, res) => {
     });
     res.json(body);
   } catch (err) {
-    console.error("growatt battery read failed:", growattMessage(err));
-    sendError(res, 502, "growatt_failed", growattMessage(err));
+    sendGrowattError(res, err, "battery read");
   }
 };
 

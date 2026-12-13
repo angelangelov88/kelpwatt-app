@@ -198,6 +198,9 @@ const save = async (tx: Tx, userId: string, body: CredentialsBody) => {
       ciphertext = excluded.ciphertext, iv = excluded.iv,
       auth_tag = excluded.auth_tag, key_version = excluded.key_version,
       identifier = excluded.identifier, verified_at = excluded.verified_at`;
+  // The saved session is for the old details.
+  if (body.provider === "growatt")
+    await tx`delete from private.growatt_sessions`;
   return identifier;
 };
 
@@ -230,6 +233,8 @@ const handler = async (req: VercelRequest, res: VercelResponse) => {
     const status = await withUser(userId, async (tx) => {
       const deleted = await tx`
         delete from private.user_credentials where provider = ${provider.data}`;
+      if (provider.data === "growatt")
+        await tx`delete from private.growatt_sessions`;
       if (deleted.count > 0) {
         // Automation needs both, so it stops rather than failing every run.
         // Export every day and Automatic export need Growatt (Octopus is only

@@ -1,6 +1,9 @@
 import type { VercelResponse } from "@vercel/node";
 import { resetDay } from "../../../src/lib/dailyExport";
-import { GrowattLockedError } from "../../../src/lib/growattApi";
+import {
+  GrowattLockedError,
+  GrowattLoginError,
+} from "../../../src/lib/growattApi";
 import { periodsSchema } from "../../../src/lib/growattSchemas";
 import type { PeriodsBody } from "../../../src/types/Api";
 import type { SlotParam } from "../../../src/types/Growatt";
@@ -24,8 +27,8 @@ const growattMessage = (err: unknown) => {
     : "The inverter didn't respond, try again";
 };
 
-// The reply when the login fails: a locked account, or (most likely) a
-// password changed on Growatt's side.
+// The reply when the login fails: a locked account, (most likely) a password
+// changed on Growatt's side, or Growatt not answering.
 const sendLoginError = (res: VercelResponse, err: unknown) => {
   if (err instanceof GrowattLockedError)
     sendError(
@@ -34,13 +37,32 @@ const sendLoginError = (res: VercelResponse, err: unknown) => {
       "growatt_locked",
       "Growatt has locked your account for a while after too many logins. Try again in an hour",
     );
-  else
+  else if (err instanceof GrowattLoginError)
     sendError(
       res,
       502,
       "growatt_login_failed",
       "Couldn't log in to Growatt. If you changed your Growatt password, update it on the Account page",
     );
+  else
+    sendError(
+      res,
+      502,
+      "growatt_unavailable",
+      "Growatt didn't respond, try again",
+    );
+};
+
+// The reply when a Growatt call fails. With a saved session, the login can
+// happen in the middle of a call (Growatt ends sessions after about 15
+// minutes), so a refused one gets the login reply. what: for the log.
+const sendGrowattError = (res: VercelResponse, err: unknown, what: string) => {
+  if (err instanceof GrowattLockedError || err instanceof GrowattLoginError) {
+    sendLoginError(res, err);
+    return;
+  }
+  console.error(`growatt ${what} failed:`, growattMessage(err));
+  sendError(res, 502, "growatt_failed", growattMessage(err));
 };
 
 // A timeout, network error or HTML error page, rather than a rejection.
@@ -166,8 +188,7 @@ const periodsHandler =
             : await client.fetchDischargePeriods(serial),
         );
       } catch (err) {
-        console.error(`growatt ${kind} read failed:`, growattMessage(err));
-        sendError(res, 502, "growatt_failed", growattMessage(err));
+        sendGrowattError(res, err, `${kind} read`);
       }
       return;
     }
@@ -216,8 +237,7 @@ const periodsHandler =
       });
     });
     if (failure) {
-      console.error(`growatt ${kind} write failed:`, growattMessage(failure));
-      sendError(res, 502, "growatt_failed", growattMessage(failure));
+      sendGrowattError(res, failure, `${kind} write`);
       return;
     }
     res.status(204).end();
@@ -227,6 +247,7 @@ export {
   growattMessage,
   isOutage,
   periodsHandler,
+  sendGrowattError,
   sendLoginError,
   startOneOff,
   toSlotParam,
