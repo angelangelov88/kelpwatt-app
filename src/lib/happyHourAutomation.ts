@@ -19,13 +19,19 @@ import { exportMinutes } from "./exportUntil";
 // Export: before a happy hour, the battery is exported down to what the happy
 // hour can charge back, ending the minute before it starts. Growatt's
 // discharge times repeat every day too, so it's a one-off slot, set on the
-// day.
+// day. It's written near its start, from the battery level then: the home
+// uses the battery in the meantime, so reading earlier would start it too
+// soon. Each read is a Growatt login, so the battery is read every
+// READ_GAP_MIN, not at every check.
 
 // How long before a happy hour its times go on the inverter.
 const CHARGE_LEAD_MIN = 30;
+// How often the battery is read for the export before a happy hour: every
+// other check (they run every 5 minutes), to halve the Growatt logins.
+const READ_GAP_MIN = 10;
 // How long before the longest export could need to start the battery is
-// first read, so a check (every 5 minutes) has a few tries.
-const READ_AHEAD_MIN = 15;
+// first read, so there are two reads in time.
+const READ_AHEAD_MIN = 20;
 // The share of a happy hour's charging counted on to refill the battery: the
 // battery details are estimates and charging slows near full.
 const REFILL_SHARE = 0.9;
@@ -112,6 +118,47 @@ const happyExportStatus = (
   return left > Math.max(longest, 0) + READ_AHEAD_MIN ? "wait" : "due";
 };
 
+// When an export before a block starts, from its "HH:MM" start (UK time, on
+// the block's day, as planExportBefore gives it).
+const exportStartAt = (block: HappyBlock, start: string) => {
+  const minutes = Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5));
+  return new Date(
+    block.start.getTime() - (toUkMinutes(block.start) - minutes) * 60_000,
+  );
+};
+
+// True when an export starting then should be written to the inverter now:
+// it starts before the next read.
+const isNearStart = (startAt: Date, now = new Date()) =>
+  startAt.getTime() - now.getTime() <= READ_GAP_MIN * 60_000;
+
+// True when this check reads the battery for the export before a happy hour:
+// every other 5-minute check, by the clock, so nothing needs saving.
+const isReadTurn = (now = new Date()) =>
+  Math.floor(now.getTime() / (5 * 60_000)) % 2 === 0;
+
+// The level at which the running export before a happy hour is ended: its
+// stop level plus how far the battery drops before the next read, or before
+// the slot ends if that's sooner (minutesLeft). Ended there, the home runs on
+// the battery afterwards, not on the grid while the slot lasts.
+const endEarlyLevel = (
+  stopSOC: number,
+  input: Pick<
+    HappyExportInput,
+    "exportPowerRate" | "batteryKwh" | "maxDischargeKw"
+  >,
+  minutesLeft: number,
+) =>
+  stopSOC +
+  Math.ceil(
+    (((input.exportPowerRate / 100) *
+      input.maxDischargeKw *
+      Math.min(Math.max(minutesLeft, 0), READ_GAP_MIN)) /
+      60 /
+      input.batteryKwh) *
+      100,
+  );
+
 // The user's export times (as describePeriods writes them) to put back once
 // the export before a block ends: all but those during the block, which would
 // export what it charges.
@@ -167,5 +214,9 @@ export {
   describeBlocks,
   exportTarget,
   happyExportStatus,
+  exportStartAt,
+  isNearStart,
+  isReadTurn,
+  endEarlyLevel,
   slotsToRestore,
 };

@@ -491,6 +491,25 @@ const describeActivity = ({
             ]),
             failed: false,
           };
+    // Export every day, when one of its times ended early at the stop level.
+    case "export_ended_early": {
+      const slot = formatSlots(text(details, "slot"));
+      if (flag(details, "ok") === false)
+        return {
+          title: "Couldn't end an export early",
+          detail: join([slot, text(details, "message")]),
+          failed: true,
+        };
+      const soc = number(details, "soc");
+      return {
+        title: "Export ended early",
+        detail: join([
+          `The battery reached ${soc !== undefined ? `${String(soc)}%` : "its stop level"}, so your home runs on the battery, not the grid`,
+          `${slot} is off until Growatt's ${GROWATT_RESET} reset, then it's put back`,
+        ]),
+        failed: false,
+      };
+    }
     case "octopus_join": {
       const ok = flag(details, "ok") ?? true;
       return {
@@ -572,6 +591,20 @@ const describeActivity = ({
           detail: join(["The happy hour is no longer booked", times]),
           failed: false,
         };
+      if (flag(details, "reachedStop")) {
+        const soc = number(details, "soc");
+        const happyHour = flag(details, "happyHour");
+        return {
+          title: happyHour
+            ? "Happy hour export ended early"
+            : "Export ended early",
+          detail: join([
+            `The battery reached ${soc !== undefined ? `${String(soc)}%` : "its stop level"}, so your home runs on the battery${happyHour ? " until the happy hour" : ""}, not the grid`,
+            times,
+          ]),
+          failed: false,
+        };
+      }
       if (flag(details, "carPluggedIn"))
         return {
           title: "Export stopped early",

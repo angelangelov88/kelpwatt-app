@@ -66,7 +66,8 @@ type AuditAction =
   | "automatic_export_run"
   | "charging_summary"
   | "happy_hours_saved"
-  | "happy_export_run";
+  | "happy_export_run"
+  | "export_ended_early";
 
 // Which call of a credentials check went wrong: Growatt's login or the
 // inverter read with the serial, Octopus's API key or the account number.

@@ -87,6 +87,11 @@ const ExportingRules = ({ saved, hasGrowatt, hasOctopus }: RuleGroupProps) => {
               to the grid until it reaches your stop level.
             </p>
             <p>
+              If the battery gets close to the stop level before the export
+              ends, the export ends there, so your home runs on the battery, not
+              the grid.
+            </p>
+            <p>
               It doesn&apos;t run when the battery is below your minimum, or
               when the export would last less than 5 minutes. Every run and skip
               shows in Activity.
@@ -106,10 +111,18 @@ const ExportingRules = ({ saved, hasGrowatt, hasOctopus }: RuleGroupProps) => {
           body: { enabled: isOn } satisfies DailyExport,
         })}
         tip={
-          <p>
-            When you turn it on, we keep the export times already on your
-            inverter. A slot across {GROWATT_RESET} pauses for about 5 minutes.
-          </p>
+          <>
+            <p>
+              When you turn it on, we keep the export times already on your
+              inverter. A slot across {GROWATT_RESET} pauses for about 5
+              minutes.
+            </p>
+            <p>
+              If the battery gets close to the stop level during one of your
+              times, that time ends early, so your home runs on the battery, not
+              the grid. It&apos;s back the next day.
+            </p>
+          </>
         }
       />
       <RuleCard
@@ -130,6 +143,16 @@ const ExportingRules = ({ saved, hasGrowatt, hasOctopus }: RuleGroupProps) => {
               near full. It exports down to that, never below your level, and
               finishes the minute the happy hour starts. Happy hours back to
               back count as one.
+            </p>
+            <p>
+              It reads your battery every 10 minutes and sets the export just
+              before it needs to start, so the start allows for what your home
+              uses in the meantime.
+            </p>
+            <p>
+              If the battery gets close to the level early, the export ends
+              there. Your home then runs on the battery until the happy hour,
+              not on the grid.
             </p>
             <p>Every run and skip shows in Activity.</p>
           </>

@@ -80,6 +80,12 @@ const GridFirstCard = ({
                   here are put back a few minutes later.
                 </li>
                 <li>
+                  Once the battery is at the stop level, your home runs on the
+                  grid until the time ends. With Export every day on, we end the
+                  time early instead, so your home runs on the battery, and put
+                  it back the next day. Without it, we leave your times alone.
+                </li>
+                <li>
                   <b>Disable All</b> removes all the times, so the battery
                   won&apos;t export.
                 </li>

@@ -120,9 +120,10 @@ const HappyExportForm = ({ saved }: HappyExportFormProps) => {
           `For a 1-hour happy hour, it would export down to about ${String(example)}%. `}
         Skipped if the battery is below your minimum, or if the export would
         last less than {MIN_EXPORT_MIN} minutes. Your own export times come back
-        once it ends, apart from any during the happy hour. If the happy hour is
-        cancelled or moved, the export stops within 5 minutes; if only part of
-        it is cancelled, the export stops at a higher level to match.
+        once it ends, or once the battery is close to the level, apart from any
+        during the happy hour. If the happy hour is cancelled or moved, the
+        export stops within 5 minutes; if only part of it is cancelled, the
+        export stops at a higher level to match.
       </p>
       {isChanged && (
         <SubmitButton
