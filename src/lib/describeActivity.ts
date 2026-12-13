@@ -572,6 +572,19 @@ const describeActivity = ({
           detail: join(["The happy hour is no longer booked", times]),
           failed: false,
         };
+      if (flag(details, "reachedStop")) {
+        const soc = number(details, "soc");
+        return {
+          title: "Happy hour export ended early",
+          detail: join([
+            soc !== undefined
+              ? `The battery reached ${String(soc)}%, so your home runs on the battery until the happy hour`
+              : "The battery reached its stop level, so your home runs on the battery until the happy hour",
+            times,
+          ]),
+          failed: false,
+        };
+      }
       if (flag(details, "carPluggedIn"))
         return {
           title: "Export stopped early",

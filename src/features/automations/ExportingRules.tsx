@@ -131,6 +131,16 @@ const ExportingRules = ({ saved, hasGrowatt, hasOctopus }: RuleGroupProps) => {
               finishes the minute the happy hour starts. Happy hours back to
               back count as one.
             </p>
+            <p>
+              It reads your battery every 10 minutes and sets the export just
+              before it needs to start, so the start allows for what your home
+              uses in the meantime.
+            </p>
+            <p>
+              If the battery gets close to the level early, the export ends
+              there. Your home then runs on the battery until the happy hour,
+              not on the grid.
+            </p>
             <p>Every run and skip shows in Activity.</p>
           </>
         }

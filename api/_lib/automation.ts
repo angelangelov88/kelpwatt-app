@@ -19,8 +19,12 @@ import { planExportBefore, planExportUntil } from "../../src/lib/exportUntil";
 import {
   blocksToCharge,
   describeBlocks,
+  endEarlyLevel,
+  exportStartAt,
   exportTarget,
   happyExportStatus,
+  isNearStart,
+  isReadTurn,
   happyHourBlocks,
   blocksToText,
   slotsToRestore,
@@ -118,7 +122,8 @@ const takeLease = async (userId: string) => {
         automatic_export_code, automatic_export_message,
         summary_on::text as summary_on, failing_since, failure_notified,
         happy_export_for, happy_export_code, happy_export_target,
-        happy_bookings, happy_charge_code, one_off_restore_power,
+        happy_bookings,
+        happy_charge_code, one_off_restore_power,
         one_off_restore_stop, one_off_restore_slots, one_off_auto`,
   );
   return rows.at(0) ?? null;
@@ -664,7 +669,9 @@ const isHappyHourGone = (
 // stop: why it's stopping early, null once it has ended. cancelled: its happy
 // hour is no longer booked; that happy hour is forgotten too, so booking it
 // again gets a new export. car: the car was plugged in (one_off_auto only);
-// the happy hour stays done, so it isn't started again.
+// the happy hour stays done, so it isn't started again. target: the battery
+// reached the export's stop level (readHappyTarget), which gives the login
+// to use and the level read.
 // blocks: the happy hours booked now (currentHappyBlocks), null if unknown.
 // Export times during today's ones aren't put back either: the happy hour may
 // have moved, or another been booked, since the export started.
@@ -675,7 +682,8 @@ const endOneOff = async (
   blocks: HappyBlock[] | null,
   req: VercelRequest | null,
   deadline: number,
-  stop: "cancelled" | "car" | null = null,
+  stop: "cancelled" | "car" | "target" | null = null,
+  reached: { growatt: Growatt; soc: number } | null = null,
 ): Promise<{ result: AutomationResult; paused: boolean }> => {
   const forget = async (tx: Tx) => {
     await tx`
@@ -696,14 +704,14 @@ const endOneOff = async (
       : blocks
           .filter((b) => ukDay(b.start) === today)
           .reduce((slots, b) => slotsToRestore(slots, b), saved);
-  const growatt = await loadGrowatt(userId, deadline);
+  const growatt = reached?.growatt ?? (await loadGrowatt(userId, deadline));
   if (!until || !growatt || resetDay() >= ukDay(until)) {
     await withUser(userId, forget);
     return { result: "unchanged", paused: false };
   }
   try {
     const { client, serial } = growatt;
-    await logIn(client);
+    if (!reached) await logIn(client);
     const removed = await onInverter(async () => {
       const current = await client.fetchDischargePeriods(serial);
       if (describePeriods(current) !== state.one_off_slot) return false;
@@ -738,6 +746,8 @@ const endOneOff = async (
         ...(removed && restore && { restored: restore }),
         ...(stop === "cancelled" && { cancelled: true }),
         ...(stop === "car" && { carPluggedIn: true }),
+        ...(stop === "target" &&
+          reached && { reachedStop: true, soc: reached.soc }),
       });
     });
     return { result: removed ? "applied" : "unchanged", paused: false };
@@ -908,7 +918,11 @@ const giveUpAutomaticExport = (
 
 // Export before happy hours: before the next booked happy hour (on its
 // day, once it's close enough), exports the battery down to what the happy
-// hour can charge back, ending the minute before it starts. Skipped like
+// hour can charge back, ending the minute before it starts. The first check
+// reads the battery every READ_GAP_MIN (isReadTurn), works out the start
+// from it, and writes the slot once it starts before the next read, so it's
+// set from a recent level: the home uses the battery in the meantime, which
+// moves the start later. Skipped like
 // Automatic export: a one-off export is still running, the car is plugged in,
 // the battery is below the minimum, or the export would be too short. Every
 // run and skip goes in the audit log and marks that happy hour done. A
@@ -980,6 +994,8 @@ const runHappyExport = async (
     return unchanged;
   };
   if (status === "late") return skip("too_late");
+  // The battery is read every other check, to halve the Growatt logins.
+  if (!isReadTurn()) return unchanged;
   const target = exportTarget(input, block);
   try {
     if (state.one_off_until && state.one_off_until.getTime() > Date.now())
@@ -1013,6 +1029,17 @@ const runHappyExport = async (
     if (plan.minutes < MIN_EXPORT_MIN)
       return await skip("too_short", { soc, minutes: plan.minutes });
     const slot = { start: plan.start, end: plan.end };
+    // It starts after the next read: read again then. The home uses the
+    // battery meanwhile, so the start usually moves later.
+    if (!isNearStart(exportStartAt(block, plan.start))) {
+      if (state.happy_export_code)
+        await withUser(
+          userId,
+          (tx) =>
+            tx`update private.automation_state set happy_export_code = null`,
+        );
+      return unchanged;
+    }
     const current = await onInverter(() =>
       client.fetchDischargePeriods(serial),
     );
@@ -1069,6 +1096,75 @@ const runHappyExport = async (
       });
     });
     return { result: "failed", paused: failure.pause };
+  }
+};
+
+// While the export before a happy hour runs: reads the battery, and gives the
+// login and the level once it's close enough to the export's stop level that
+// it could reach it before the next read and before the slot ends
+// (endEarlyLevel).
+// In Grid First the home then runs on the grid until the slot ends, so the
+// check ends it early (endOneOff) and the inverter goes back to Load First,
+// where the home runs on the battery until the happy hour. A failed read
+// carries on and is logged once. paused: the login was refused; the reads
+// stop for this export, so the account can't get locked.
+const readHappyTarget = async (
+  userId: string,
+  settings: Settings,
+  state: AutomationStateRow,
+  req: VercelRequest | null,
+  deadline: number,
+): Promise<{
+  reached: { growatt: Growatt; soc: number } | null;
+  paused: boolean;
+}> => {
+  const none = { reached: null, paused: false };
+  const target = state.happy_export_target;
+  const { batteryKwh, maxDischargeKw } = settings;
+  if (target === null || batteryKwh === null || maxDischargeKw === null)
+    return none;
+  const endAt = endEarlyLevel(
+    target,
+    {
+      exportPowerRate: settings.happyHours.exportPowerRate,
+      batteryKwh,
+      maxDischargeKw,
+    },
+    ((state.one_off_until?.getTime() ?? 0) - Date.now()) / 60_000,
+  );
+  const growatt = await loadGrowatt(userId, deadline);
+  if (!growatt) return none;
+  try {
+    const { client, serial } = growatt;
+    await logIn(client);
+    const soc = await onInverter(() => client.fetchBatterySoc(serial));
+    return soc <= endAt ? { reached: { growatt, soc }, paused: false } : none;
+  } catch (err) {
+    const failure =
+      err instanceof AutomationError
+        ? err
+        : new AutomationError("internal", "Something went wrong on our side");
+    console.error(
+      `happy hour export read failed for ${userId.slice(0, 8)}:`,
+      failure.code,
+    );
+    await withUser(userId, async (tx) => {
+      if (failure.pause)
+        await tx`
+          update private.automation_state set happy_export_target = null`;
+      if (state.happy_export_code === failure.code) return;
+      await tx`
+        update private.automation_state
+        set happy_export_code = ${failure.code}`;
+      await audit(tx, req, userId, "happy_export_run", {
+        result: "failed",
+        code: failure.code,
+        message: failure.message,
+        paused: failure.pause,
+        retrying: !failure.pause,
+      });
+    });
+    return { reached: null, paused: failure.pause };
   }
 };
 
@@ -1331,17 +1427,39 @@ const check = async (
       state.one_off_until !== null &&
       state.one_off_auto &&
       (await isCarPluggedInNow(octopus));
-    if (oneOffEnded || cancelled || carStop) {
+    // The export before a happy hour ends early once the battery is near its
+    // stop level, so the home runs on the battery, not the grid. Read every
+    // other check, like its start.
+    const target =
+      scheduled &&
+      !oneOffEnded &&
+      !cancelled &&
+      !carStop &&
+      state.one_off_until !== null &&
+      state.happy_export_target !== null &&
+      isReadTurn()
+        ? await readHappyTarget(userId, settings, state, req, deadline)
+        : null;
+    if (oneOffEnded || cancelled || carStop || target?.reached) {
       const ended = await endOneOff(
         userId,
         state,
         blocks,
         req,
         deadline,
-        cancelled ? "cancelled" : carStop ? "car" : null,
+        cancelled
+          ? "cancelled"
+          : carStop
+            ? "car"
+            : target?.reached
+              ? "target"
+              : null,
+        target?.reached ?? null,
       );
       outcome = { result: ended.result, plan: null };
       canWrite = ended.result !== "applied" && !ended.paused;
+    } else if (target?.paused) {
+      canWrite = false;
     } else if (scheduled && state.one_off_until !== null) {
       // Still running: part of its happy hour may have been cancelled.
       const raised = await raiseHappyExportStop(
