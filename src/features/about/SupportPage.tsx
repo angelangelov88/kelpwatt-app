@@ -18,8 +18,29 @@ const SupportPage = () => (
         href={KOFI_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-violet-600 hover:bg-violet-500 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
+        // Ko-fi's own button colours. Its white text on this blue is too
+        // faint for WCAG, so the text uses Ko-fi's dark outline colour.
+        className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[#202020] bg-[#72A4F2] hover:bg-[#8AB4F5] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#72A4F2]"
       >
+        <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+          <path
+            d="M4 7h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7z"
+            fill="white"
+            stroke="#202020"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M16 9h1.5a2.5 2.5 0 0 1 0 5H16"
+            fill="none"
+            stroke="#202020"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M10 15.2s-3-1.8-3-3.6a1.5 1.5 0 0 1 3-.4 1.5 1.5 0 0 1 3 .4c0 1.8-3 3.6-3 3.6z"
+            fill="#FF5A16"
+          />
+        </svg>
         Buy me a coffee on Ko-fi{" "}
         <span className="sr-only">(opens in new tab)</span>
       </a>
