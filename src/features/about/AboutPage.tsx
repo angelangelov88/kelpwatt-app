@@ -126,6 +126,14 @@ const AboutPage = () => (
           </a>
           .
         </li>
+        <li>
+          Kelpwatt is free. If it saves you money and you&apos;d like to help
+          keep it running, see the{" "}
+          <Link to="/support" className="text-violet-400 hover:underline">
+            Support page
+          </Link>
+          .
+        </li>
       </ul>
     </LegalSection>
 
