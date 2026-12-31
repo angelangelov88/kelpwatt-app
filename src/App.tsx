@@ -3,6 +3,7 @@ import AppLayout from "./components/AppLayout";
 import AboutPage from "./features/about/AboutPage";
 import AccountPage from "./features/account/AccountPage";
 import ContactPage from "./features/about/ContactPage";
+import SupportPage from "./features/about/SupportPage";
 import ActivityPage from "./features/activity/ActivityPage";
 import AutomationsPage from "./features/automations/AutomationsPage";
 import AuthRoute from "./features/auth/AuthRoute";
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
       // Open to everyone, signed in or not.
       { path: "/about", element: <AboutPage /> },
       { path: "/contact", element: <ContactPage /> },
+      { path: "/support", element: <SupportPage /> },
       { path: "/privacy", element: <PrivacyPage /> },
       { path: "/terms", element: <TermsPage /> },
       // Loaded when first opened, so the Markdown renderer and the articles

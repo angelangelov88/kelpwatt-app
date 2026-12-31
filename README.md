@@ -6,6 +6,10 @@ A web app that connects a **Growatt** SPH solar/battery inverter to an **Octopus
 
 Live at **https://kelpwatt.angelov.uk**. The beta takes up to 50 users; each connects their own Growatt and Octopus accounts.
 
+Kelpwatt is free and open source. If it saves you money, you can support its development:
+
+[![Buy me a coffee on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/angeldev59318)
+
 ## About the name
 
 **Kelpwatt** sits between the two services the app joins. Kelp is a seaweed that grows very fast, a nod to the sea (Octopus) and to growing (Growatt). Watt is the unit of power, and the end of Growatt's name. The name deliberately avoids using either company's name, because the app isn't made or endorsed by them.

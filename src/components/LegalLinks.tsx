@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-// The blog, about, contact, privacy and terms links at the bottom of every
+// The blog, about, contact, support, privacy and terms links at the bottom of every
 // page.
 const LegalLinks = () => (
   <nav
@@ -15,6 +15,9 @@ const LegalLinks = () => (
     </Link>
     <Link to="/contact" className="hover:text-gray-300 hover:underline">
       Contact
+    </Link>
+    <Link to="/support" className="hover:text-gray-300 hover:underline">
+      Support
     </Link>
     <Link to="/privacy" className="hover:text-gray-300 hover:underline">
       Privacy
