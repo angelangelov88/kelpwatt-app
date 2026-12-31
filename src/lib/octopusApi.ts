@@ -94,9 +94,10 @@ const PLUGGED_IN_STATES = new Set([
   "BOOSTING",
 ]);
 
-// The account's devices Intelligent Octopus controls. Without one there are
-// no dispatch slots to show. Chargers count as ELECTRIC_VEHICLES too; other
-// kinds (home batteries, heat pumps) don't say anything about the car. If
+// The account's devices Intelligent Octopus controls. Without a car or
+// charger there are no dispatch slots to show. Chargers count as
+// ELECTRIC_VEHICLES too; other kinds (the smart meter, home batteries, heat
+// pumps) say nothing about the car, so they don't count. If
 // Octopus won't say, assume there is a device, so the slots card shows as
 // before, and don't guess the car's state.
 const fetchSmartDevices = async (
@@ -135,7 +136,7 @@ const fetchSmartDevices = async (
     );
     const names = cars.map((d) => [d.make, d.model].filter(Boolean).join(" "));
     return {
-      hasDevice: data.devices.length > 0,
+      hasDevice: cars.length > 0,
       carState: isPluggedIn ? "plugged_in" : "unplugged",
       deviceName: names.find(Boolean) ?? null,
     };
