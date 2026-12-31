@@ -1,5 +1,5 @@
 import type { AutomaticExportStatus } from "../types/Growatt";
-import type { Dispatch } from "../types/Octopus";
+import type { CarState, Dispatch } from "../types/Octopus";
 import { toUkMinutes } from "./chargePlan";
 
 // Automatic export: Export until battery % every evening, at a time the user
@@ -38,8 +38,15 @@ const hasPassed = (at: string, now = new Date()) =>
   toUkMinutes(now) >= toMinutes(at);
 
 // Intelligent Octopus only plans charging while the car is plugged in, so a
-// slot that hasn't ended yet means it is.
-const isCarPluggedIn = (dispatches: Dispatch[], now = new Date()) =>
+// slot that hasn't ended yet means it is. A plugged-in car often has nothing
+// planned (its target is met), so carState also counts when given: null (not
+// asked, or Octopus didn't say) goes by the slots alone.
+const isCarPluggedIn = (
+  dispatches: Dispatch[],
+  carState: CarState,
+  now = new Date(),
+) =>
+  carState === "plugged_in" ||
   dispatches.some((d) => new Date(d.endDt).getTime() > now.getTime());
 
 export {

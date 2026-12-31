@@ -109,6 +109,8 @@ const StatusStrip = ({ hasGrowatt, hasOctopus, forms }: StatusStripProps) => {
     ? nextExport({ periods: dischargePeriods, settings, bookings }, now)
     : null;
   const car = nextDispatch(dispatches, now);
+  // Plugged in with nothing planned (its target met) counts too.
+  const isCarPluggedIn = Boolean(car) || slots?.carPluggedIn === true;
 
   return (
     <section
@@ -238,13 +240,15 @@ const StatusStrip = ({ hasGrowatt, hasOctopus, forms }: StatusStripProps) => {
                         value={
                           !slots
                             ? "…"
-                            : car
-                              ? car.isNow
-                                ? "Charging"
-                                : "Plugged in"
-                              : "Not plugged in"
+                            : car?.isNow
+                              ? "Charging"
+                              : isCarPluggedIn
+                                ? "Plugged in"
+                                : "Not plugged in"
                         }
-                        valueClassName={car ? "text-strong" : "text-gray-300"}
+                        valueClassName={
+                          isCarPluggedIn ? "text-strong" : "text-gray-300"
+                        }
                         detail={
                           !slots
                             ? "Loading your Octopus slots…"

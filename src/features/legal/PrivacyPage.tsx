@@ -116,14 +116,15 @@ const PrivacyPage = () => (
         inverter&apos;s charge settings, battery level, the power flowing now
         and today&apos;s 5-minute power and battery readings so far (solar,
         battery, grid and home) from Growatt and your tariff&apos;s name,
-        whether you have a car or charger on Intelligent Octopus, your planned
-        charging times, saving sessions, happy hours (including the electricity
-        you used and any credit for ones you booked) and token balance from
-        Octopus. With automatic charging on, it fetches your planned charging
-        times every 5 minutes, and with charging during happy hours on, the
-        happy hours you booked too. These are fetched when needed and not
-        stored, apart from what the activity log and the automatic charging
-        status record.
+        whether you have a car or charger on Intelligent Octopus and whether
+        your car is plugged in, your planned charging times, saving sessions,
+        happy hours (including the electricity you used and any credit for ones
+        you booked) and token balance from Octopus. With automatic charging on,
+        it fetches your planned charging times every 5 minutes (and whether your
+        car is plugged in, while an export is about to start or running), and
+        with charging during happy hours on, the happy hours you booked too.
+        These are fetched when needed and not stored, apart from what the
+        activity log and the automatic charging status record.
       </p>
     </LegalSection>
 
@@ -199,9 +200,10 @@ const PrivacyPage = () => (
         <li>
           <strong className="text-gray-100">Octopus Energy</strong>: we use your
           API key to read your tariff&apos;s name, whether you have a car or
-          charger on Intelligent Octopus, your planned charging times, saving
-          sessions, happy hours and token balance, and to join a session or book
-          or cancel a happy hour when you ask.
+          charger on Intelligent Octopus and whether your car is plugged in,
+          your planned charging times, saving sessions, happy hours and token
+          balance, and to join a session or book or cancel a happy hour when you
+          ask.
         </li>
         <li>
           <strong className="text-gray-100">

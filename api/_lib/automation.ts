@@ -43,7 +43,7 @@ import {
 import {
   OctopusError,
   fetchPlannedDispatches,
-  hasSmartDevice,
+  fetchSmartDevices,
   obtainToken,
 } from "../../src/lib/octopusApi";
 import type { Settings } from "../../src/types/Api";
@@ -169,7 +169,9 @@ const octopusCalls = (apiKey: string, account: string): OctopusCalls => {
           );
     }
   });
+  const devices = once(async () => fetchSmartDevices(await token(), account));
   return {
+    devices,
     dispatches: once(async () => {
       const t = await token();
       try {
@@ -178,8 +180,8 @@ const octopusCalls = (apiKey: string, account: string): OctopusCalls => {
         // An account with no car or charger on Intelligent Octopus (Agile,
         // Flux, plain Go) may get an error here rather than no slots. It has
         // none, so the exports, happy hours and charging carry on. If Octopus
-        // won't say, hasSmartDevice assumes a device and this still fails.
-        if (!(await hasSmartDevice(t, account))) return [];
+        // won't say, fetchSmartDevices assumes a device and this still fails.
+        if (!(await devices()).hasDevice) return [];
         throw new AutomationError(
           "octopus_failed",
           octopusMessage(err),
@@ -668,14 +670,22 @@ const currentHappyBlocks = async (
   }
 };
 
-// True when Intelligent Octopus has charging planned (isCarPluggedIn); false
-// without Octopus or when the slots can't be loaded (automatic charging's
-// check reports that).
-const isCarPluggedInNow = async (octopus: LoadOctopus) => {
+// Whether an export should hold off for the car: Intelligent Octopus has
+// charging planned, or, with Pause exports while the car is plugged in on,
+// Octopus says the car is plugged in. Throws if the slots can't be loaded.
+const isCarInTheWay = async (calls: OctopusCalls, settings: Settings) =>
+  isCarPluggedIn(
+    await calls.dispatches(),
+    settings.pauseExportsForCar ? (await calls.devices()).carState : null,
+  );
+
+// isCarInTheWay, but false without Octopus or when the slots can't be loaded
+// (automatic charging's check reports that).
+const isCarInTheWayNow = async (octopus: LoadOctopus, settings: Settings) => {
   const calls = await octopus();
   if (!calls) return false;
   try {
-    return isCarPluggedIn(await calls.dispatches());
+    return await isCarInTheWay(calls, settings);
   } catch {
     return false;
   }
@@ -866,7 +876,7 @@ const runAutomaticExport = async (
         "Your Growatt or battery details are missing",
       );
     // Without Octopus there's no way to tell, so it exports anyway.
-    if (calls && isCarPluggedIn(await calls.dispatches()))
+    if (calls && (await isCarInTheWay(calls, settings)))
       return await skip("car_plugged_in");
     const { client, serial } = growatt;
     await logIn(client);
@@ -1040,7 +1050,7 @@ const runHappyExport = async (
   try {
     if (state.one_off_until && state.one_off_until.getTime() > Date.now())
       return await skip("busy", { slot: state.one_off_slot });
-    if (isCarPluggedIn(await calls.dispatches()))
+    if (await isCarInTheWay(calls, settings))
       return await skip("car_plugged_in");
     const growatt = await loadGrowatt(userId, deadline);
     if (!growatt)
@@ -1616,14 +1626,15 @@ const check = async (
       isHappyHourGone(state, blocks);
     // An export Kelpwatt started stops once Intelligent Octopus plans
     // charging: in a cheap slot the battery would only empty into the car.
-    // If the slots can't be loaded, it carries on.
+    // With Pause exports while the car is plugged in on, also once Octopus
+    // says the car is plugged in. If the slots can't be loaded, it carries on.
     const carStop =
       scheduled &&
       !oneOffEnded &&
       !cancelled &&
       state.one_off_until !== null &&
       state.one_off_auto &&
-      (await isCarPluggedInNow(octopus));
+      (await isCarInTheWayNow(octopus, settings));
     // A one-off export ends early once the battery is near its stop level,
     // so the home runs on the battery, not the grid. Read every other check.
     const target =

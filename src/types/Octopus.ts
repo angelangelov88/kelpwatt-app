@@ -5,6 +5,19 @@ import type { SlotParam } from "./Growatt";
 
 type Dispatch = { startDt: string; endDt: string };
 
+// Whether Octopus says the car is plugged in: null if it didn't say.
+type CarState = "plugged_in" | "unplugged" | null;
+
+// The account's devices on Intelligent Octopus. hasDevice: it has a car or
+// charger, not counting the smart meter (assumed true if Octopus won't say).
+// deviceName: the car's or charger's make and model, e.g. "Myenergi Zappi
+// smart EV"; null if Octopus didn't say.
+type SmartDevices = {
+  hasDevice: boolean;
+  carState: CarState;
+  deviceName: string | null;
+};
+
 type Slots = [SlotParam, SlotParam, SlotParam, SlotParam, SlotParam, SlotParam];
 
 // The saved settings the charge plan is built from.
@@ -222,6 +235,8 @@ type SectionHeadingProps = { children: string };
 
 export type {
   Dispatch,
+  CarState,
+  SmartDevices,
   HappyBlock,
   HappyExportStatus,
   HappyExportInput,

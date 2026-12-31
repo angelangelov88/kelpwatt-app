@@ -1,5 +1,5 @@
 import type { GraphQLResponse } from "../types/GraphQL";
-import type { Dispatch } from "../types/Octopus";
+import type { Dispatch, SmartDevices } from "../types/Octopus";
 
 // Octopus's GraphQL APIs (Kraken). Kept free of React: the server uses it.
 // Inputs always go in variables, never into the query text, so a crafted value
@@ -86,21 +86,62 @@ const fetchPlannedDispatches = async (token: string, account: string) => {
   return data.plannedDispatches ?? [];
 };
 
-// Whether the account has a device Intelligent Octopus controls (a car or
-// charger). Without one there are no dispatch slots to show. If Octopus won't
-// say, assume there is one, so the slots card shows as before.
-const hasSmartDevice = async (token: string, account: string) => {
+// A car's states that mean it's plugged in: charging in a slot, plugged in
+// with nothing planned (its target met), or a bump charge.
+const PLUGGED_IN_STATES = new Set([
+  "SMART_CONTROL_IN_PROGRESS",
+  "SMART_CONTROL_CAPABLE",
+  "BOOSTING",
+]);
+
+// The account's devices Intelligent Octopus controls. Without a car or
+// charger there are no dispatch slots to show. Chargers count as
+// ELECTRIC_VEHICLES too; other kinds (the smart meter, home batteries, heat
+// pumps) say nothing about the car, so they don't count. If
+// Octopus won't say, assume there is a device, so the slots card shows as
+// before, and don't guess the car's state.
+const fetchSmartDevices = async (
+  token: string,
+  account: string,
+): Promise<SmartDevices> => {
   try {
-    const data = await octopusRequest<{ devices: { id: string }[] | null }>(
+    const data = await octopusRequest<{
+      devices:
+        | {
+            deviceType: string | null;
+            status: { currentState: string | null } | null;
+            make?: string | null;
+            model?: string | null;
+          }[]
+        | null;
+    }>(
       `query Devices($account: String!) {
-        devices(accountNumber: $account) { id }
+        devices(accountNumber: $account) {
+          deviceType
+          status { currentState }
+          ... on SmartFlexChargePoint { make model }
+          ... on SmartFlexVehicle { make model }
+        }
       }`,
       { account },
       { token },
     );
-    return data.devices === null || data.devices.length > 0;
+    if (data.devices === null)
+      return { hasDevice: true, carState: null, deviceName: null };
+    const cars = data.devices.filter(
+      (d) => d.deviceType === "ELECTRIC_VEHICLES",
+    );
+    const isPluggedIn = cars.some((d) =>
+      PLUGGED_IN_STATES.has(d.status?.currentState ?? ""),
+    );
+    const names = cars.map((d) => [d.make, d.model].filter(Boolean).join(" "));
+    return {
+      hasDevice: cars.length > 0,
+      carState: isPluggedIn ? "plugged_in" : "unplugged",
+      deviceName: names.find(Boolean) ?? null,
+    };
   } catch {
-    return true;
+    return { hasDevice: true, carState: null, deviceName: null };
   }
 };
 
@@ -145,6 +186,6 @@ export {
   obtainToken,
   checkAccount,
   fetchPlannedDispatches,
-  hasSmartDevice,
+  fetchSmartDevices,
   fetchTariffName,
 };

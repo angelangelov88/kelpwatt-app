@@ -77,12 +77,12 @@ The export doesn't run before a happy hour if:
 - the battery is already low enough to fill up during it,
 - the export would last less than 5 minutes,
 - an **Export until battery %** you started is still running,
-- your car is plugged in. Kelpwatt counts it as plugged in when Intelligent Octopus has charging planned, so your battery doesn't export while the car needs cheap power, or
-- no check got to it in time before the happy hour.
+- your car is plugged in. Kelpwatt counts it as plugged in when Intelligent Octopus has charging planned, so your battery doesn't export while the car needs cheap power. If your charger also charges from spare power, like a zappi in Eco mode, turn on **Pause exports while the car is plugged in** on the Automations page. Then it also counts whenever Octopus says the car is plugged in, even with nothing planned, because the charger would otherwise take the export.
+- or no check got to it in time before the happy hour.
 
 If Growatt or Octopus doesn't answer, it tries again at the next 5-minute check.
 
-If you plug the car in while it's exporting and Intelligent Octopus plans charging, the next check stops the export and puts your own export times back. In a cheap slot, the battery would otherwise just empty into the car.
+If you plug the car in while it's exporting and Intelligent Octopus plans charging, the next check stops the export and puts your own export times back. In a cheap slot, the battery would otherwise just empty into the car. With Pause exports while the car is plugged in on, plugging in is enough.
 
 ## If you cancel or Octopus moves a happy hour
 
