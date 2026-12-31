@@ -4,6 +4,7 @@ import { ukDay } from "../src/lib/dailyExport";
 import {
   automaticExportSchema,
   batterySchema,
+  carPauseSchema,
   dailyExportSchema,
   dashboardSchema,
   exportPresetsSchema,
@@ -39,6 +40,8 @@ const presetDetails = ({ high, low }: ExportPresets) =>
 //   leaves everything else alone.
 // PUT ?part=daily DailyExport → Settings. Turns Export every day on or off;
 //   on needs Growatt credentials. Leaves everything else alone.
+// PUT ?part=car CarPause → Settings. Turns Pause exports while the car is
+//   plugged in on or off. Leaves everything else alone.
 // PUT ?part=automatic AutomaticExport → Settings. Export until battery %
 //   every evening; on needs Growatt and Octopus credentials and the battery
 //   details. Leaves everything else alone.
@@ -271,6 +274,32 @@ const handler = async (req: VercelRequest, res: VercelResponse) => {
       return;
     }
     res.json(saved);
+    return;
+  }
+
+  if (req.query.part === "car") {
+    const car = carPauseSchema.safeParse(req.body);
+    if (!car.success) {
+      sendError(
+        res,
+        400,
+        "invalid_input",
+        car.error.issues[0]?.message ?? "Invalid input",
+      );
+      return;
+    }
+    const { enabled } = car.data;
+    res.json(
+      await withUser(userId, async (tx) => {
+        await tx`
+          insert into private.user_settings (user_id, pause_exports_for_car)
+          values (${userId}, ${enabled})
+          on conflict (user_id) do update set
+            pause_exports_for_car = excluded.pause_exports_for_car`;
+        await audit(tx, req, userId, "car_pause_saved", { enabled });
+        return readSettings(tx);
+      }),
+    );
     return;
   }
 

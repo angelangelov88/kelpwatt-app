@@ -1,7 +1,12 @@
 import type postgres from "postgres";
 import type { JwtPayload, SupabaseClient } from "@supabase/supabase-js";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import type { ChargePlan, Dispatch, HappyHourBooking } from "./Octopus";
+import type {
+  ChargePlan,
+  Dispatch,
+  HappyHourBooking,
+  SmartDevices,
+} from "./Octopus";
 
 // Types for the Vercel functions in api/. Server-only: never imported by the app.
 
@@ -63,6 +68,7 @@ type AuditAction =
   | "signed_in"
   | "export_presets_saved"
   | "daily_export_saved"
+  | "car_pause_saved"
   | "export_restored"
   | "battery_saved"
   | "one_off_ended"
@@ -181,9 +187,11 @@ type AutomationStateRow = {
 
 // The user's Octopus calls for one automation check, each made at most once
 // however many of its parts need them. bookings: the happy hours booked.
+// devices: never throws (see fetchSmartDevices).
 type OctopusCalls = {
   dispatches: () => Promise<Dispatch[]>;
   bookings: () => Promise<HappyHourBooking[]>;
+  devices: () => Promise<SmartDevices>;
 };
 
 // Loads them the first time a part needs Octopus; null when the user has no

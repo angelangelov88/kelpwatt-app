@@ -28,6 +28,7 @@ type SettingsRow = {
   stop_soc: number | null;
   automation_enabled: boolean;
   keep_export: boolean;
+  pause_exports_for_car: boolean;
   battery_kwh: number | null;
   battery_max_kw: number | null;
   automatic_export: boolean;
@@ -73,7 +74,7 @@ const readSettings = async (tx: Tx): Promise<Settings> => {
       high_export_stop,
       low_export_name, low_export_start::text as low_export_start,
       low_export_end::text as low_export_end, low_export_power,
-      low_export_stop, keep_export,
+      low_export_stop, keep_export, pause_exports_for_car,
       -- numeric comes back as a string otherwise.
       battery_kwh::float8 as battery_kwh,
       battery_max_kw::float8 as battery_max_kw,
@@ -107,6 +108,7 @@ const readSettings = async (tx: Tx): Promise<Settings> => {
     automationEnabled: row?.automation_enabled ?? false,
     exportPresets: { high: preset("high"), low: preset("low") },
     exportEveryDay: row?.keep_export ?? false,
+    pauseExportsForCar: row?.pause_exports_for_car ?? false,
     automaticExport: {
       enabled: row?.automatic_export ?? false,
       at: row?.automatic_export_at?.slice(0, 5) ?? defaultAutomaticExport.at,

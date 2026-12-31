@@ -8,6 +8,7 @@ const RULE_TITLES: Record<RuleId, string> = {
   "export-evening": "Export every evening",
   "export-daily": "Export every day",
   "happy-export": "Export before happy hours",
+  "car-pause": "Pause exports while the car is plugged in",
 };
 
 // Whether a rule is switched on in the saved settings.
@@ -23,6 +24,8 @@ const isRuleOn = (settings: Settings, rule: RuleId) => {
       return settings.exportEveryDay;
     case "happy-export":
       return settings.happyHours.exportEnabled;
+    case "car-pause":
+      return settings.pauseExportsForCar;
   }
 };
 

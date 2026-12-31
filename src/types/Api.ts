@@ -20,6 +20,7 @@ import type {
 } from "../lib/pushSchema";
 import type {
   batterySchema,
+  carPauseSchema,
   dailyExportSchema,
   dashboardSchema,
   automaticExportSchema,
@@ -97,11 +98,13 @@ type StoredSettings = {
 
 // GET /api/octopus/slots
 // hasSmartDevice: false when the account has no car or charger on Intelligent
-// Octopus, so there are no slots to show. tariffName: the import tariff's name,
-// or null if Octopus didn't say.
+// Octopus, so there are no slots to show. carPluggedIn: whether Octopus says
+// the car is plugged in, with or without charging planned; null if it didn't
+// say. tariffName: the import tariff's name, or null if Octopus didn't say.
 type OctopusSlots = {
   plannedDispatches: Dispatch[];
   hasSmartDevice: boolean;
+  carPluggedIn: boolean | null;
   tariffName: string | null;
 };
 
@@ -152,6 +155,9 @@ type Preset = keyof ExportPresets;
 // PUT /api/settings?part=daily: Export every day on or off.
 type DailyExport = z.infer<typeof dailyExportSchema>;
 
+// PUT /api/settings?part=car: Pause exports while the car is plugged in.
+type CarPause = z.infer<typeof carPauseSchema>;
+
 // PUT /api/settings?part=automatic: Export until battery % every evening at
 // a set time.
 type AutomaticExport = z.infer<typeof automaticExportSchema>;
@@ -178,10 +184,13 @@ type NotificationCategory = keyof NotificationPrefs;
 
 // GET /api/settings, and what the PUTs return. exportEveryDay: the export
 // times last applied on the dashboard are put back every night after
-// Growatt's 23:30 reset. batteryKwh, maxDischargeKw: null until saved.
+// Growatt's 23:30 reset. pauseExportsForCar: the exports also count the car
+// as plugged in when Octopus says it is, not only when charging is planned.
+// batteryKwh, maxDischargeKw: null until saved.
 type Settings = ChargeSettings & {
   exportPresets: ExportPresets;
   exportEveryDay: boolean;
+  pauseExportsForCar: boolean;
   automaticExport: AutomaticExport;
   happyHours: HappyHourSettings;
   theme: Theme;
@@ -277,7 +286,8 @@ type RuleId =
   | "happy-charge"
   | "export-evening"
   | "export-daily"
-  | "happy-export";
+  | "happy-export"
+  | "car-pause";
 
 // How a signed_in entry in the activity log logged in.
 type SignInMethod = "password" | "google" | "email_link";
@@ -308,6 +318,7 @@ export type {
   ExportPreset,
   Preset,
   DailyExport,
+  CarPause,
   AutomaticExport,
   HappyHourSettings,
   BatteryInfo,

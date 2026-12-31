@@ -559,6 +559,14 @@ const describeActivity = ({
             : "Export every day turned on",
         failed: false,
       };
+    case "car_pause_saved":
+      return {
+        title:
+          flag(details, "enabled") === false
+            ? "Pause exports while the car is plugged in turned off"
+            : "Pause exports while the car is plugged in turned on",
+        failed: false,
+      };
     case "battery_saved": {
       const kwh = number(details, "batteryKwh");
       const kw = number(details, "maxDischargeKw");

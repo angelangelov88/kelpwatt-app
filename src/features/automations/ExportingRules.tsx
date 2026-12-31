@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { GROWATT_RESET } from "../../lib/dailyExport";
 import type {
   AutomaticExport,
+  CarPause,
   DailyExport,
   HappyHourSettings,
 } from "../../types/Api";
@@ -162,6 +163,36 @@ const ExportingRules = ({ saved, hasGrowatt, hasOctopus }: RuleGroupProps) => {
           <HappyExportForm saved={saved} />
         )}
       </RuleCard>
+      <RuleCard
+        id="car-pause"
+        when="When Octopus says your car is plugged in, the exports above don't start, and one that's running ends within 5 minutes, even with no charging planned."
+        blocker={hasGrowatt && hasOctopus ? null : NEEDS_BOTH}
+        isOn={saved.pauseExportsForCar}
+        request={(isOn) => ({
+          path: "settings?part=car",
+          body: { enabled: isOn } satisfies CarPause,
+        })}
+        tip={
+          <>
+            <p>
+              Turn this on if your charger also charges from spare power, like a
+              zappi in Eco or Eco+ mode. It sees the battery&apos;s export as
+              spare power, so the export goes into your car instead of the grid,
+              even when Octopus has nothing planned.
+            </p>
+            <p>
+              Leave it off if your charger only charges when Octopus tells it
+              to. Then a plugged-in car takes nothing from an export, and the
+              exports carry on.
+            </p>
+            <p>
+              Either way, the exports never run while Octopus has charging
+              planned, so the battery doesn&apos;t empty into the car in a cheap
+              slot. Exports you start from the dashboard are left alone.
+            </p>
+          </>
+        }
+      />
       <SettingCard
         id="export-presets"
         title="Export presets"

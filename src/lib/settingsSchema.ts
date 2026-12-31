@@ -69,6 +69,11 @@ const exportPresetsSchema = z.object({
 // dashboard back after Growatt clears them each night.
 const dailyExportSchema = z.object({ enabled: z.boolean() });
 
+// PUT /api/settings?part=car: the exports also treat the car as plugged in
+// when Octopus says it is, not only when charging is planned. For chargers
+// that charge from spare power, which would take the export.
+const carPauseSchema = z.object({ enabled: z.boolean() });
+
 // PUT /api/settings?part=automatic: Export until battery % every evening, at
 // a UK time in 5-minute steps (the check runs every 5 minutes).
 const automaticExportSchema = z
@@ -214,6 +219,7 @@ export {
   settingsSchema,
   exportPresetsSchema,
   dailyExportSchema,
+  carPauseSchema,
   automaticExportSchema,
   happyHoursSchema,
   batterySchema,

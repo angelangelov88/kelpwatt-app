@@ -33,8 +33,9 @@ The logo shows energy flowing into a battery (the violet arrow) and back out to 
   - battery charging settings: an optional charge window (by default 23:30–05:30), power rate and stop SOC, and optionally a different power rate for Octopus slots outside the window
   - Export every day: Growatt clears the export times every night at 23:30; with it on, the 5-minute check puts back the ones last applied on the dashboard a few minutes later
   - Export presets: each one's name, times, discharge power and stop SOC
-  - Export every evening: Export until battery % every evening at a chosen time, with its discharge rate, stop level and the minimum battery level to run at. Needs Growatt and the battery details. With Octopus, skipped while the car is plugged in (Intelligent Octopus has charging planned), and stopped early if it's plugged in while exporting (the dashboard's own Export until battery % isn't); without it there's no car check. Also skipped if the battery is below that minimum, or if the export would last under 5 minutes; every run and skip shows in Activity
+  - Export every evening: Export until battery % every evening at a chosen time, with its discharge rate, stop level and the minimum battery level to run at. Needs Growatt and the battery details. With Octopus, skipped while the car is plugged in (Intelligent Octopus has charging planned, or, with Pause exports while the car is plugged in on, Octopus says it's plugged in), and stopped early if it's plugged in while exporting (the dashboard's own Export until battery % isn't); without it there's no car check. Also skipped if the battery is below that minimum, or if the export would last under 5 minutes; every run and skip shows in Activity
   - Charge during happy hours and Export before happy hours (need Charge in Octopus slots, Growatt and Octopus): charge during each booked happy hour at its own charge rate and level (its times go on the inverter 30 minutes before it starts and come off when it ends), and optionally export before it. The export works out what the happy hour can charge back (charge rate x max discharge kW x hours, counting 90%, as a % of the battery), exports down to that (never below its stop level) and ends the minute the happy hour starts. Back-to-back happy hours count as one. Skipped like Export every evening (car plugged in, battery below the minimum, under 5 minutes, an Export until battery % already running). The user's own export times are put back afterwards, without any during the happy hour. If the happy hour is cancelled or moved, or the car is plugged in, while it's exporting, the next check stops the export early and puts them back. If only part of it is cancelled (one of two back-to-back bookings), the export's stop level is raised to what the rest can charge back. Needs the battery details
+  - Pause exports while the car is plugged in (needs Growatt and Octopus, off by default): for chargers that also charge from spare power, such as a zappi in Eco mode, which would otherwise take the export even when Intelligent Octopus has nothing planned. The exports then also count the car as plugged in when Octopus's device state says so (`SMART_CONTROL_CAPABLE`, `SMART_CONTROL_IN_PROGRESS` or `BOOSTING`), not only when charging is planned; if Octopus doesn't say, they go by the planned slots. The dashboard's Car tile shows Plugged in from the same state, whatever this is set to
 - **Account** (`/account`; `/settings` redirects here):
   - Connections: the supplier (Octopus) and battery (Growatt) details, checked before saving, write-only
   - your battery: its size and max discharge power, for the exports and Export until battery % (Growatt doesn't give them)
@@ -178,30 +179,31 @@ This is how production is set up, and what you'd repeat for a fresh copy.
    - **Redirect URLs:** none needed. Google comes back to our own API, not to Supabase.
 6. **Run the migrations:** open the SQL Editor and run each file in `supabase/migrations/` **in order**:
 
-   | Migration                 | What it does                                                        |
-   | ------------------------- | ------------------------------------------------------------------- |
-   | `0001_init`               | Tables, RLS, the `app_server` role                                  |
-   | `0002_charge_limits`      | Power rate and stop SOC settings                                    |
-   | `0003_rate_limits`        | Rate limiting                                                       |
-   | `0004_has_password`       | Tells Google-only accounts apart from password accounts             |
-   | `0005_ci_check`           | The `ci_check` role                                                 |
-   | `0006_audit_retention`    | Deletes audit log entries older than 12 months                      |
-   | `0007_automation`         | The 5-minute schedule, automation state, window toggle              |
-   | `0008_user_limit`         | Limits the beta to 50 accounts                                      |
-   | `0009_export_presets`     | Each user's Grid First presets                                      |
-   | `0010_keep_export`        | Export every day: export times put back after Growatt's 23:30 reset |
-   | `0011_export_until`       | Battery details, and Export until battery % slots to turn off       |
-   | `0012_theme`              | The light or dark theme                                             |
-   | `0013_automatic_export`   | Automatic export: Export until battery % every evening              |
-   | `0014_unique_credentials` | One account per inverter and per Octopus account                    |
-   | `0015_push`               | Push notifications: devices, kinds, the once-a-minute sender        |
-   | `0016_failure_notify`     | Failure notifications only once a problem lasts or needs the user   |
-   | `0017_happy_hours`        | Charging during, and exporting before, booked happy hours           |
-   | `0018_happy_hours_fixes`  | Export levels only checked with it on; happy hour bookings kept     |
-   | `0019_export_car_stop`    | Stops an automatic export once the car is plugged in                |
-   | `0020_dashboard_sections` | Which parts of the dashboard's status strip are hidden              |
-   | `0021_slot_power`         | A charge power for Octopus slots outside the user's own window      |
-   | `0022_growatt_sessions`   | One Growatt login shared by a user's requests, kept encrypted       |
+   | Migration                    | What it does                                                        |
+   | ---------------------------- | ------------------------------------------------------------------- |
+   | `0001_init`                  | Tables, RLS, the `app_server` role                                  |
+   | `0002_charge_limits`         | Power rate and stop SOC settings                                    |
+   | `0003_rate_limits`           | Rate limiting                                                       |
+   | `0004_has_password`          | Tells Google-only accounts apart from password accounts             |
+   | `0005_ci_check`              | The `ci_check` role                                                 |
+   | `0006_audit_retention`       | Deletes audit log entries older than 12 months                      |
+   | `0007_automation`            | The 5-minute schedule, automation state, window toggle              |
+   | `0008_user_limit`            | Limits the beta to 50 accounts                                      |
+   | `0009_export_presets`        | Each user's Grid First presets                                      |
+   | `0010_keep_export`           | Export every day: export times put back after Growatt's 23:30 reset |
+   | `0011_export_until`          | Battery details, and Export until battery % slots to turn off       |
+   | `0012_theme`                 | The light or dark theme                                             |
+   | `0013_automatic_export`      | Automatic export: Export until battery % every evening              |
+   | `0014_unique_credentials`    | One account per inverter and per Octopus account                    |
+   | `0015_push`                  | Push notifications: devices, kinds, the once-a-minute sender        |
+   | `0016_failure_notify`        | Failure notifications only once a problem lasts or needs the user   |
+   | `0017_happy_hours`           | Charging during, and exporting before, booked happy hours           |
+   | `0018_happy_hours_fixes`     | Export levels only checked with it on; happy hour bookings kept     |
+   | `0019_export_car_stop`       | Stops an automatic export once the car is plugged in                |
+   | `0020_dashboard_sections`    | Which parts of the dashboard's status strip are hidden              |
+   | `0021_slot_power`            | A charge power for Octopus slots outside the user's own window      |
+   | `0022_growatt_sessions`      | One Growatt login shared by a user's requests, kept encrypted       |
+   | `0023_pause_exports_for_car` | Pause exports while the car is plugged in, for spare-power chargers |
 
    There's no migration tool. Each migration is applied by hand, once. Before `0007`, store `CRON_SECRET` in Vault (see [Automatic charging](#automatic-charging)).
 
