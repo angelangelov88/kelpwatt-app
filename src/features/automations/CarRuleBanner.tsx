@@ -1,5 +1,6 @@
-// With Octopus: the one rule every automatic export follows. The rules' own
-// hints leave it out.
+// With Octopus: the one rule every automatic export follows, and what Pause
+// exports while the car is plugged in adds to it. The rules' own hints leave
+// it out.
 const CarRuleBanner = () => (
   <div
     role="note"
@@ -10,7 +11,8 @@ const CarRuleBanner = () => (
       While Intelligent Octopus has charging planned, which we take to mean your
       car is plugged in, automatic exports don&apos;t start, and one that&apos;s
       running stops within 5 minutes. This covers Export every evening and
-      Export before happy hours.
+      Export before happy hours. With Pause exports while the car is plugged in
+      on, they also pause whenever Octopus says your car is plugged in.
     </p>
   </div>
 );

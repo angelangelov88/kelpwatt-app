@@ -61,11 +61,11 @@ Export every evening doesn't run that evening if:
 - the export would last less than 5 minutes,
 - the battery is already at your stop level,
 - an export you started by hand is still running, or
-- with Octopus connected, your car is plugged in. Kelpwatt counts it as plugged in when Intelligent Octopus has charging planned, so your battery doesn't export while the car needs cheap power. Without Octopus there's no car check.
+- with Octopus connected, your car is plugged in. Kelpwatt counts it as plugged in when Intelligent Octopus has charging planned, so your battery doesn't export while the car needs cheap power. If your charger also charges from spare power, like a zappi in Eco mode, turn on **Pause exports while the car is plugged in** on the Automations page. Then it also counts whenever Octopus says the car is plugged in, even with nothing planned, because the charger would otherwise take the export. Without Octopus there's no car check.
 
 If Growatt or Octopus doesn't answer, it tries again at each 5-minute check for 30 minutes, then gives up for that evening.
 
-If you plug the car in while it's exporting and Intelligent Octopus plans charging, the next check stops the export early. Otherwise your battery would empty into the car during a cheap slot instead of going to the grid. An **Export until battery %** you start yourself on the dashboard isn't stopped.
+If you plug the car in while it's exporting and Intelligent Octopus plans charging, the next check stops the export early. Otherwise your battery would empty into the car during a cheap slot instead of going to the grid. With Pause exports while the car is plugged in on, plugging in is enough. An **Export until battery %** you start yourself on the dashboard isn't stopped.
 
 ### See what it did
 

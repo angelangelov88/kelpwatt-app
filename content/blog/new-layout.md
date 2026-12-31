@@ -62,7 +62,7 @@ The buttons on them haven't changed. A card that a rule fills in says so, with a
 The new [Automations](https://kelpwatt.angelov.uk/automations) page lists every rule that runs by itself, in two groups:
 
 - **Charging:** Charge in Octopus slots, and Charge during happy hours.
-- **Exporting:** Export every evening, Export every day, and Export before happy hours. Your export presets are here too.
+- **Exporting:** Export every evening, Export every day, Export before happy hours, and Pause exports while the car is plugged in (added later, for chargers that charge from spare power, like a zappi). Your export presets are here too.
 
 Each rule has its switch, a line saying exactly when it runs with your current settings, and its settings underneath. If a rule can't be turned on yet, it says what it needs, with a link.
 
