@@ -9,8 +9,14 @@ type Dispatch = { startDt: string; endDt: string };
 type CarState = "plugged_in" | "unplugged" | null;
 
 // The account's devices on Intelligent Octopus. hasDevice: it has a car or
-// charger (assumed true if Octopus won't say).
-type SmartDevices = { hasDevice: boolean; carState: CarState };
+// charger (assumed true if Octopus won't say). deviceName: the car's or
+// charger's make and model, e.g. "Myenergi Zappi smart EV"; null if Octopus
+// didn't say.
+type SmartDevices = {
+  hasDevice: boolean;
+  carState: CarState;
+  deviceName: string | null;
+};
 
 type Slots = [SlotParam, SlotParam, SlotParam, SlotParam, SlotParam, SlotParam];
 

@@ -11,7 +11,8 @@ import { requireUser } from "../../_lib/session";
 import { connectOctopus, octopusMessage } from "./connect";
 
 // GET → OctopusSlots: Intelligent Octopus's planned charging slots, whether
-// the car is plugged in, and the tariff's name for the dashboard. Accounts without a smart device aren't asked
+// the car is plugged in and its make and model, and the tariff's name for the
+// dashboard and the Automations page. Accounts without a smart device aren't asked
 // for slots, so they get no error.
 const handler: Handler = async (req, res) => {
   if (!allowMethods(req, res, ["GET"])) return;
@@ -33,6 +34,7 @@ const handler: Handler = async (req, res) => {
       hasSmartDevice: devices.hasDevice,
       carPluggedIn:
         devices.carState === null ? null : devices.carState === "plugged_in",
+      deviceName: devices.deviceName,
       tariffName,
     };
     res.json(slots);

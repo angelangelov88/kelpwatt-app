@@ -109,6 +109,8 @@ const fetchSmartDevices = async (
         | {
             deviceType: string | null;
             status: { currentState: string | null } | null;
+            make?: string | null;
+            model?: string | null;
           }[]
         | null;
     }>(
@@ -116,23 +118,29 @@ const fetchSmartDevices = async (
         devices(accountNumber: $account) {
           deviceType
           status { currentState }
+          ... on SmartFlexChargePoint { make model }
+          ... on SmartFlexVehicle { make model }
         }
       }`,
       { account },
       { token },
     );
-    if (data.devices === null) return { hasDevice: true, carState: null };
-    const isPluggedIn = data.devices.some(
-      (d) =>
-        d.deviceType === "ELECTRIC_VEHICLES" &&
-        PLUGGED_IN_STATES.has(d.status?.currentState ?? ""),
+    if (data.devices === null)
+      return { hasDevice: true, carState: null, deviceName: null };
+    const cars = data.devices.filter(
+      (d) => d.deviceType === "ELECTRIC_VEHICLES",
     );
+    const isPluggedIn = cars.some((d) =>
+      PLUGGED_IN_STATES.has(d.status?.currentState ?? ""),
+    );
+    const names = cars.map((d) => [d.make, d.model].filter(Boolean).join(" "));
     return {
       hasDevice: data.devices.length > 0,
       carState: isPluggedIn ? "plugged_in" : "unplugged",
+      deviceName: names.find(Boolean) ?? null,
     };
   } catch {
-    return { hasDevice: true, carState: null };
+    return { hasDevice: true, carState: null, deviceName: null };
   }
 };
 

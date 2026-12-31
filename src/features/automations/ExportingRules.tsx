@@ -1,4 +1,6 @@
 import { Link } from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import TextField from "../../components/TextField";
 import { GROWATT_RESET } from "../../lib/dailyExport";
 import type {
   AutomaticExport,
@@ -9,6 +11,7 @@ import type {
 import type { RuleGroupProps } from "../../types/Automations";
 import AutomaticExportForm from "./AutomaticExportForm";
 import ExportPresetsForm from "./ExportPresetsForm";
+import { slotsQueryOptions } from "../octopus/useOctopus";
 import HappyExportForm from "./HappyExportForm";
 import RuleCard from "./RuleCard";
 import SettingCard from "./SettingCard";
@@ -47,6 +50,9 @@ const ExportingRules = ({ saved, hasGrowatt, hasOctopus }: RuleGroupProps) => {
   const hasBattery = saved.batteryKwh !== null && saved.maxDischargeKw !== null;
   const evening = saved.automaticExport;
   const happy = saved.happyHours;
+  // For the car or charger Octopus has, on Pause exports while the car is
+  // plugged in. Shared with the dashboard, so usually already loaded.
+  const slots = useQuery({ ...slotsQueryOptions, enabled: hasOctopus });
 
   const happyBlocker = !(hasGrowatt && hasOctopus)
     ? NEEDS_BOTH
@@ -192,7 +198,25 @@ const ExportingRules = ({ saved, hasGrowatt, hasOctopus }: RuleGroupProps) => {
             </p>
           </>
         }
-      />
+      >
+        {hasOctopus && (
+          <TextField
+            id="car-pause-device"
+            label="Your car or charger"
+            hint="As your Octopus account lists it."
+            type="text"
+            value={
+              slots.isPending
+                ? "Loading your device from Octopus…"
+                : slots.isError
+                  ? "Couldn't load it from Octopus"
+                  : (slots.data.deviceName ?? "Octopus doesn't say")
+            }
+            disabled
+            readOnly
+          />
+        )}
+      </RuleCard>
       <SettingCard
         id="export-presets"
         title="Export presets"

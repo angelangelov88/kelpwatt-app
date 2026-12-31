@@ -100,11 +100,14 @@ type StoredSettings = {
 // hasSmartDevice: false when the account has no car or charger on Intelligent
 // Octopus, so there are no slots to show. carPluggedIn: whether Octopus says
 // the car is plugged in, with or without charging planned; null if it didn't
-// say. tariffName: the import tariff's name, or null if Octopus didn't say.
+// say. deviceName: the car's or charger's make and model, or null if Octopus
+// didn't say. tariffName: the import tariff's name, or null if Octopus didn't
+// say.
 type OctopusSlots = {
   plannedDispatches: Dispatch[];
   hasSmartDevice: boolean;
   carPluggedIn: boolean | null;
+  deviceName: string | null;
   tariffName: string | null;
 };
 
